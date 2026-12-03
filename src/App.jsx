@@ -1,5 +1,6 @@
 import { BarraSuperior } from "@/components/BarraSuperior"
 import { PantallaLogin } from "@/components/PantallaLogin"
+import { PantallaMes } from "@/components/PantallaMes"
 import { useUsuario } from "@/hooks/useUsuario"
 
 function MensajeCentrado({ children, esError = false }) {
@@ -22,9 +23,7 @@ function App() {
   return (
     <>
       <BarraSuperior usuario={usuario} />
-      <main className="mx-auto max-w-3xl p-4">
-        <p className="text-muted-foreground">Hola, {usuario.displayName ?? usuario.email}.</p>
-      </main>
+      <PantallaMes />
     </>
   )
 }
