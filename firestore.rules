@@ -12,10 +12,50 @@ service cloud.firestore {
         && request.auth.uid in ['BSDHP1XaiKhltsXw5ogKiPbfHLN2'];
     }
 
-    // Cada usuario lee y escribe solo lo que cuelga de usuarios/{su uid},
-    // incluidas todas las subcolecciones (plantilla, meses, compras, etc.).
-    match /usuarios/{uid}/{documento=**} {
-      allow read, write: if esUsuarioPermitido() && request.auth.uid == uid;
+    // Estas listas repiten las de src/lib/gastoFijo.js: si cambian allá, hay que cambiarlas acá.
+    function esGastoFijoValido(gasto) {
+      let campos = ['nombre', 'categoria', 'moneda', 'montoEstimado', 'diaVencimiento', 'medioPago', 'activo'];
+      return gasto.keys().hasOnly(campos)
+        && gasto.keys().hasAll(campos)
+        && gasto.nombre is string && gasto.nombre.size() > 0 && gasto.nombre.size() <= 60
+        && gasto.categoria in ['Servicios', 'Casa', 'Suscripciones', 'Auto', 'Tarjetas', 'Personal', 'Otros']
+        && gasto.moneda in ['ARS', 'USD']
+        // Los montos son centavos enteros: "is int" rechaza números con decimales
+        && gasto.montoEstimado is int && gasto.montoEstimado > 0
+        && gasto.diaVencimiento is int && gasto.diaVencimiento >= 1 && gasto.diaVencimiento <= 31
+        && gasto.medioPago in ['tarjeta-bbva', 'tarjeta-mp', 'cuenta-mp', 'cuenta-bbva']
+        && gasto.activo is bool;
+    }
+
+    function esConfigValida(config) {
+      return config.keys().hasOnly(['dolarTarjeta'])
+        && config.dolarTarjeta is int && config.dolarTarjeta > 0;
+    }
+
+    match /usuarios/{uid} {
+      function esElDueno() {
+        return esUsuarioPermitido() && request.auth.uid == uid;
+      }
+
+      // Gastos fijos: se pueden leer y borrar; al crear o editar se revisa cada campo.
+      // En un update, request.resource.data es el documento completo como quedaría.
+      match /plantilla/{gastoId} {
+        allow read, delete: if esElDueno();
+        allow create, update: if esElDueno() && esGastoFijoValido(request.resource.data);
+      }
+
+      // Configuración: un único documento "general". No se puede borrar.
+      match /config/general {
+        allow read: if esElDueno();
+        allow create, update: if esElDueno() && esConfigValida(request.resource.data);
+      }
+
+      // Las demás colecciones (meses, compras, etc.) todavía sin validar: se ajustan en su etapa.
+      // Ojo: si dos reglas coinciden con un documento, alcanza con que UNA lo permita.
+      // Por eso se excluyen plantilla y config: si no, esta regla saltearía sus validaciones.
+      match /{coleccion}/{documento=**} {
+        allow read, write: if esElDueno() && !(coleccion in ['plantilla', 'config']);
+      }
     }
   }
 }
