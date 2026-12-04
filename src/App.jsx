@@ -1,4 +1,7 @@
+import { Navigate, Route, Routes } from "react-router"
 import { BarraSuperior } from "@/components/BarraSuperior"
+import { Navegacion } from "@/components/Navegacion"
+import { PantallaFijos } from "@/components/PantallaFijos"
 import { PantallaLogin } from "@/components/PantallaLogin"
 import { PantallaMes } from "@/components/PantallaMes"
 import { useUsuario } from "@/hooks/useUsuario"
@@ -23,7 +26,18 @@ function App() {
   return (
     <>
       <BarraSuperior usuario={usuario} />
-      <PantallaMes />
+      <div className="mx-auto flex max-w-5xl">
+        <Navegacion />
+        {/* En el celular, pb-24 deja lugar para que la barra de abajo no tape el contenido */}
+        <main className="min-w-0 flex-1 p-4 pb-24 md:pb-4">
+          <Routes>
+            <Route path="/" element={<PantallaMes />} />
+            <Route path="/fijos" element={<PantallaFijos />} />
+            {/* Cualquier dirección que no existe vuelve al mes */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </div>
     </>
   )
 }
