@@ -24,9 +24,10 @@ function App() {
   if (!usuario) return <PantallaLogin />
 
   return (
-    <>
+    // min-h-svh + flex-1: la zona de abajo ocupa todo el alto, así el menú lateral llega hasta el final
+    <div className="flex min-h-svh flex-col">
       <BarraSuperior usuario={usuario} />
-      <div className="mx-auto flex max-w-5xl">
+      <div className="mx-auto flex w-full max-w-5xl flex-1">
         <Navegacion />
         {/* En el celular, pb-24 deja lugar para que la barra de abajo no tape el contenido */}
         <main className="min-w-0 flex-1 p-4 pb-24 md:pb-4">
@@ -38,7 +39,7 @@ function App() {
           </Routes>
         </main>
       </div>
-    </>
+    </div>
   )
 }
 
