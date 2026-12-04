@@ -4,6 +4,8 @@ App personal para planificar y controlar los gastos de cada mes. Reemplaza la pl
 
 El dueño es Christian ("Pepe"). Está aprendiendo a programar: explicá cada cambio en lenguaje simple, en español, y avanzá de a un paso por vez.
 
+**Al empezar una sesión, leé `PROGRESO.md`:** dice en qué etapa y paso estamos, las decisiones ya tomadas y qué sigue. Actualizalo al cerrar cada paso.
+
 ## Cómo trabajamos
 
 1. **Planificar:** antes de escribir código, contá en pocas líneas qué vas a hacer y qué archivos vas a tocar. Esperá el OK.
