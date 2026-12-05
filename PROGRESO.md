@@ -16,8 +16,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 |---|---|---|
 | A | Cálculos con tests (`src/lib/cuotas.js`): cuota de cada mes, primera cuota desde "la de este mes", último mes, proyección por tarjeta | ✅ |
 | B | Reglas de Firestore: validar `compras` y aceptar items de compra (compraId, cuota, cuotas, vence null). Publicar y probar | ✅ publicadas y probadas (20 casos) |
-| C | Pantalla "Cuotas" en el menú: lista, agregar, editar, desactivar (sin borrar) | ⏭️ **siguiente** |
-| D | Proyección de los próximos 6 meses por tarjeta | |
+| C | Pantalla "Cuotas" en el menú: lista, agregar, editar, desactivar (sin borrar) | ✅ probado en celular y computadora |
+| D | Proyección de los próximos 6 meses por tarjeta | ⏭️ **siguiente** |
 | E | Preparador: sumar las cuotas del mes y avisar cuáles terminan | |
 
 **Decisiones de la Etapa 5:**
@@ -37,6 +37,12 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Lección:** `texto.replace(a, b)` en JavaScript interpreta `$'` dentro de `b` ("lo que viene después") y
   rompió `firestore.rules` (terminaba en `$'`). Usar `replace(a, () => b)`. Ahora un test revisa que cada
   función de las reglas aparezca una sola vez y que las llaves estén parejas.
+- **Pantalla Cuotas** (`/cuotas`, `/cuotas/nueva`, `/cuotas/:id`): `src/lib/compra.js` valida el formulario
+  (`prepararCompra`, tests en `compra.test.js`), `src/hooks/useCompras.js` lee y guarda. La pregunta
+  "¿qué cuota pagás en {mes}?" acepta **0** = la primera llega el mes que viene (compras con tarjeta del mes).
+  Mientras se completa muestra primera y última cuota (`fechasDelFormulario`). Lista ordenada: en curso (las que
+  terminan antes arriba), por empezar, terminadas, desactivadas. `Selector` y `Campo` pasaron a
+  `src/components/CamposFormulario.jsx` (los usan los dos formularios).
 
 ### Etapa 4: pasos (plan aprobado el 2026-12-05)
 
@@ -179,7 +185,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 137) y `npm run dev`.
+4. `npm test` (tienen que pasar 153) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante
