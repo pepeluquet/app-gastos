@@ -7,7 +7,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 3 (Vista del mes): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 4 (Preparar mes siguiente): en curso**, en la rama `etapa-4-preparar-mes`.
+- **Etapa 4 (Preparar mes siguiente): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
+- **Etapa 5 (Compras en cuotas): sigue.** Todavía sin plan: arrancar planificando los pasos.
 
 ### Etapa 4: pasos (plan aprobado el 2026-12-05)
 
@@ -18,7 +19,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | C | Pantalla del preparador: casillas, origen de cada monto, total de lo tildado, "Crear {mes}" | ✅ probado en celular y computadora |
 | D | Botón "Preparar {mes siguiente}" al pie del mes, solo si ese mes todavía no existe | ✅ probado |
 
-**Etapa 4 terminada.** Falta unir `etapa-4-preparar-mes` a `main` (con OK de Pepe).
+**Etapa 4 terminada** y unida a `main`.
 
 **Decisiones de la Etapa 4:**
 - Reemplaza al botón simple "Armar este mes" (sirve también para el primer mes, sin mes anterior).
@@ -150,7 +151,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 108) y `npm run dev`.
+4. `npm test` (tienen que pasar 116) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante
