@@ -16,8 +16,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | Paso | Qué | Estado |
 |---|---|---|
 | A | Cálculos con tests (`src/lib/repartos.js`): parte de cada uno, resumen con Ina y con Mauri, gastos por casa | ✅ |
-| B | Reglas de Firestore: casa, pagaQuien y reparto en plantilla, compras e items; alquiler de Mauri como cobro fijo. Publicar y probar | ⏭️ **siguiente** |
-| C | Formulario de gasto fijo (y compra): casa, quién paga y reparto, con sugerencia según la casa | |
+| B | Reglas de Firestore: casa, pagaQuien y reparto en plantilla, compras e items; alquiler de Mauri como cobro fijo. Publicar y probar | ✅ publicadas y probadas (21 casos) |
+| C | Formulario de gasto fijo (y compra): casa, quién paga y reparto, con sugerencia según la casa | ⏭️ **siguiente** |
 | D | Preparar mes: copiar casa, pagaQuien y reparto a los items y sumar el alquiler de Mauri | |
 | E | Pantalla "Resúmenes": servicios por casa, a cobrarle a Mauri (marcar cobrado), compartidos con Ina y saldo | |
 
@@ -29,6 +29,10 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - Sugerencias al elegir casa: Sauco → 100 % Mauri; Duraznillo → 50 % Ina.
 - Los gastos que paga Ina o Mauri se ven en el mes con su etiqueta, pero **no suman en "Falta pagar"**.
 - Montos en dólares sin cotización: no se suman y quedan en `sinDolar` para avisar.
+- **Reglas** (publicadas el 2026-12-05): `casa`, `pagaQuien` y `reparto` son opcionales en gastos fijos e items;
+  las compras aceptan solo `reparto`. `reparto` = persona (ina | mauri) y porcentaje (entero 1 a 100) **o** monto.
+  `cobrosFijos`: nombre, persona (ina | mauri), monto en pesos y activo. El mes acepta `cobros` (lista de hasta 10:
+  las reglas no pueden revisar cada elemento, lo hace la app al leer) y `cobradoMauri` (bool).
 
 ### Etapa 5: pasos (plan aprobado el 2026-12-05)
 
@@ -211,7 +215,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 178) y `npm run dev`.
+4. `npm test` (tienen que pasar 180) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante

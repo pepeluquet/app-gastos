@@ -45,11 +45,45 @@ service cloud.firestore {
       return valor is int && valor >= 1 && valor <= 31;
     }
 
+    // ---- Casas y repartos (listas de src/lib/repartos.js) ----
+    function esCasa(valor) {
+      return valor in ['sauco', 'duraznillo'];
+    }
+
+    // Quién pagó un gasto en la realidad
+    function esPersona(valor) {
+      return valor in ['yo', 'ina', 'mauri'];
+    }
+
+    // Con quién se reparte (nunca "yo")
+    function esOtraPersona(valor) {
+      return valor in ['ina', 'mauri'];
+    }
+
+    // Cuánto le toca a la otra persona: porcentaje (1 a 100) o monto fijo en centavos, uno solo de los dos
+    function esRepartoValido(reparto) {
+      return reparto is map
+        && reparto.keys().hasOnly(['persona', 'porcentaje', 'monto'])
+        && esOtraPersona(reparto.persona)
+        && (('porcentaje' in reparto) != ('monto' in reparto))
+        && (!('porcentaje' in reparto) || (reparto.porcentaje is int && reparto.porcentaje >= 1 && reparto.porcentaje <= 100))
+        && (!('monto' in reparto) || esCentavosPositivos(reparto.monto));
+    }
+
+    // Los campos opcionales de casa y reparto que comparten gastos fijos e items del mes.
+    // Son opcionales: si faltan, el gasto no es de ninguna casa, lo pago yo y no se reparte.
+    function tieneRepartoValido(doc) {
+      return (!('casa' in doc) || esCasa(doc.casa))
+        && (!('pagaQuien' in doc) || esPersona(doc.pagaQuien))
+        && (!('reparto' in doc) || esRepartoValido(doc.reparto));
+    }
+
     // ---- Validaciones de cada tipo de documento ----
     function esGastoFijoValido(gasto) {
       let campos = ['nombre', 'categoria', 'moneda', 'montoEstimado', 'diaVencimiento', 'medioPago', 'activo'];
-      return gasto.keys().hasOnly(campos)
+      return gasto.keys().hasOnly(campos.concat(['casa', 'pagaQuien', 'reparto']))
         && gasto.keys().hasAll(campos)
+        && tieneRepartoValido(gasto)
         && esNombre(gasto.nombre)
         && esCategoria(gasto.categoria)
         && esMoneda(gasto.moneda)
@@ -64,8 +98,9 @@ service cloud.firestore {
     function esCompraValida(compra) {
       let campos = ['descripcion', 'categoria', 'tarjeta', 'moneda', 'montoCuota',
                     'cuotas', 'primeraCuota', 'activo'];
-      return compra.keys().hasOnly(campos)
+      return compra.keys().hasOnly(campos.concat(['reparto']))
         && compra.keys().hasAll(campos)
+        && (!('reparto' in compra) || esRepartoValido(compra.reparto))
         && esNombre(compra.descripcion)
         && esCategoria(compra.categoria)
         && esTarjeta(compra.tarjeta)
@@ -76,6 +111,17 @@ service cloud.firestore {
         && compra.activo is bool;
     }
 
+    // Un cobro fijo de cada mes, ej. el alquiler de Sauco que paga Mauri (en pesos)
+    function esCobroFijoValido(cobro) {
+      let campos = ['nombre', 'persona', 'monto', 'activo'];
+      return cobro.keys().hasOnly(campos)
+        && cobro.keys().hasAll(campos)
+        && esNombre(cobro.nombre)
+        && esOtraPersona(cobro.persona)
+        && esCentavosPositivos(cobro.monto)
+        && cobro.activo is bool;
+    }
+
     function esConfigValida(config) {
       return config.keys().hasOnly(['dolarTarjeta'])
         && esCentavosPositivos(config.dolarTarjeta);
@@ -84,9 +130,14 @@ service cloud.firestore {
     // El mes guarda el dólar de tarjeta que usó (null si todavía no había) y el día en que
     // vence cada resumen de tarjeta (puede faltar si todavía no se cargó).
     // Las tarjetas son los medios de tipo "tarjeta" de src/lib/gastoFijo.js.
+    // Opcionales: cobros (copia de los cobros fijos de ese mes, ej. el alquiler) y cobradoMauri.
+    // Las reglas no pueden recorrer una lista, así que de cobros solo se revisa que sea una lista
+    // corta; la app descarta al leer los que estén mal armados.
     function esMesValido(mes) {
       let campos = ['dolarTarjeta', 'diasResumen', 'creadoEl'];
-      return mes.keys().hasOnly(campos)
+      return mes.keys().hasOnly(campos.concat(['cobros', 'cobradoMauri']))
+        && (!('cobros' in mes) || (mes.cobros is list && mes.cobros.size() <= 10))
+        && (!('cobradoMauri' in mes) || mes.cobradoMauri is bool)
         && mes.keys().hasAll(campos)
         && (mes.dolarTarjeta == null || esCentavosPositivos(mes.dolarTarjeta))
         && mes.diasResumen is map
@@ -115,7 +166,9 @@ service cloud.firestore {
       let obligatorios = ['origen', 'nombre', 'categoria', 'moneda', 'montoEstimado',
                           'montoReal', 'vence', 'medioPago', 'pagado'];
       return item.keys().hasAll(obligatorios)
-        && item.keys().hasOnly(obligatorios.concat(['gastoFijoId', 'compraId', 'cuota', 'cuotas']))
+        && item.keys().hasOnly(obligatorios.concat(['gastoFijoId', 'compraId', 'cuota', 'cuotas',
+                                                    'casa', 'pagaQuien', 'reparto']))
+        && tieneRepartoValido(item)
         && item.origen in ['plantilla', 'compra', 'manual']
         && (item.origen == 'plantilla') == ('gastoFijoId' in item)
         && (!('gastoFijoId' in item) || (item.gastoFijoId is string && item.gastoFijoId.size() > 0))
@@ -171,11 +224,18 @@ service cloud.firestore {
         allow create, update: if esElDueno() && esCompraValida(request.resource.data);
       }
 
-      // Las demás colecciones (cobros fijos, etc.) todavía sin validar: se ajustan en su etapa.
+      // Cobros fijos (alquiler de Mauri): igual que los gastos fijos
+      match /cobrosFijos/{cobroId} {
+        allow read, delete: if esElDueno();
+        allow create, update: if esElDueno() && esCobroFijoValido(request.resource.data);
+      }
+
+      // Las demás colecciones (inversiones, etc.) todavía sin validar: se ajustan en su etapa.
       // Ojo: si dos reglas coinciden con un documento, alcanza con que UNA lo permita.
       // Por eso se excluyen las ya validadas: si no, esta regla saltearía sus validaciones.
       match /{coleccion}/{documento=**} {
-        allow read, write: if esElDueno() && !(coleccion in ['plantilla', 'config', 'meses', 'compras']);
+        allow read, write: if esElDueno()
+          && !(coleccion in ['plantilla', 'config', 'meses', 'compras', 'cobrosFijos']);
       }
     }
   }
