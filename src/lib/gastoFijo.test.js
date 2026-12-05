@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { prepararGastoFijo } from "./gastoFijo"
+import { FORMULARIO_VACIO, gastoAFormulario, nombreMedioPago, prepararGastoFijo } from "./gastoFijo"
 
 // Lo que llega del formulario: todo es texto, tal como lo escribió el usuario
 const formularioValido = {
@@ -82,5 +82,34 @@ describe("prepararGastoFijo con datos inválidos", () => {
   it("junta todos los errores a la vez, para mostrarlos juntos", () => {
     const errores = erroresDe({ nombre: "", monto: "abc" })
     expect(Object.keys(errores).sort()).toEqual(["monto", "nombre"])
+  })
+})
+
+describe("gastoAFormulario", () => {
+  it("arma los textos del formulario a partir de un gasto guardado", () => {
+    const guardado = { id: "abc", nombre: "Netflix", categoria: "Suscripciones", moneda: "USD",
+      montoEstimado: 1326, diaVencimiento: 15, medioPago: "tarjeta-mp", activo: false }
+    expect(gastoAFormulario(guardado)).toEqual({ nombre: "Netflix", categoria: "Suscripciones", moneda: "USD",
+      monto: "13,26", diaVencimiento: "15", medioPago: "tarjeta-mp" })
+  })
+
+  it("ida y vuelta con prepararGastoFijo devuelve el mismo gasto", () => {
+    const { gasto } = prepararGastoFijo(formularioValido)
+    expect(prepararGastoFijo(gastoAFormulario(gasto)).gasto).toEqual(gasto)
+  })
+})
+
+describe("FORMULARIO_VACIO", () => {
+  it("arranca en pesos y sin datos, así obliga a elegir categoría y medio", () => {
+    const { errores } = prepararGastoFijo(FORMULARIO_VACIO)
+    expect(Object.keys(errores).sort()).toEqual(["categoria", "diaVencimiento", "medioPago", "monto", "nombre"])
+  })
+})
+
+describe("nombreMedioPago", () => {
+  it("muestra el nombre de las tarjetas tal cual y antepone Cuenta a las cuentas", () => {
+    expect(nombreMedioPago("tarjeta-bbva")).toBe("Tarjeta BBVA")
+    expect(nombreMedioPago("cuenta-bbva")).toBe("Cuenta BBVA")
+    expect(nombreMedioPago("cuenta-mp")).toBe("Cuenta Mercado Pago")
   })
 })

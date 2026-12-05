@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router"
 import { BarraSuperior } from "@/components/BarraSuperior"
+import { FormularioGastoFijo } from "@/components/FormularioGastoFijo"
 import { Navegacion } from "@/components/Navegacion"
 import { PantallaFijos } from "@/components/PantallaFijos"
 import { PantallaLogin } from "@/components/PantallaLogin"
@@ -34,6 +35,8 @@ function App() {
           <Routes>
             <Route path="/" element={<PantallaMes />} />
             <Route path="/fijos" element={<PantallaFijos usuario={usuario} />} />
+            <Route path="/fijos/nuevo" element={<FormularioGastoFijo usuario={usuario} />} />
+            <Route path="/fijos/:id" element={<FormularioGastoFijo usuario={usuario} />} />
             {/* Cualquier dirección que no existe vuelve al mes */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

@@ -5,7 +5,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 ## Dónde estamos (2026-12-05)
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
-- **Etapa 2 (Gastos fijos): en curso**, en la rama `etapa-2-gastos-fijos`.
+- **Etapa 2 (Gastos fijos): terminada** en la rama `etapa-2-gastos-fijos` y subida a GitHub.
+  Falta unirla a `main` (preguntarle a Pepe antes).
+- **Siguiente: Etapa 3 (Vista del mes)**: planificar los pasos y pedir OK.
 
 | Paso | Qué | Estado |
 |---|---|---|
@@ -15,7 +17,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | D | Menú con React Router (`/` Mes, `/fijos` Gastos fijos) | ✅ probado en celular y computadora |
 | E | Dólar de tarjeta editable | ✅ probado en computadora y celular ($ 1.525 guardado) |
 | F | Lista de gastos fijos (lee Firestore, total en pesos) | ✅ probado en celular, pantalla mediana y computadora |
-| G | Agregar y editar gasto fijo (desactivar en vez de borrar) | ⏭️ **siguiente** (planificar y pedir OK) |
+| G | Agregar y editar gasto fijo (desactivar en vez de borrar) | ✅ probado en celular y computadora |
 
 ### Paso E: cómo quedó
 - `src/lib/config.js`: `prepararDolarTarjeta(texto)` devuelve `{ centavos, error }` (tests en `config.test.js`).
@@ -32,8 +34,18 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - `src/components/ListaGastosFijos.jsx`: total arriba; lista hasta 1024 px y tabla desde ahí
   (más angosta no entra al lado del menú).
 - **Datos de ejemplo en Firestore:** Internet ($ 38.800, vence el 10, cuenta BBVA) y Netflix (US$ 13,26,
-  vence el 15, Tarjeta MP). Se cargaron a mano para probar: corregirlos o desactivarlos en el paso G.
+  vence el 15, Tarjeta MP). Se cargaron a mano para probar: Pepe puede corregirlos desde la app.
 - Probado: las reglas rechazan montos con decimales, campos de más y gastos sin `activo`.
+
+### Paso G: cómo quedó
+- `src/lib/dinero.js`: `centavosATexto` (inversa de `textoACentavos`: 3880000 → "38.800").
+- `src/lib/gastoFijo.js`: `FORMULARIO_VACIO`, `gastoAFormulario` y `nombreMedioPago` ("Cuenta BBVA" para cuentas).
+- `src/hooks/useGastosFijos.js`: `crearGastoFijo` (con `activo: true`), `editarGastoFijo` (updateDoc: no toca
+  `activo`, así editar no reactiva) y `cambiarActivoGastoFijo`. No hay borrar.
+- `src/components/FormularioGastoFijo.jsx`: rutas `/fijos/nuevo` y `/fijos/:id`. Usa `<select>` nativo
+  (en Android abre el selector del teléfono). Desactivar / Reactivar abajo, solo al editar.
+- La lista: botón "Agregar gasto fijo" y cada fila abre la edición. El menú sigue marcado en `/fijos/...`.
+- Casa, quién paga y reparto quedan para la Etapa 6 (las reglas todavía no los aceptan).
 
 ## Decisiones tomadas
 

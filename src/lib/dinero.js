@@ -25,15 +25,28 @@ export function textoACentavos(texto) {
   return pesos * 100 + centavos
 }
 
+// Separa centavos positivos en la parte entera con puntos ("1.234") y los decimales ("56")
+function partesDelMonto(centavosPositivos) {
+  const parteEntera = Math.floor(centavosPositivos / 100)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".") // agrega un punto cada 3 cifras desde la derecha
+  const decimales = String(centavosPositivos % 100).padStart(2, "0")
+  return { parteEntera, decimales }
+}
+
 function formatearCentavos(centavos, prefijo) {
   verificarCentavos(centavos)
   const signo = centavos < 0 ? "-" : ""
-  const absoluto = Math.abs(centavos)
-  const parteEntera = Math.floor(absoluto / 100)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".") // agrega un punto cada 3 cifras desde la derecha
-  const decimales = String(absoluto % 100).padStart(2, "0")
+  const { parteEntera, decimales } = partesDelMonto(Math.abs(centavos))
   return `${signo}${prefijo} ${parteEntera},${decimales}`
+}
+
+// Lo inverso de textoACentavos: 3880000 → "38.800" y 1326 → "13,26".
+// Sirve para rellenar un formulario con un monto ya guardado.
+export function centavosATexto(centavos) {
+  verificarCentavos(centavos)
+  const { parteEntera, decimales } = partesDelMonto(centavos)
+  return decimales === "00" ? parteEntera : `${parteEntera},${decimales}`
 }
 
 export function formatearPesos(centavos) {

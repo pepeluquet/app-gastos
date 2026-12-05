@@ -24,8 +24,9 @@ export function Navegacion() {
       className="fixed inset-x-0 bottom-0 z-10 flex gap-1 border-t bg-card p-2 md:static md:w-56 md:flex-col md:border-t-0 md:border-r md:bg-transparent md:p-3"
     >
       {SECCIONES.map(({ ruta, nombre, Icono }) => (
-        // "end" hace que "/" solo se marque en la portada y no en todas las rutas
-        <NavLink key={ruta} to={ruta} end className={claseDelEnlace}>
+        // "end" en "/" hace que Mes solo se marque en la portada y no en todas las rutas.
+        // Gastos fijos va sin "end", así sigue marcado en /fijos/nuevo y /fijos/:id
+        <NavLink key={ruta} to={ruta} end={ruta === "/"} className={claseDelEnlace}>
           <Icono className="size-5" aria-hidden="true" />
           {nombre}
         </NavLink>

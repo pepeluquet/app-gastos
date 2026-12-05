@@ -1,3 +1,4 @@
+import { Link, useNavigate } from "react-router"
 import { useConfig } from "@/hooks/useConfig"
 import { useGastosFijos } from "@/hooks/useGastosFijos"
 import { dolaresAPesos, formatearDolares, formatearPesos } from "@/lib/dinero"
@@ -51,7 +52,12 @@ function ListaCelular({ gastos, dolarTarjeta }) {
       {gastos.map((gasto) => {
         const enPesos = equivalenteEnPesos(gasto, dolarTarjeta)
         return (
-          <li key={gasto.id} className={cn("flex justify-between gap-3 p-4", !gasto.activo && "opacity-60")}>
+          <li key={gasto.id}>
+            {/* Toda la fila es un enlace: tocarla abre la edición del gasto */}
+            <Link
+              to={`/fijos/${gasto.id}`}
+              className={cn("flex justify-between gap-3 p-4 hover:bg-muted/50", !gasto.activo && "opacity-60")}
+            >
             <div className="min-w-0">
               <p className="font-medium">
                 {gasto.nombre}
@@ -65,6 +71,7 @@ function ListaCelular({ gastos, dolarTarjeta }) {
               <p className="whitespace-nowrap font-medium tabular-nums">{montoOriginal(gasto)}</p>
               {enPesos && <p className="whitespace-nowrap text-sm text-muted-foreground tabular-nums">{enPesos}</p>}
             </div>
+            </Link>
           </li>
         )
       })}
@@ -74,6 +81,7 @@ function ListaCelular({ gastos, dolarTarjeta }) {
 
 // En pantalla ancha (desde 1024 px): una tabla. Más angosta no entra al lado del menú
 function TablaComputadora({ gastos, dolarTarjeta }) {
+  const navigate = useNavigate()
   return (
     <table className="hidden w-full text-sm lg:table">
       <thead className="whitespace-nowrap text-left text-muted-foreground">
@@ -88,10 +96,18 @@ function TablaComputadora({ gastos, dolarTarjeta }) {
       </thead>
       <tbody className="divide-y">
         {gastos.map((gasto) => (
-          <tr key={gasto.id} className={cn(!gasto.activo && "opacity-60")}>
+          // Con el mouse se puede hacer clic en cualquier parte de la fila; con el teclado,
+          // el nombre es un enlace (Tab + Enter), así también se puede usar sin mouse
+          <tr
+            key={gasto.id}
+            onClick={() => navigate(`/fijos/${gasto.id}`)}
+            className={cn("cursor-pointer hover:bg-muted/50", !gasto.activo && "opacity-60")}
+          >
             <td className="px-4 py-3 tabular-nums">{gasto.diaVencimiento}</td>
             <td className="px-4 py-3 font-medium">
-              {gasto.nombre}
+              <Link to={`/fijos/${gasto.id}`} className="hover:underline">
+                {gasto.nombre}
+              </Link>
               {!gasto.activo && <EtiquetaDesactivado />}
             </td>
             <td className="px-4 py-3">{gasto.categoria}</td>

@@ -1,4 +1,4 @@
-import { dolaresAPesos, textoACentavos } from "@/lib/dinero"
+import { centavosATexto, dolaresAPesos, textoACentavos } from "@/lib/dinero"
 
 export const CATEGORIAS = ["Servicios", "Casa", "Suscripciones", "Auto", "Tarjetas", "Personal", "Otros"]
 
@@ -64,9 +64,36 @@ export function prepararGastoFijo(formulario) {
   }
 }
 
+// Cómo arranca el formulario de un gasto nuevo. Categoría y medio de pago van vacíos
+// a propósito: así hay que elegirlos y no queda uno puesto por descuido.
+export const FORMULARIO_VACIO = {
+  nombre: "",
+  categoria: "",
+  moneda: "ARS",
+  monto: "",
+  diaVencimiento: "",
+  medioPago: "",
+}
+
+// Lo inverso de prepararGastoFijo: pasa un gasto guardado a los textos del formulario,
+// para poder editarlo (3880000 → "38.800", 10 → "10").
+export function gastoAFormulario(gasto) {
+  return {
+    nombre: gasto.nombre,
+    categoria: gasto.categoria,
+    moneda: gasto.moneda,
+    monto: centavosATexto(gasto.montoEstimado),
+    diaVencimiento: String(gasto.diaVencimiento),
+    medioPago: gasto.medioPago,
+  }
+}
+
 // Busca el nombre que se muestra a partir del id guardado ("tarjeta-bbva" → "Tarjeta BBVA").
+// A las cuentas se les antepone "Cuenta", para no confundir "BBVA" con "Tarjeta BBVA".
 export function nombreMedioPago(id) {
-  return MEDIOS_DE_PAGO.find((medio) => medio.id === id)?.nombre ?? id
+  const medio = MEDIOS_DE_PAGO.find((m) => m.id === id)
+  if (!medio) return id
+  return medio.tipo === "cuenta" ? `Cuenta ${medio.nombre}` : medio.nombre
 }
 
 // Revisa que un gasto leído de Firestore tenga lo mínimo para mostrarlo y sumarlo.
