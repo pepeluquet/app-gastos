@@ -71,7 +71,12 @@ export class MesYaArmadoError extends Error {}
 // Es una transacción: o se guarda todo, o nada. Si el mes ya existe (por ejemplo,
 // se tocó el botón dos veces, o se armó desde el celular) no guarda nada y avisa con
 // MesYaArmadoError, así nunca se duplican los gastos.
-export function armarYGuardarMes(uid, mesId, { gastosFijos, dolarTarjeta }) {
+//
+// itemsMesAnterior y excluidos vienen de la pantalla del preparador: son los gastos del mes
+// anterior que se usaron para proponer los estimados y los gastos fijos que se destildaron.
+// Se reciben de la pantalla (en vez de leerlos acá) para guardar exactamente lo que se vio
+// en la lista. Además, una transacción no puede leer una colección entera, solo documentos.
+export function armarYGuardarMes(uid, mesId, { gastosFijos, dolarTarjeta, itemsMesAnterior = [], excluidos = [] }) {
   return runTransaction(db, async (transaccion) => {
     const existente = await transaccion.get(referenciaMes(uid, mesId))
     if (existente.exists()) throw new MesYaArmadoError(`El mes ${mesId} ya estaba armado`)
@@ -82,6 +87,8 @@ export function armarYGuardarMes(uid, mesId, { gastosFijos, dolarTarjeta }) {
       gastosFijos,
       dolarTarjeta,
       mesAnterior: anterior.exists() ? anterior.data() : null,
+      itemsMesAnterior,
+      excluidos,
     })
 
     transaccion.set(referenciaMes(uid, mesId), { ...mes, creadoEl: serverTimestamp() })

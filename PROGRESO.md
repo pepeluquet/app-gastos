@@ -14,8 +14,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | Paso | Qué | Estado |
 |---|---|---|
 | A | Cálculo con tests: último monto real como estimado, de dónde salió, dejar afuera lo destildado | ✅ |
-| B | Guardar: la transacción que no duplica, con la lista elegida y los gastos del mes anterior | ⏭️ **siguiente** |
-| C | Pantalla del preparador: casillas, origen de cada monto, total de lo tildado, "Crear {mes}" | |
+| B | Guardar: la transacción que no duplica, con la lista elegida y los gastos del mes anterior | ✅ probado contra Firestore |
+| C | Pantalla del preparador: casillas, origen de cada monto, total de lo tildado, "Crear {mes}" | ⏭️ **siguiente** |
 | D | Botón "Preparar {mes siguiente}" al pie del mes, solo si ese mes todavía no existe | |
 
 **Decisiones de la Etapa 4:**
@@ -25,6 +25,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - La lista solo se tilda/destilda; un estimado que no convence se corrige después cargando el monto real.
 - Cuotas de tarjeta (y aviso de cuotas que terminan) se suman en la Etapa 5; el alquiler de Mauri en la Etapa 6.
 - Las reglas de Firestore no cambian: los items tienen la misma forma.
+- `armarYGuardarMes` recibe `itemsMesAnterior` y `excluidos` de la pantalla (guarda lo mismo que se vio;
+  además una transacción no puede leer colecciones). Solo mira el mes **inmediato anterior**: si ese mes
+  un gasto quedó sin monto real, el siguiente vuelve al monto de la plantilla.
 
 ### Etapa 3: pasos (plan aprobado el 2026-12-05)
 
