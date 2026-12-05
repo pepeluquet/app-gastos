@@ -17,8 +17,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | A | Cálculos con tests (`src/lib/cuotas.js`): cuota de cada mes, primera cuota desde "la de este mes", último mes, proyección por tarjeta | ✅ |
 | B | Reglas de Firestore: validar `compras` y aceptar items de compra (compraId, cuota, cuotas, vence null). Publicar y probar | ✅ publicadas y probadas (20 casos) |
 | C | Pantalla "Cuotas" en el menú: lista, agregar, editar, desactivar (sin borrar) | ✅ probado en celular y computadora |
-| D | Proyección de los próximos 6 meses por tarjeta | ⏭️ **siguiente** |
-| E | Preparador: sumar las cuotas del mes y avisar cuáles terminan | |
+| D | Proyección de los próximos 6 meses por tarjeta | ✅ probado en celular y computadora |
+| E | Preparador: sumar las cuotas del mes y avisar cuáles terminan | ⏭️ **siguiente** |
 
 **Decisiones de la Etapa 5:**
 - Se carga el **monto de cada cuota** (lo que dice el resumen), no el total: sin redondeos.
@@ -43,6 +43,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
   Mientras se completa muestra primera y última cuota (`fechasDelFormulario`). Lista ordenada: en curso (las que
   terminan antes arriba), por empezar, terminadas, desactivadas. `Selector` y `Campo` pasaron a
   `src/components/CamposFormulario.jsx` (los usan los dos formularios).
+- **Proyección** (abajo en la pantalla Cuotas): 6 meses desde el actual, cada tarjeta en su renglón (BBVA primero)
+  y el total del mes (`totalDeLaProyeccion`: los dólares se pasan con el dólar de tarjeta de HOY, es una estimación).
+  En verde "↓ $ X menos" cuando baja respecto del mes anterior. No aparece si no hay cuotas en esos meses.
 
 ### Etapa 4: pasos (plan aprobado el 2026-12-05)
 
@@ -185,7 +188,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 153) y `npm run dev`.
+4. `npm test` (tienen que pasar 156) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante

@@ -1,3 +1,4 @@
+import { dolaresAPesos } from "@/lib/dinero"
 import { mesesEntre, moverMes } from "@/lib/fechas"
 
 // Cálculos de las compras en cuotas. Cada compra guarda:
@@ -46,4 +47,18 @@ export function proyeccionCuotas(compras, desdeMes, cantidadMeses) {
     }
     return { mes, porTarjeta }
   })
+}
+
+// El total de un mes de la proyección (todas las tarjetas juntas), en centavos.
+// Si hay dólar de tarjeta, los dólares se pasan a pesos con el de HOY (es una estimación:
+// el mes real va a usar el suyo) y dolares queda en 0. Si no hay, van aparte.
+export function totalDeLaProyeccion(porTarjeta, dolarTarjeta) {
+  let pesos = 0
+  let dolares = 0
+  for (const tarjeta of Object.values(porTarjeta)) {
+    pesos += tarjeta.pesos
+    dolares += tarjeta.dolares
+  }
+  if (dolarTarjeta && dolares > 0) return { pesos: pesos + dolaresAPesos(dolares, dolarTarjeta), dolares: 0 }
+  return { pesos, dolares }
 }

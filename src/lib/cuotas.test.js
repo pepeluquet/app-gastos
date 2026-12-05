@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { cuotaDelMes, cuotasDelMes, primeraCuotaDesde, proyeccionCuotas, ultimoMesDeCuotas } from "./cuotas"
+import {
+  cuotaDelMes,
+  cuotasDelMes,
+  primeraCuotaDesde,
+  proyeccionCuotas,
+  totalDeLaProyeccion,
+  ultimoMesDeCuotas,
+} from "./cuotas"
 
 // Una compra en cuotas con lo mínimo que usan los cálculos
 function compra(cambios = {}) {
@@ -116,5 +123,25 @@ describe("proyeccionCuotas", () => {
 
   it("no cuenta las compras desactivadas", () => {
     expect(proyeccionCuotas([compra({ activo: false })], "2026-12", 1)).toEqual([{ mes: "2026-12", porTarjeta: {} }])
+  })
+})
+
+describe("totalDeLaProyeccion", () => {
+  const porTarjeta = {
+    "tarjeta-bbva": { pesos: 5000000, dolares: 0 },
+    "tarjeta-mp": { pesos: 1000000, dolares: 2000 }, // US$ 20
+  }
+
+  it("suma todas las tarjetas y pasa los dólares con el dólar de hoy", () => {
+    // $ 60.000 + US$ 20 × $ 1.525 = $ 90.500
+    expect(totalDeLaProyeccion(porTarjeta, 152500)).toEqual({ pesos: 9050000, dolares: 0 })
+  })
+
+  it("sin dólar de tarjeta, los dólares van aparte", () => {
+    expect(totalDeLaProyeccion(porTarjeta, null)).toEqual({ pesos: 6000000, dolares: 2000 })
+  })
+
+  it("un mes sin cuotas da cero", () => {
+    expect(totalDeLaProyeccion({}, 152500)).toEqual({ pesos: 0, dolares: 0 })
   })
 })
