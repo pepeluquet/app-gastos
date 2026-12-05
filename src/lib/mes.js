@@ -40,6 +40,8 @@ export function montoEnPesos(item, dolarDelMes) {
 // Si el mes no tiene cotización, los gastos en dólares no se pueden sumar a los pesos:
 // van aparte en "sinConvertir" (en centavos de dólar) y faltaCotizacion avisa.
 // Así la pantalla puede mostrar "$ 40.000 + US$ 13,26" en vez de esconder los dólares.
+// Los gastos que paga otra persona (pagaQuien Ina o Mauri) no salen de mi bolsillo:
+// no se suman acá. Cuentan en el resumen con esa persona (ver repartos.js).
 export function calcularTotalesMes(items, dolarDelMes) {
   const totales = {
     total: 0,
@@ -51,6 +53,7 @@ export function calcularTotalesMes(items, dolarDelMes) {
   }
 
   for (const item of items) {
+    if (!loPagoYo(item)) continue
     const pesos = montoEnPesos(item, dolarDelMes)
     if (pesos === null) {
       const dolares = montoDelItem(item)
@@ -69,6 +72,11 @@ export function calcularTotalesMes(items, dolarDelMes) {
   }
 
   return totales
+}
+
+// Si pagaQuien falta, es un gasto de antes de la Etapa 6: lo pagaba yo
+export function loPagoYo(item) {
+  return (item.pagaQuien ?? "yo") === "yo"
 }
 
 // "Tarjeta BBVA" → "Resumen BBVA"
@@ -162,12 +170,21 @@ export function proponerGastosDelMes({ gastosFijos, itemsMesAnterior = [] }) {
     })
 }
 
-// Arma un mes nuevo a partir de los gastos fijos y las compras en cuotas:
+// Copia de "origen" solo los campos que tiene: Firestore no acepta undefined,
+// y las reglas no aceptan null en casa, pagaQuien ni reparto
+function soloLosQueTienen(origen, campos) {
+  return Object.fromEntries(campos.filter((campo) => origen[campo] !== undefined).map((campo) => [campo, origen[campo]]))
+}
+
+// Arma un mes nuevo a partir de los gastos fijos, las compras en cuotas y los cobros fijos:
 // - cada gasto fijo activo que no se destildó (excluidos = ids de gastos fijos) se copia como
 //   un gasto del mes, Estimado y sin pagar, con el estimado que elige proponerGastosDelMes;
 // - cada cuota que cae en el mes (mesId) y no se destildó (cuotasExcluidas = ids de compras) entra
 //   como un gasto de su tarjeta, "cuota 9 de 12", sin día propio (vence con el resumen) y
 //   Pendiente: el monto de una cuota ya se conoce, así que montoReal arranca con ese monto;
+// - casa, quién paga y reparto se copian del gasto fijo; de las compras, solo el reparto;
+// - los cobros fijos activos que no se destildaron (cobrosExcluidos = ids) se copian al mes,
+//   así el historial no cambia si después se actualiza el alquiler; cobradoMauri arranca en false;
 // - el dólar de tarjeta de hoy queda guardado como el del mes (null si todavía no se cargó);
 // - los días de vencimiento de los resúmenes se copian del mes anterior, si existe.
 // Devuelve los datos listos para guardar; la fecha de creación la pone Firestore al guardar.
@@ -180,6 +197,8 @@ export function armarMes({
   excluidos = [],
   compras = [],
   cuotasExcluidas = [],
+  cobrosFijos = [],
+  cobrosExcluidos = [],
 }) {
   const deLaPlantilla = proponerGastosDelMes({ gastosFijos, itemsMesAnterior })
     .filter(({ gastoFijo }) => !excluidos.includes(gastoFijo.id))
@@ -194,6 +213,7 @@ export function armarMes({
       vence: gasto.diaVencimiento,
       medioPago: gasto.medioPago,
       pagado: false,
+      ...soloLosQueTienen(gasto, ["casa", "pagaQuien", "reparto"]),
     }))
 
   const cuotas = (compras.length > 0 ? cuotasDelMes(compras, mesId) : [])
@@ -211,6 +231,7 @@ export function armarMes({
       vence: null,
       medioPago: compra.tarjeta,
       pagado: false,
+      ...soloLosQueTienen(compra, ["reparto"]),
     }))
 
   const items = [...deLaPlantilla, ...cuotas]
@@ -219,6 +240,10 @@ export function armarMes({
     mes: {
       dolarTarjeta: dolarTarjeta ?? null,
       diasResumen: { ...(mesAnterior?.diasResumen ?? {}) },
+      cobros: cobrosFijos
+        .filter((cobro) => cobro.activo && !cobrosExcluidos.includes(cobro.id))
+        .map(({ nombre, persona, monto }) => ({ nombre, persona, monto })),
+      cobradoMauri: false,
     },
     items,
   }

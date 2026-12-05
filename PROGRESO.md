@@ -18,8 +18,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | A | Cálculos con tests (`src/lib/repartos.js`): parte de cada uno, resumen con Ina y con Mauri, gastos por casa | ✅ |
 | B | Reglas de Firestore: casa, pagaQuien y reparto en plantilla, compras e items; alquiler de Mauri como cobro fijo. Publicar y probar | ✅ publicadas y probadas (21 casos) |
 | C | Formulario de gasto fijo (y compra): casa, quién paga y reparto, con sugerencia según la casa | ✅ probado en computadora y celular |
-| D | Preparar mes: copiar casa, pagaQuien y reparto a los items y sumar el alquiler de Mauri | ⏭️ **siguiente** |
-| E | Pantalla "Resúmenes": servicios por casa, a cobrarle a Mauri (marcar cobrado), compartidos con Ina y saldo | |
+| D | Preparar mes: copiar casa, pagaQuien y reparto a los items y sumar el alquiler de Mauri | ✅ probado en computadora |
+| E | Pantalla "Resúmenes": servicios por casa, a cobrarle a Mauri (marcar cobrado), compartidos con Ina y saldo | ⏭️ **siguiente** |
 
 **Decisiones de la Etapa 6:**
 - `reparto` dice **cuánto le toca a la otra persona**: `{ persona, porcentaje }` o `{ persona, monto }`
@@ -41,6 +41,13 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - Validación extra: si lo paga Ina o Mauri, el reparto tiene que ser con esa misma persona.
 - Componente `CamposReparto`: lo usan el formulario de gasto fijo y el de compras (`soloReparto`).
   Las listas de gastos fijos y cuotas muestran "Sauco · 100 % a Mauri".
+- **Preparar mes (paso D):** `armarMes` copia casa, pagaQuien y reparto del gasto fijo (de la compra, solo el reparto),
+  solo si los tiene. Copia los cobros fijos activos a `mes.cobros` (sin id ni activo) y pone `cobradoMauri: false`.
+  El preparador muestra "Cobros del mes" con casillas y "A cobrar".
+- `calcularTotalesMes` saltea lo que paga otra persona (`loPagoYo` en mes.js).
+- **Cobros fijos:** tarjeta "Cobros fijos" al final de Gastos fijos (`TarjetaCobros`, `useCobrosFijos`,
+  `src/lib/cobroFijo.js`). `cobrosDelMes(mes)` descarta los cobros mal armados de un mes al leerlo.
+- **Datos reales en Firestore:** cobro fijo "Alquiler Sauco", Mauri, $ 500.000 (cargado al probar el paso D).
 
 ### Etapa 5: pasos (plan aprobado el 2026-12-05)
 
@@ -223,7 +230,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 198) y `npm run dev`.
+4. `npm test` (tienen que pasar 210) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante

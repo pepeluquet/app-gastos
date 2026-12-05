@@ -344,6 +344,71 @@ describe("armarMes con compras en cuotas", () => {
   })
 })
 
+describe("calcularTotalesMes con gastos que paga otra persona", () => {
+  it("lo que paga Ina o Mauri no suma en mis totales", () => {
+    const items = [
+      item({ montoEstimado: 1000000 }),
+      item({ montoEstimado: 500000, pagaQuien: "yo" }),
+      item({ montoEstimado: 3880000, pagaQuien: "ina" }),
+      item({ montoEstimado: 2000000, pagaQuien: "mauri", pagado: true }),
+    ]
+    const totales = calcularTotalesMes(items, DOLAR)
+    expect(totales.total).toBe(1500000)
+    expect(totales.faltaPagar).toBe(1500000)
+    expect(totales.pagado).toBe(0)
+  })
+})
+
+describe("armarMes con casas, repartos y cobros fijos", () => {
+  const gastosFijos = [
+    { id: "g1", nombre: "Servicoop", categoria: "Servicios", moneda: "ARS", montoEstimado: 2000000,
+      diaVencimiento: 10, medioPago: "cuenta-mp", activo: true, casa: "sauco", pagaQuien: "yo",
+      reparto: { persona: "mauri", porcentaje: 100 } },
+    { id: "g2", nombre: "Viejo", categoria: "Otros", moneda: "ARS", montoEstimado: 100000,
+      diaVencimiento: 5, medioPago: "cuenta-mp", activo: true },
+  ]
+  const compras = [
+    { id: "c1", descripcion: "Sillón", categoria: "Casa", tarjeta: "tarjeta-bbva", moneda: "ARS",
+      montoCuota: 3000000, cuotas: 6, primeraCuota: "2027-01", activo: true, reparto: { persona: "ina", porcentaje: 50 } },
+  ]
+  const cobrosFijos = [
+    { id: "alquiler", nombre: "Alquiler Sauco", persona: "mauri", monto: 50000000, activo: true },
+    { id: "viejo", nombre: "Cobro viejo", persona: "ina", monto: 100, activo: false },
+  ]
+  const armar = (extra = {}) =>
+    armarMes({ mesId: "2027-01", gastosFijos, dolarTarjeta: DOLAR, mesAnterior: null, compras, cobrosFijos, ...extra })
+
+  it("copia casa, quién paga y reparto del gasto fijo", () => {
+    expect(armar().items[0]).toMatchObject({
+      casa: "sauco",
+      pagaQuien: "yo",
+      reparto: { persona: "mauri", porcentaje: 100 },
+    })
+  })
+
+  it("un gasto fijo sin esos datos no los lleva (ni undefined)", () => {
+    const viejo = armar().items[1]
+    expect(Object.keys(viejo)).not.toContain("casa")
+    expect(Object.keys(viejo)).not.toContain("pagaQuien")
+    expect(Object.keys(viejo)).not.toContain("reparto")
+  })
+
+  it("de la compra copia el reparto", () => {
+    const cuota = armar().items.find((i) => i.origen === "compra")
+    expect(cuota.reparto).toEqual({ persona: "ina", porcentaje: 50 })
+    expect(Object.keys(cuota)).not.toContain("casa")
+  })
+
+  it("copia los cobros fijos activos al mes, sin el id ni activo", () => {
+    expect(armar().mes.cobros).toEqual([{ nombre: "Alquiler Sauco", persona: "mauri", monto: 50000000 }])
+    expect(armar().mes.cobradoMauri).toBe(false)
+  })
+
+  it("deja afuera los cobros destildados", () => {
+    expect(armar({ cobrosExcluidos: ["alquiler"] }).mes.cobros).toEqual([])
+  })
+})
+
 describe("esItemMostrable", () => {
   it("acepta un item bien formado, con o sin monto real", () => {
     expect(esItemMostrable(item({ vence: 10 }))).toBe(true)
