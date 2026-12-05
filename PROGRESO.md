@@ -5,9 +5,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 ## Dónde estamos (2026-12-05)
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
-- **Etapa 2 (Gastos fijos): terminada** en la rama `etapa-2-gastos-fijos` y subida a GitHub.
-  Falta unirla a `main` (preguntarle a Pepe antes).
-- **Siguiente: Etapa 3 (Vista del mes)**: planificar los pasos y pedir OK.
+- **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
+- **Siguiente: Etapa 3 (Vista del mes)**: planificar los pasos, pedir OK y crear la rama
+  `etapa-3-vista-del-mes` desde `main`.
 
 | Paso | Qué | Estado |
 |---|---|---|
@@ -69,7 +69,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Para preparar otra computadora
 
-1. `git clone https://github.com/pepeluquet/app-gastos.git` y `git switch etapa-2-gastos-fijos`.
+1. `git clone https://github.com/pepeluquet/app-gastos.git` (queda en `main`; si hay una etapa en curso, `git switch` a su rama).
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
