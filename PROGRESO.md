@@ -7,7 +7,24 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 3 (Vista del mes): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 4 (Preparar mes siguiente): sigue.** Todavía sin plan: arrancar planificando los pasos.
+- **Etapa 4 (Preparar mes siguiente): en curso**, en la rama `etapa-4-preparar-mes`.
+
+### Etapa 4: pasos (plan aprobado el 2026-12-05)
+
+| Paso | Qué | Estado |
+|---|---|---|
+| A | Cálculo con tests: último monto real como estimado, de dónde salió, dejar afuera lo destildado | ✅ |
+| B | Guardar: la transacción que no duplica, con la lista elegida y los gastos del mes anterior | ⏭️ **siguiente** |
+| C | Pantalla del preparador: casillas, origen de cada monto, total de lo tildado, "Crear {mes}" | |
+| D | Botón "Preparar {mes siguiente}" al pie del mes, solo si ese mes todavía no existe | |
+
+**Decisiones de la Etapa 4:**
+- Reemplaza al botón simple "Armar este mes" (sirve también para el primer mes, sin mes anterior).
+- **Estimado = monto real del mes anterior** del mismo gasto fijo (`proponerGastosDelMes` en `src/lib/mes.js`).
+  Si allá seguía Estimado, no existía o cambió de moneda, usa el monto de la plantilla. La plantilla no cambia.
+- La lista solo se tilda/destilda; un estimado que no convence se corrige después cargando el monto real.
+- Cuotas de tarjeta (y aviso de cuotas que terminan) se suman en la Etapa 5; el alquiler de Mauri en la Etapa 6.
+- Las reglas de Firestore no cambian: los items tienen la misma forma.
 
 ### Etapa 3: pasos (plan aprobado el 2026-12-05)
 

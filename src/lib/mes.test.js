@@ -7,6 +7,7 @@ import {
   estadoDelItem,
   montoDelItem,
   montoEnPesos,
+  proponerGastosDelMes,
 } from "./mes"
 
 const DOLAR = 152500 // $ 1.525
@@ -229,6 +230,78 @@ describe("armarMes", () => {
 
   it("sin mes anterior, los resúmenes arrancan sin día", () => {
     expect(armarMes({ gastosFijos, dolarTarjeta: DOLAR, mesAnterior: null }).mes.diasResumen).toEqual({})
+  })
+})
+
+describe("proponerGastosDelMes (último monto real como estimado)", () => {
+  const gastosFijos = [
+    { id: "g1", nombre: "Internet", moneda: "ARS", montoEstimado: 3880000, activo: true },
+    { id: "g2", nombre: "Netflix", moneda: "USD", montoEstimado: 1326, activo: true },
+    { id: "g3", nombre: "Gimnasio", moneda: "ARS", montoEstimado: 2500000, activo: false },
+  ]
+
+  it("sin mes anterior, cada gasto activo usa el monto de la plantilla", () => {
+    expect(proponerGastosDelMes({ gastosFijos })).toEqual([
+      { gastoFijo: gastosFijos[0], montoEstimado: 3880000, origenMonto: "plantilla" },
+      { gastoFijo: gastosFijos[1], montoEstimado: 1326, origenMonto: "plantilla" },
+    ])
+  })
+
+  it("si el mes anterior tiene el monto real, lo usa como estimado", () => {
+    const itemsMesAnterior = [item({ gastoFijoId: "g1", montoReal: 4000000 })]
+    expect(proponerGastosDelMes({ gastosFijos, itemsMesAnterior })[0]).toMatchObject({
+      montoEstimado: 4000000,
+      origenMonto: "mes-anterior",
+    })
+  })
+
+  it("si en el mes anterior seguía Estimado, usa la plantilla (no el estimado viejo)", () => {
+    const itemsMesAnterior = [item({ gastoFijoId: "g1", montoEstimado: 3000000, montoReal: null })]
+    expect(proponerGastosDelMes({ gastosFijos, itemsMesAnterior })[0]).toMatchObject({
+      montoEstimado: 3880000,
+      origenMonto: "plantilla",
+    })
+  })
+
+  it("en dólares usa el real en dólares", () => {
+    const itemsMesAnterior = [item({ gastoFijoId: "g2", moneda: "USD", montoReal: 1450 })]
+    expect(proponerGastosDelMes({ gastosFijos, itemsMesAnterior })[1]).toMatchObject({
+      montoEstimado: 1450,
+      origenMonto: "mes-anterior",
+    })
+  })
+
+  it("si el gasto cambió de moneda, no usa el real viejo (sería otra moneda)", () => {
+    const itemsMesAnterior = [item({ gastoFijoId: "g2", moneda: "ARS", montoReal: 2000000 })]
+    expect(proponerGastosDelMes({ gastosFijos, itemsMesAnterior })[1]).toMatchObject({
+      montoEstimado: 1326,
+      origenMonto: "plantilla",
+    })
+  })
+
+  it("los gastos cargados a mano en el mes anterior no se copian", () => {
+    const itemsMesAnterior = [item({ origen: "manual", nombre: "Regalo", montoReal: 999 })]
+    expect(proponerGastosDelMes({ gastosFijos, itemsMesAnterior })).toHaveLength(2)
+  })
+})
+
+describe("armarMes con mes anterior y gastos destildados", () => {
+  const gastosFijos = [
+    { id: "g1", nombre: "Internet", categoria: "Servicios", moneda: "ARS", montoEstimado: 3880000,
+      diaVencimiento: 10, medioPago: "cuenta-bbva", activo: true },
+    { id: "g2", nombre: "Netflix", categoria: "Suscripciones", moneda: "USD", montoEstimado: 1326,
+      diaVencimiento: 15, medioPago: "tarjeta-mp", activo: true },
+  ]
+
+  it("usa el último monto real como estimado y arranca Estimado", () => {
+    const itemsMesAnterior = [item({ gastoFijoId: "g1", montoReal: 4000000, pagado: true })]
+    const { items } = armarMes({ gastosFijos, dolarTarjeta: DOLAR, mesAnterior: null, itemsMesAnterior })
+    expect(items[0]).toMatchObject({ gastoFijoId: "g1", montoEstimado: 4000000, montoReal: null, pagado: false })
+  })
+
+  it("deja afuera los gastos destildados", () => {
+    const { items } = armarMes({ gastosFijos, dolarTarjeta: DOLAR, mesAnterior: null, excluidos: ["g2"] })
+    expect(items.map((i) => i.gastoFijoId)).toEqual(["g1"])
   })
 })
 
