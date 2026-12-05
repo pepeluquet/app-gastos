@@ -121,3 +121,21 @@ export function actualizarVariosItems(uid, mesId, cambiosPorItem) {
 export function guardarDiaResumen(uid, mesId, medioPago, dia) {
   return updateDoc(referenciaMes(uid, mesId), new FieldPath("diasResumen", medioPago), dia)
 }
+
+// Escucha solo si un mes existe (sin leer sus gastos): true, false, o null mientras carga.
+// La usa el botón "Preparar {mes siguiente}", que aparece solo si ese mes todavía no existe.
+export function useMesExiste(uid, mesId) {
+  const [datos, setDatos] = useState({ mesId: null, existe: null })
+
+  useEffect(
+    () =>
+      onSnapshot(
+        referenciaMes(uid, mesId),
+        (documento) => setDatos({ mesId, existe: documento.exists() }),
+        (errorFirestore) => console.error("useMesExiste:", errorFirestore.code, errorFirestore.message)
+      ),
+    [uid, mesId]
+  )
+
+  return datos.mesId === mesId ? datos.existe : null
+}
