@@ -56,3 +56,60 @@ export function calcularTotalesMes(items, dolarDelMes) {
 
   return totales
 }
+
+// "Tarjeta BBVA" → "Resumen BBVA"
+function nombreDelResumen(medioPago) {
+  const medio = MEDIOS_DE_PAGO.find((m) => m.id === medioPago)
+  return medio.nombre.replace(/^Tarjeta /, "Resumen ")
+}
+
+// El estado de un resumen sale de sus gastos:
+// Pagado si están todos pagados; Pendiente si ya se conoce el monto real de todos; si no, Estimado.
+function estadoDelResumen(items) {
+  const estados = items.map(estadoDelItem)
+  if (estados.every((estado) => estado === "pagado")) return "pagado"
+  if (estados.every((estado) => estado !== "estimado")) return "pendiente"
+  return "estimado"
+}
+
+// Los sin día van al final; con el mismo día, por nombre
+function compararVencimientos(a, b) {
+  if (a.dia !== b.dia) {
+    if (a.dia === null) return 1
+    if (b.dia === null) return -1
+    return a.dia - b.dia
+  }
+  return a.nombre.localeCompare(b.nombre, "es")
+}
+
+// Arma la lista de "qué hay que pagar y cuándo":
+// - lo que se paga desde una cuenta es un vencimiento propio, con su día;
+// - lo que se paga con tarjeta no se paga suelto: se junta en el resumen de esa tarjeta,
+//   que vence el día guardado en el mes (diasResumen), o null si todavía no se cargó.
+export function armarVencimientos(items, diasResumen = {}) {
+  const vencimientos = []
+  const gastosPorTarjeta = new Map()
+
+  for (const item of items) {
+    if (esTarjeta(item.medioPago)) {
+      if (!gastosPorTarjeta.has(item.medioPago)) gastosPorTarjeta.set(item.medioPago, [])
+      gastosPorTarjeta.get(item.medioPago).push(item)
+    } else {
+      vencimientos.push({ tipo: "gasto", id: item.id, nombre: item.nombre, dia: item.vence, item })
+    }
+  }
+
+  for (const [medioPago, gastos] of gastosPorTarjeta) {
+    vencimientos.push({
+      tipo: "resumen",
+      id: `resumen-${medioPago}`,
+      nombre: nombreDelResumen(medioPago),
+      medioPago,
+      dia: diasResumen[medioPago] ?? null,
+      items: [...gastos].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+      estado: estadoDelResumen(gastos),
+    })
+  }
+
+  return vencimientos.sort(compararVencimientos)
+}

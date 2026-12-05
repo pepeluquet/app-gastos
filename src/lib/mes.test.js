@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { calcularTotalesMes, estadoDelItem, montoDelItem, montoEnPesos } from "./mes"
+import { armarVencimientos, calcularTotalesMes, estadoDelItem, montoDelItem, montoEnPesos } from "./mes"
 
 const DOLAR = 152500 // $ 1.525
 
@@ -97,6 +97,73 @@ describe("calcularTotalesMes", () => {
       faltaPagar: 0,
       porTarjeta: {},
       faltaCotizacion: false,
+    })
+  })
+})
+
+describe("armarVencimientos", () => {
+  const DIAS_RESUMEN = { "tarjeta-bbva": 8, "tarjeta-mp": 12 }
+
+  const items = [
+    item({ id: "internet", nombre: "Internet", vence: 10, medioPago: "cuenta-bbva" }),
+    item({ id: "luz", nombre: "Luz", vence: 3, medioPago: "cuenta-mp" }),
+    item({ id: "seguro", nombre: "Seguro", vence: 20, medioPago: "tarjeta-bbva" }),
+    item({ id: "netflix", nombre: "Netflix", vence: 15, medioPago: "tarjeta-mp", moneda: "USD", montoEstimado: 1326 }),
+    item({ id: "spotify", nombre: "Spotify", vence: 5, medioPago: "tarjeta-mp", moneda: "USD", montoEstimado: 674 }),
+  ]
+
+  it("cada gasto de cuenta es un vencimiento; lo de tarjeta se junta en su resumen", () => {
+    const vencimientos = armarVencimientos(items, DIAS_RESUMEN)
+    expect(vencimientos.map((v) => v.id)).toEqual([
+      "luz", // día 3
+      "resumen-tarjeta-bbva", // día 8 (el día del resumen, no el de Seguro)
+      "internet", // día 10
+      "resumen-tarjeta-mp", // día 12
+    ])
+  })
+
+  it("el resumen lleva nombre, día y sus gastos ordenados por nombre", () => {
+    const resumenMp = armarVencimientos(items, DIAS_RESUMEN).find((v) => v.id === "resumen-tarjeta-mp")
+    expect(resumenMp).toMatchObject({ tipo: "resumen", nombre: "Resumen Mercado Pago", medioPago: "tarjeta-mp", dia: 12 })
+    expect(resumenMp.items.map((i) => i.nombre)).toEqual(["Netflix", "Spotify"])
+  })
+
+  it("un gasto de cuenta lleva su propio día", () => {
+    const luz = armarVencimientos(items, DIAS_RESUMEN).find((v) => v.id === "luz")
+    expect(luz).toMatchObject({ tipo: "gasto", dia: 3, item: { nombre: "Luz" } })
+  })
+
+  it("si un resumen todavía no tiene día, va al final", () => {
+    const vencimientos = armarVencimientos(items, { "tarjeta-mp": 12 })
+    expect(vencimientos.at(-1)).toMatchObject({ id: "resumen-tarjeta-bbva", dia: null })
+  })
+
+  it("no arma resúmenes de tarjetas sin gastos", () => {
+    const soloCuentas = items.filter((i) => i.medioPago.startsWith("cuenta"))
+    expect(armarVencimientos(soloCuentas, DIAS_RESUMEN).every((v) => v.tipo === "gasto")).toBe(true)
+  })
+
+  describe("estado del resumen", () => {
+    function estadoDelResumen(cambiosNetflix, cambiosSpotify) {
+      const deTarjeta = [
+        item({ nombre: "Netflix", medioPago: "tarjeta-mp", ...cambiosNetflix }),
+        item({ nombre: "Spotify", medioPago: "tarjeta-mp", ...cambiosSpotify }),
+      ]
+      return armarVencimientos(deTarjeta, DIAS_RESUMEN)[0].estado
+    }
+
+    it("es Pagado solo si todos sus gastos están pagados", () => {
+      expect(estadoDelResumen({ pagado: true }, { pagado: true })).toBe("pagado")
+      expect(estadoDelResumen({ pagado: true }, {})).not.toBe("pagado")
+    })
+
+    it("es Pendiente si todos tienen monto real (o ya están pagados)", () => {
+      expect(estadoDelResumen({ montoReal: 100 }, { montoReal: 200 })).toBe("pendiente")
+      expect(estadoDelResumen({ pagado: true }, { montoReal: 200 })).toBe("pendiente")
+    })
+
+    it("es Estimado si a alguno le falta el monto real", () => {
+      expect(estadoDelResumen({ montoReal: 100 }, {})).toBe("estimado")
     })
   })
 })

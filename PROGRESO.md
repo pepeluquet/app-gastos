@@ -13,8 +13,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | Paso | Qué | Estado |
 |---|---|---|
 | A | Cálculos del mes con tests (`src/lib/mes.js`): estado, monto que cuenta, pesos con el dólar del mes, totales | ✅ |
-| B | Vencimientos agrupados: cuenta = vencimiento propio; tarjeta = "Resumen BBVA / MP" con un solo vencimiento | ⏭️ **siguiente** |
-| C | Reglas de Firestore para `meses/{YYYY-MM}` e `items` (validar campos) + test de sincronía + publicar | pendiente |
+| B | Vencimientos agrupados (`armarVencimientos`): cuenta = vencimiento propio; tarjeta = "Resumen BBVA / MP" con un solo vencimiento | ✅ |
+| C | Reglas de Firestore para `meses/{YYYY-MM}` e `items` (validar campos) + test de sincronía + publicar | ⏭️ **siguiente** |
 | D | Botón "Armar este mes": copia los fijos activos como Estimado y guarda el dólar de tarjeta | pendiente |
 | E | Pantalla Mes: totales, vencimientos por día con color de estado, flechas mes anterior / siguiente | pendiente |
 | F | Acciones: cargar monto real, marcar pagado, deshacer pago | pendiente |
@@ -26,6 +26,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
   de un mes a otro. Se edita desde la app; al armar un mes se copia del mes anterior si existe.
 - En la Etapa 3 el mes se arma con un **botón simple**; en la Etapa 4 se reemplaza por "Preparar mes siguiente".
 - Pagar un resumen de tarjeta marca como pagados todos sus gastos.
+- Estado de un resumen: Pagado si todos sus gastos están pagados; Pendiente si todos tienen monto real
+  (o están pagados); si no, Estimado. Un resumen sin día cargado va al final de la lista.
 
 ### Etapa 2: pasos
 
