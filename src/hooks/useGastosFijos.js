@@ -1,0 +1,61 @@
+import { addDoc, collection, doc, onSnapshot, updateDoc } from "firebase/firestore"
+import { useEffect, useState } from "react"
+import { db } from "@/lib/firebase"
+import { esGastoFijoMostrable } from "@/lib/gastoFijo"
+
+function referenciaPlantilla(uid) {
+  return collection(db, "usuarios", uid, "plantilla")
+}
+
+// Lee en tiempo real los gastos fijos (la "plantilla" que se copia cada mes).
+// Cada gasto trae su id de Firestore, que hace falta para editarlo.
+export function useGastosFijos(uid) {
+  const [gastos, setGastos] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    const dejarDeEscuchar = onSnapshot(
+      referenciaPlantilla(uid),
+      (resultado) => {
+        const todos = resultado.docs.map((documento) => ({ id: documento.id, ...documento.data() }))
+        const mostrables = todos.filter(esGastoFijoMostrable)
+        if (mostrables.length < todos.length) {
+          console.warn("useGastosFijos: se ignoraron gastos mal formados", todos.filter((g) => !esGastoFijoMostrable(g)))
+        }
+        setGastos(mostrables)
+        setError(null)
+        setCargando(false)
+      },
+      (errorFirestore) => {
+        console.error("useGastosFijos:", errorFirestore.code, errorFirestore.message)
+        setError("No se pudieron leer los gastos fijos. Revisá tu conexión y recargá la página.")
+        setCargando(false)
+      }
+    )
+    return dejarDeEscuchar
+  }, [uid])
+
+  return { gastos, cargando, error }
+}
+
+// Las tres funciones de abajo devuelven la promesa de Firestore: si falla
+// (sin conexión o rechazado por las reglas), el error lo maneja la pantalla.
+// "gasto" es lo que devuelve prepararGastoFijo, ya validado.
+
+// Un gasto nuevo siempre arranca activo
+export function crearGastoFijo(uid, gasto) {
+  return addDoc(referenciaPlantilla(uid), { ...gasto, activo: true })
+}
+
+// updateDoc cambia solo los campos que mandamos: "activo" queda como estaba,
+// así editar un gasto desactivado no lo reactiva por accidente
+export function editarGastoFijo(uid, id, gasto) {
+  return updateDoc(doc(referenciaPlantilla(uid), id), gasto)
+}
+
+// En vez de borrar, se desactiva: deja de copiarse a los meses nuevos
+// pero no se pierde, y se puede volver a activar
+export function cambiarActivoGastoFijo(uid, id, activo) {
+  return updateDoc(doc(referenciaPlantilla(uid), id), { activo })
+}

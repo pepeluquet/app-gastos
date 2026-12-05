@@ -1,0 +1,144 @@
+import { centavosATexto, dolaresAPesos, textoACentavos } from "@/lib/dinero"
+
+export const CATEGORIAS = ["Servicios", "Casa", "Suscripciones", "Auto", "Tarjetas", "Personal", "Otros"]
+
+export const MONEDAS = ["ARS", "USD"]
+
+// En Firestore se guarda el id (no el nombre), así se puede cambiar el nombre
+// que se muestra sin tener que corregir todos los gastos ya guardados.
+export const MEDIOS_DE_PAGO = [
+  { id: "tarjeta-bbva", nombre: "Tarjeta BBVA", tipo: "tarjeta" },
+  { id: "tarjeta-mp", nombre: "Tarjeta Mercado Pago", tipo: "tarjeta" },
+  { id: "cuenta-mp", nombre: "Mercado Pago", tipo: "cuenta" },
+  { id: "cuenta-bbva", nombre: "BBVA", tipo: "cuenta" },
+]
+
+const LARGO_MAXIMO_NOMBRE = 60
+
+function validarNombre(nombre) {
+  if (!nombre) return "Escribí un nombre para el gasto."
+  if (nombre.length > LARGO_MAXIMO_NOMBRE) return `El nombre puede tener hasta ${LARGO_MAXIMO_NOMBRE} letras.`
+}
+
+function validarMonto(centavos) {
+  if (centavos === null) return "Escribí un monto válido, por ejemplo 38.800 o 13,26."
+  if (centavos <= 0) return "El monto tiene que ser mayor a cero."
+}
+
+function validarDia(dia) {
+  if (!Number.isInteger(dia) || dia < 1 || dia > 31) return "El día de vencimiento va del 1 al 31."
+}
+
+function textoADia(texto) {
+  const limpio = String(texto ?? "").trim()
+  return /^\d+$/.test(limpio) ? Number(limpio) : NaN
+}
+
+// Recibe los textos del formulario y devuelve { gasto, errores }:
+// si hay errores, gasto es null y errores dice qué corregir en cada campo.
+export function prepararGastoFijo(formulario) {
+  const nombre = String(formulario.nombre ?? "").trim()
+  const montoEstimado = textoACentavos(formulario.monto)
+  const diaVencimiento = textoADia(formulario.diaVencimiento)
+
+  const errores = {
+    nombre: validarNombre(nombre),
+    categoria: CATEGORIAS.includes(formulario.categoria) ? undefined : "Elegí una categoría.",
+    moneda: MONEDAS.includes(formulario.moneda) ? undefined : "Elegí pesos o dólares.",
+    monto: validarMonto(montoEstimado),
+    diaVencimiento: validarDia(diaVencimiento),
+    medioPago: MEDIOS_DE_PAGO.some((medio) => medio.id === formulario.medioPago)
+      ? undefined
+      : "Elegí un medio de pago.",
+  }
+  // Nos quedamos solo con los campos que tienen error
+  const erroresReales = Object.fromEntries(Object.entries(errores).filter(([, mensaje]) => mensaje))
+
+  if (Object.keys(erroresReales).length > 0) return { gasto: null, errores: erroresReales }
+
+  const { categoria, moneda, medioPago } = formulario
+  return {
+    // "activo" no va acá: se pone al crear el gasto, así editar uno desactivado no lo reactiva
+    gasto: { nombre, categoria, moneda, montoEstimado, diaVencimiento, medioPago },
+    errores: {},
+  }
+}
+
+// Cómo arranca el formulario de un gasto nuevo. Categoría y medio de pago van vacíos
+// a propósito: así hay que elegirlos y no queda uno puesto por descuido.
+export const FORMULARIO_VACIO = {
+  nombre: "",
+  categoria: "",
+  moneda: "ARS",
+  monto: "",
+  diaVencimiento: "",
+  medioPago: "",
+}
+
+// Lo inverso de prepararGastoFijo: pasa un gasto guardado a los textos del formulario,
+// para poder editarlo (3880000 → "38.800", 10 → "10").
+export function gastoAFormulario(gasto) {
+  return {
+    nombre: gasto.nombre,
+    categoria: gasto.categoria,
+    moneda: gasto.moneda,
+    monto: centavosATexto(gasto.montoEstimado),
+    diaVencimiento: String(gasto.diaVencimiento),
+    medioPago: gasto.medioPago,
+  }
+}
+
+// Busca el nombre que se muestra a partir del id guardado ("tarjeta-bbva" → "Tarjeta BBVA").
+// A las cuentas se les antepone "Cuenta", para no confundir "BBVA" con "Tarjeta BBVA".
+export function nombreMedioPago(id) {
+  const medio = MEDIOS_DE_PAGO.find((m) => m.id === id)
+  if (!medio) return id
+  return medio.tipo === "cuenta" ? `Cuenta ${medio.nombre}` : medio.nombre
+}
+
+// Revisa que un gasto leído de Firestore tenga lo mínimo para mostrarlo y sumarlo.
+// Las reglas ya impiden guardar datos mal formados, pero Firestore muestra los cambios
+// un instante ANTES de que el servidor los apruebe: si uno es rechazado, sin este filtro
+// la pantalla se rompería en ese instante.
+export function esGastoFijoMostrable(gasto) {
+  return (
+    typeof gasto.nombre === "string" &&
+    gasto.nombre.length > 0 &&
+    MONEDAS.includes(gasto.moneda) &&
+    Number.isInteger(gasto.montoEstimado) &&
+    Number.isInteger(gasto.diaVencimiento) &&
+    gasto.diaVencimiento >= 1 &&
+    gasto.diaVencimiento <= 31
+  )
+}
+
+// Activos primero; dentro de cada grupo, por día de vencimiento y después por nombre.
+// Devuelve una lista nueva: sort() cambiaría la original, por eso se copia con [...gastos].
+export function ordenarGastosFijos(gastos) {
+  return [...gastos].sort(
+    (a, b) =>
+      Number(b.activo) - Number(a.activo) ||
+      a.diaVencimiento - b.diaVencimiento ||
+      a.nombre.localeCompare(b.nombre, "es")
+  )
+}
+
+// Suma los gastos activos de un mes, en centavos. Los de dólares se pasan a pesos
+// con el dólar de tarjeta. Si hay dólares y todavía no hay cotización,
+// totalPesos es null: mejor no mostrar un total que no es real.
+export function calcularTotalFijos(gastos, dolarTarjeta) {
+  const activos = gastos.filter((gasto) => gasto.activo)
+  const sumar = (moneda) =>
+    activos.filter((gasto) => gasto.moneda === moneda).reduce((suma, gasto) => suma + gasto.montoEstimado, 0)
+
+  const soloPesos = sumar("ARS")
+  const totalDolares = sumar("USD")
+  const faltaCotizacion = totalDolares > 0 && !dolarTarjeta
+
+  return {
+    totalPesos: faltaCotizacion ? null : soloPesos + dolaresAPesos(totalDolares, dolarTarjeta ?? 0),
+    soloPesos,
+    totalDolares,
+    faltaCotizacion,
+  }
+}
