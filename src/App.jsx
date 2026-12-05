@@ -34,6 +34,7 @@ function App() {
         <main className="min-w-0 flex-1 p-4 pb-24 md:pb-4">
           <Routes>
             <Route path="/" element={<PantallaMes usuario={usuario} />} />
+            <Route path="/mes/:mesId" element={<PantallaMes usuario={usuario} />} />
             <Route path="/fijos" element={<PantallaFijos usuario={usuario} />} />
             <Route path="/fijos/nuevo" element={<FormularioGastoFijo usuario={usuario} />} />
             <Route path="/fijos/:id" element={<FormularioGastoFijo usuario={usuario} />} />

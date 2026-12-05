@@ -41,3 +41,8 @@ export function mesAnterior(mes) {
 export function mesSiguiente(mes) {
   return moverMes(mes, 1)
 }
+
+// Para revisar un mes que viene de afuera, por ejemplo de la dirección /mes/2027-01
+export function esMesValido(mes) {
+  return typeof mes === "string" && FORMATO_MES.test(mes)
+}

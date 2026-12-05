@@ -64,3 +64,11 @@ export function dolaresAPesos(centavosDolares, cotizacionCentavos) {
   verificarCentavos(cotizacionCentavos)
   return Math.round((centavosDolares * cotizacionCentavos) / 100)
 }
+
+// Para totales donde algunos dólares no se pudieron pasar a pesos (el mes no tiene cotización):
+// (4000000, 1326) → "$ 40.000,00 + US$ 13,26". Si no hay dólares sueltos, solo los pesos.
+export function formatearPesosYDolares(centavosPesos, centavosDolares) {
+  if (centavosDolares === 0) return formatearPesos(centavosPesos)
+  if (centavosPesos === 0) return formatearDolares(centavosDolares)
+  return `${formatearPesos(centavosPesos)} + ${formatearDolares(centavosDolares)}`
+}

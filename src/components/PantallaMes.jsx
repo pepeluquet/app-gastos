@@ -1,11 +1,14 @@
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useState } from "react"
-import { Link } from "react-router"
-import { Button } from "@/components/ui/button"
+import { Link, Navigate, useParams } from "react-router"
+import { ListaVencimientos } from "@/components/mes/ListaVencimientos"
+import { TotalesMes } from "@/components/mes/TotalesMes"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { useConfig } from "@/hooks/useConfig"
 import { useGastosFijos } from "@/hooks/useGastosFijos"
 import { armarYGuardarMes, MesYaArmadoError, useMes } from "@/hooks/useMes"
-import { formatearDolares, formatearPesos } from "@/lib/dinero"
-import { mesActual, nombreMes } from "@/lib/fechas"
+import { formatearPesos } from "@/lib/dinero"
+import { esMesValido, mesActual, mesAnterior, mesSiguiente, nombreMes } from "@/lib/fechas"
 
 // Cuando el mes todavía no existe: explica qué se va a copiar y ofrece armarlo
 function ArmarMes({ uid, mesId }) {
@@ -83,29 +86,39 @@ function ArmarMes({ uid, mesId }) {
   )
 }
 
-// Lista simple de los gastos del mes. La vista completa (vencimientos, estados y totales) es el paso E.
-function ListaSimple({ items }) {
-  const ordenados = [...items].sort((a, b) => a.vence - b.vence || a.nombre.localeCompare(b.nombre, "es"))
+// Título con flechas para ir al mes anterior y al siguiente.
+// Son enlaces: cada mes tiene su dirección (/mes/2027-01), así funciona el "atrás" del celular.
+function EncabezadoMes({ mesId }) {
+  const hoy = mesActual()
+  const direccion = (mes) => (mes === hoy ? "/" : `/mes/${mes}`)
+  const claseFlecha = buttonVariants({ variant: "ghost", size: "icon" })
+
   return (
-    <ul className="mt-6 divide-y rounded-lg border bg-card">
-      {ordenados.map((item) => (
-        <li key={item.id} className="flex justify-between gap-3 p-4">
-          <div>
-            <p className="font-medium">{item.nombre}</p>
-            <p className="text-sm text-muted-foreground">vence el {item.vence} · Estimado</p>
-          </div>
-          <p className="whitespace-nowrap font-medium tabular-nums">
-            {item.moneda === "USD" ? formatearDolares(item.montoEstimado) : formatearPesos(item.montoEstimado)}
-          </p>
-        </li>
-      ))}
-    </ul>
+    <div className="flex items-center gap-1">
+      <Link to={direccion(mesAnterior(mesId))} className={claseFlecha} aria-label={`Ir a ${nombreMes(mesAnterior(mesId))}`}>
+        <ChevronLeft aria-hidden="true" />
+      </Link>
+      <h1 className="min-w-0 flex-1 text-center text-2xl font-semibold sm:flex-none">{nombreMes(mesId)}</h1>
+      <Link to={direccion(mesSiguiente(mesId))} className={claseFlecha} aria-label={`Ir a ${nombreMes(mesSiguiente(mesId))}`}>
+        <ChevronRight aria-hidden="true" />
+      </Link>
+      {mesId !== hoy && (
+        <Link to="/" className="ml-2 hidden text-sm text-primary underline underline-offset-4 sm:inline">
+          Volver a {nombreMes(hoy)}
+        </Link>
+      )}
+    </div>
   )
 }
 
+// "/" muestra el mes actual; "/mes/2027-01" muestra ese mes
 export function PantallaMes({ usuario }) {
-  const mesId = mesActual()
-  const { mes, items, cargando, error } = useMes(usuario.uid, mesId)
+  const { mesId: mesDeLaDireccion } = useParams()
+  const mesId = mesDeLaDireccion ?? mesActual()
+  const { mes, items, cargando, error } = useMes(usuario.uid, esMesValido(mesId) ? mesId : mesActual())
+
+  // Una dirección como /mes/cualquiercosa vuelve al mes actual
+  if (!esMesValido(mesId)) return <Navigate to="/" replace />
 
   let contenido
   if (cargando) {
@@ -117,16 +130,22 @@ export function PantallaMes({ usuario }) {
       </p>
     )
   } else if (!mes) {
-    contenido = <ArmarMes uid={usuario.uid} mesId={mesId} />
+    // key: al cambiar de mes, el botón arranca de cero (sin quedar en "Armando…")
+    contenido = <ArmarMes key={mesId} uid={usuario.uid} mesId={mesId} />
   } else if (items.length === 0) {
     contenido = <p className="mt-6 text-sm text-muted-foreground">Este mes no tiene gastos.</p>
   } else {
-    contenido = <ListaSimple items={items} />
+    contenido = (
+      <>
+        <TotalesMes items={items} dolarDelMes={mes.dolarTarjeta} />
+        <ListaVencimientos items={items} mes={mes} />
+      </>
+    )
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">{nombreMes(mesId)}</h1>
+      <EncabezadoMes mesId={mesId} />
       {contenido}
     </div>
   )

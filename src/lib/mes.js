@@ -36,14 +36,27 @@ export function montoEnPesos(item, dolarDelMes) {
 }
 
 // Los totales de arriba de la pantalla, en centavos de peso.
-// Los gastos en dólares sin cotización no se suman (y faltaCotizacion avisa).
+// Si el mes no tiene cotización, los gastos en dólares no se pueden sumar a los pesos:
+// van aparte en "sinConvertir" (en centavos de dólar) y faltaCotizacion avisa.
+// Así la pantalla puede mostrar "$ 40.000 + US$ 13,26" en vez de esconder los dólares.
 export function calcularTotalesMes(items, dolarDelMes) {
-  const totales = { total: 0, pagado: 0, faltaPagar: 0, porTarjeta: {}, faltaCotizacion: false }
+  const totales = {
+    total: 0,
+    pagado: 0,
+    faltaPagar: 0,
+    porTarjeta: {},
+    faltaCotizacion: false,
+    sinConvertir: { total: 0, pagado: 0, faltaPagar: 0 },
+  }
 
   for (const item of items) {
     const pesos = montoEnPesos(item, dolarDelMes)
     if (pesos === null) {
+      const dolares = montoDelItem(item)
       totales.faltaCotizacion = true
+      totales.sinConvertir.total += dolares
+      if (item.pagado) totales.sinConvertir.pagado += dolares
+      else totales.sinConvertir.faltaPagar += dolares
       continue
     }
     totales.total += pesos
@@ -58,7 +71,7 @@ export function calcularTotalesMes(items, dolarDelMes) {
 }
 
 // "Tarjeta BBVA" → "Resumen BBVA"
-function nombreDelResumen(medioPago) {
+export function nombreDelResumen(medioPago) {
   const medio = MEDIOS_DE_PAGO.find((m) => m.id === medioPago)
   return medio.nombre.replace(/^Tarjeta /, "Resumen ")
 }

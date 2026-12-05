@@ -16,8 +16,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | B | Vencimientos agrupados (`armarVencimientos`): cuenta = vencimiento propio; tarjeta = "Resumen BBVA / MP" con un solo vencimiento | ✅ |
 | C | Reglas de Firestore para `meses/{YYYY-MM}` e `items` (validar campos) + test de sincronía + publicar | ✅ publicadas y probadas (20 casos) |
 | D | Botón "Armar este mes": copia los fijos activos como Estimado y guarda el dólar de tarjeta | ✅ probado (también 2 intentos a la vez: no duplica) |
-| E | Pantalla Mes: totales, vencimientos por día con color de estado, flechas mes anterior / siguiente | ⏭️ **siguiente** |
-| F | Acciones: cargar monto real, marcar pagado, deshacer pago | pendiente |
+| E | Pantalla Mes: totales, vencimientos por día con color de estado, flechas mes anterior / siguiente | ✅ probado en celular y computadora |
+| F | Acciones: cargar monto real, marcar pagado, deshacer pago, editar el día de cada resumen | ⏭️ **siguiente** |
 
 **Decisiones de la Etapa 3:**
 - El estado **no se guarda**: cada item guarda `montoReal` (null o centavos) y `pagado` (bool), y
@@ -35,6 +35,11 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Armar el mes** (`armarYGuardarMes` en `src/hooks/useMes.js`): una transacción que revisa que el mes no
   exista, lee el mes anterior (para copiar `diasResumen`), llama a `armarMes` (pura, con tests) y guarda
   el mes y todos sus items juntos. Si ya existía, lanza `MesYaArmadoError` y no guarda nada.
+- **Pantalla Mes** (`src/components/PantallaMes.jsx` + `src/components/mes/`): `/` es el mes actual y
+  `/mes/AAAA-MM` cualquier otro (una dirección inválida vuelve a `/`). Totales arriba (`TotalesMes`),
+  vencimientos abajo (`ListaVencimientos`), resúmenes desplegables con `<details>`, chips de estado (`EstadoChip`).
+- **Mes sin dólar de tarjeta:** `calcularTotalesMes` devuelve los dólares aparte (`sinConvertir`) y la pantalla
+  muestra "$ 40.000,00 + US$ 13,26" con `formatearPesosYDolares`. Antes "Falta pagar" daba $ 0 y escondía los dólares.
 - Los meses de prueba se usan con ids `2098-12` / `2099-01` y se borran al terminar. Diciembre 2026 se armó
   para probar y se borró: **no hay ningún mes guardado todavía**.
 - En `firestore.rules` las listas ahora son funciones (`esCategoria`, `esMoneda`, `esMedioPago`) que usan

@@ -92,10 +92,23 @@ describe("calcularTotalesMes", () => {
     expect(pagado + faltaPagar).toBe(total)
   })
 
-  it("si hay dólares y el mes no tiene cotización, avisa y no los suma", () => {
+  it("si hay dólares y el mes no tiene cotización, avisa y no los suma a los pesos", () => {
     const totales = calcularTotalesMes(items, null)
     expect(totales.faltaCotizacion).toBe(true)
     expect(totales.total).toBe(11000000) // solo los pesos
+  })
+
+  it("los dólares sin convertir se devuelven aparte, para mostrarlos igual", () => {
+    const conUnoPagado = [...items, item({ nombre: "Spotify", moneda: "USD", montoEstimado: 674, pagado: true })]
+    expect(calcularTotalesMes(conUnoPagado, null).sinConvertir).toEqual({
+      total: 2000, // US$ 13,26 + US$ 6,74
+      pagado: 674,
+      faltaPagar: 1326,
+    })
+  })
+
+  it("con cotización no queda nada sin convertir", () => {
+    expect(calcularTotalesMes(items, DOLAR).sinConvertir).toEqual({ total: 0, pagado: 0, faltaPagar: 0 })
   })
 
   it("con el mes vacío todo da cero", () => {
@@ -105,6 +118,7 @@ describe("calcularTotalesMes", () => {
       faltaPagar: 0,
       porTarjeta: {},
       faltaCotizacion: false,
+      sinConvertir: { total: 0, pagado: 0, faltaPagar: 0 },
     })
   })
 })
