@@ -1,4 +1,4 @@
-import { collection, doc, onSnapshot, runTransaction, serverTimestamp } from "firebase/firestore"
+import { collection, doc, FieldPath, onSnapshot, runTransaction, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore"
 import { useEffect, useState } from "react"
 import { db } from "@/lib/firebase"
 import { mesAnterior } from "@/lib/fechas"
@@ -90,4 +90,27 @@ export function armarYGuardarMes(uid, mesId, { gastosFijos, dolarTarjeta }) {
       transaccion.set(doc(referenciaItems(uid, mesId)), item)
     }
   })
+}
+
+// ── Acciones sobre el mes ──────────────────────────────────────────────
+// Reciben los cambios ya preparados por las funciones de src/lib/accionesMes.js.
+
+// Cambia campos de un gasto del mes (monto real, pagado)
+export function actualizarItem(uid, mesId, itemId, cambios) {
+  return updateDoc(doc(referenciaItems(uid, mesId), itemId), cambios)
+}
+
+// Cambia varios gastos juntos (pagar un resumen entero): o se guardan todos, o ninguno
+export function actualizarVariosItems(uid, mesId, cambiosPorItem) {
+  const lote = writeBatch(db)
+  for (const { id, cambios } of cambiosPorItem) {
+    lote.update(doc(referenciaItems(uid, mesId), id), cambios)
+  }
+  return lote.commit()
+}
+
+// Guarda el día en que vence el resumen de una tarjeta en ese mes.
+// Se escribe solo esa clave del mapa: los días de las otras tarjetas no se tocan.
+export function guardarDiaResumen(uid, mesId, medioPago, dia) {
+  return updateDoc(referenciaMes(uid, mesId), new FieldPath("diasResumen", medioPago), dia)
 }

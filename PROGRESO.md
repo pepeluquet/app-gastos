@@ -17,7 +17,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | C | Reglas de Firestore para `meses/{YYYY-MM}` e `items` (validar campos) + test de sincronía + publicar | ✅ publicadas y probadas (20 casos) |
 | D | Botón "Armar este mes": copia los fijos activos como Estimado y guarda el dólar de tarjeta | ✅ probado (también 2 intentos a la vez: no duplica) |
 | E | Pantalla Mes: totales, vencimientos por día con color de estado, flechas mes anterior / siguiente | ✅ probado en celular y computadora |
-| F | Acciones: cargar monto real, marcar pagado, deshacer pago, editar el día de cada resumen | ⏭️ **siguiente** |
+| F | Acciones: cargar monto real, marcar pagado, deshacer pago, editar el día de cada resumen | ✅ probado en celular y computadora |
+
+**Etapa 3 terminada.** Falta unir `etapa-3-vista-del-mes` a `main` (con OK de Pepe).
 
 **Decisiones de la Etapa 3:**
 - El estado **no se guarda**: cada item guarda `montoReal` (null o centavos) y `pagado` (bool), y
@@ -42,6 +44,15 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
   muestra "$ 40.000,00 + US$ 13,26" con `formatearPesosYDolares`. Antes "Falta pagar" daba $ 0 y escondía los dólares.
 - Los meses de prueba se usan con ids `2098-12` / `2099-01` y se borran al terminar. Diciembre 2026 se armó
   para probar y se borró: **no hay ningún mes guardado todavía**.
+- **Acciones del mes** (paso F): las funciones puras están en `src/lib/accionesMes.js` (tests en
+  `accionesMes.test.js`); las escrituras en `src/hooks/useMes.js` (`actualizarItem`, `actualizarVariosItems`
+  con `writeBatch`, `guardarDiaResumen` que toca solo `diasResumen.<tarjeta>`); la pantalla en
+  `src/components/mes/AccionesMes.jsx`. Cada gasto y resumen se despliega tocándolo (`<details>`).
+- **Marcar pagado sin monto real guarda el estimado como real** (así el historial dice cuánto se pagó).
+  "Marcar pagado" usa lo que esté escrito en el campo, sin tener que guardar antes. Deshacer el pago
+  vuelve a Pendiente y conserva el monto real. Dejar el monto real vacío vuelve a Estimado.
+- Los gastos de tarjeta **no se pagan sueltos**: dentro del resumen solo se carga su monto real, y
+  "Pagar resumen" los marca todos juntos (o "Deshacer pago" los desmarca todos).
 - En `firestore.rules` las listas ahora son funciones (`esCategoria`, `esMoneda`, `esMedioPago`) que usan
   gastos fijos e items; el test de sincronía las lee de ahí y también chequea las tarjetas de `diasResumen`.
 

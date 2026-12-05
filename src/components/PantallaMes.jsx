@@ -138,7 +138,7 @@ export function PantallaMes({ usuario }) {
     contenido = (
       <>
         <TotalesMes items={items} dolarDelMes={mes.dolarTarjeta} />
-        <ListaVencimientos items={items} mes={mes} />
+        <ListaVencimientos uid={usuario.uid} mesId={mesId} items={items} mes={mes} />
       </>
     )
   }
