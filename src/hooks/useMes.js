@@ -71,7 +71,12 @@ export class MesYaArmadoError extends Error {}
 // Es una transacción: o se guarda todo, o nada. Si el mes ya existe (por ejemplo,
 // se tocó el botón dos veces, o se armó desde el celular) no guarda nada y avisa con
 // MesYaArmadoError, así nunca se duplican los gastos.
-export function armarYGuardarMes(uid, mesId, { gastosFijos, dolarTarjeta }) {
+//
+// itemsMesAnterior y excluidos vienen de la pantalla del preparador: son los gastos del mes
+// anterior que se usaron para proponer los estimados y los gastos fijos que se destildaron.
+// Se reciben de la pantalla (en vez de leerlos acá) para guardar exactamente lo que se vio
+// en la lista. Además, una transacción no puede leer una colección entera, solo documentos.
+export function armarYGuardarMes(uid, mesId, { gastosFijos, dolarTarjeta, itemsMesAnterior = [], excluidos = [] }) {
   return runTransaction(db, async (transaccion) => {
     const existente = await transaccion.get(referenciaMes(uid, mesId))
     if (existente.exists()) throw new MesYaArmadoError(`El mes ${mesId} ya estaba armado`)
@@ -82,6 +87,8 @@ export function armarYGuardarMes(uid, mesId, { gastosFijos, dolarTarjeta }) {
       gastosFijos,
       dolarTarjeta,
       mesAnterior: anterior.exists() ? anterior.data() : null,
+      itemsMesAnterior,
+      excluidos,
     })
 
     transaccion.set(referenciaMes(uid, mesId), { ...mes, creadoEl: serverTimestamp() })
@@ -113,4 +120,22 @@ export function actualizarVariosItems(uid, mesId, cambiosPorItem) {
 // Se escribe solo esa clave del mapa: los días de las otras tarjetas no se tocan.
 export function guardarDiaResumen(uid, mesId, medioPago, dia) {
   return updateDoc(referenciaMes(uid, mesId), new FieldPath("diasResumen", medioPago), dia)
+}
+
+// Escucha solo si un mes existe (sin leer sus gastos): true, false, o null mientras carga.
+// La usa el botón "Preparar {mes siguiente}", que aparece solo si ese mes todavía no existe.
+export function useMesExiste(uid, mesId) {
+  const [datos, setDatos] = useState({ mesId: null, existe: null })
+
+  useEffect(
+    () =>
+      onSnapshot(
+        referenciaMes(uid, mesId),
+        (documento) => setDatos({ mesId, existe: documento.exists() }),
+        (errorFirestore) => console.error("useMesExiste:", errorFirestore.code, errorFirestore.message)
+      ),
+    [uid, mesId]
+  )
+
+  return datos.mesId === mesId ? datos.existe : null
 }

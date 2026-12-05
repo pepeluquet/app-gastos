@@ -144,21 +144,39 @@ export function esItemMostrable(item) {
   )
 }
 
+// Qué gastos fijos van al mes nuevo y con qué estimado. Para cada gasto fijo ACTIVO:
+// - si en el mes anterior ya tenía monto real (en la misma moneda), ese es el estimado: "mes-anterior";
+// - si no (no existía, seguía Estimado o cambió de moneda), usa el monto de la plantilla: "plantilla".
+// El monto de la plantilla no se cambia: esto solo decide el estimado del mes nuevo.
+// Devuelve [{ gastoFijo, montoEstimado, origenMonto }], en el mismo orden que gastosFijos.
+export function proponerGastosDelMes({ gastosFijos, itemsMesAnterior = [] }) {
+  return gastosFijos
+    .filter((gasto) => gasto.activo)
+    .map((gasto) => {
+      const anterior = itemsMesAnterior.find((item) => item.gastoFijoId === gasto.id)
+      const sirveElReal = anterior && anterior.montoReal != null && anterior.moneda === gasto.moneda
+      return sirveElReal
+        ? { gastoFijo: gasto, montoEstimado: anterior.montoReal, origenMonto: "mes-anterior" }
+        : { gastoFijo: gasto, montoEstimado: gasto.montoEstimado, origenMonto: "plantilla" }
+    })
+}
+
 // Arma un mes nuevo a partir de los gastos fijos:
-// - cada gasto fijo ACTIVO se copia como un gasto del mes, Estimado y sin pagar;
+// - cada gasto fijo activo que no se destildó (excluidos = ids de gastos fijos) se copia como
+//   un gasto del mes, Estimado y sin pagar, con el estimado que elige proponerGastosDelMes;
 // - el dólar de tarjeta de hoy queda guardado como el del mes (null si todavía no se cargó);
 // - los días de vencimiento de los resúmenes se copian del mes anterior, si existe.
 // Devuelve los datos listos para guardar; la fecha de creación la pone Firestore al guardar.
-export function armarMes({ gastosFijos, dolarTarjeta, mesAnterior }) {
-  const items = gastosFijos
-    .filter((gasto) => gasto.activo)
-    .map((gasto) => ({
+export function armarMes({ gastosFijos, dolarTarjeta, mesAnterior, itemsMesAnterior = [], excluidos = [] }) {
+  const items = proponerGastosDelMes({ gastosFijos, itemsMesAnterior })
+    .filter(({ gastoFijo }) => !excluidos.includes(gastoFijo.id))
+    .map(({ gastoFijo: gasto, montoEstimado }) => ({
       origen: "plantilla",
       gastoFijoId: gasto.id,
       nombre: gasto.nombre,
       categoria: gasto.categoria,
       moneda: gasto.moneda,
-      montoEstimado: gasto.montoEstimado,
+      montoEstimado,
       montoReal: null,
       vence: gasto.diaVencimiento,
       medioPago: gasto.medioPago,
