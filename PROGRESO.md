@@ -15,8 +15,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 |---|---|---|
 | A | Cálculo con tests: último monto real como estimado, de dónde salió, dejar afuera lo destildado | ✅ |
 | B | Guardar: la transacción que no duplica, con la lista elegida y los gastos del mes anterior | ✅ probado contra Firestore |
-| C | Pantalla del preparador: casillas, origen de cada monto, total de lo tildado, "Crear {mes}" | ⏭️ **siguiente** |
-| D | Botón "Preparar {mes siguiente}" al pie del mes, solo si ese mes todavía no existe | |
+| C | Pantalla del preparador: casillas, origen de cada monto, total de lo tildado, "Crear {mes}" | ✅ probado en celular y computadora |
+| D | Botón "Preparar {mes siguiente}" al pie del mes, solo si ese mes todavía no existe | ⏭️ **siguiente** |
 
 **Decisiones de la Etapa 4:**
 - Reemplaza al botón simple "Armar este mes" (sirve también para el primer mes, sin mes anterior).
@@ -28,6 +28,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - `armarYGuardarMes` recibe `itemsMesAnterior` y `excluidos` de la pantalla (guarda lo mismo que se vio;
   además una transacción no puede leer colecciones). Solo mira el mes **inmediato anterior**: si ese mes
   un gasto quedó sin monto real, el siguiente vuelve al monto de la plantilla.
+- **Preparador** (`src/components/mes/PrepararMes.jsx`): reemplazó a `ArmarMes`. Todo arranca tildado (se guardan
+  los destildados); el total usa `calcularTotalesMes`; con cero tildados no deja crear. Si el mes anterior no
+  está armado, avisa que los montos son los de la plantilla.
 
 ### Etapa 3: pasos (plan aprobado el 2026-12-05)
 
