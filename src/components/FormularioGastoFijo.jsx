@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react"
 import { useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { Campo, Selector } from "@/components/CamposFormulario"
+import { CamposReparto } from "@/components/CamposReparto"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -134,6 +135,14 @@ function Formulario({ uid, gasto }) {
           <Input {...propsDe("diaVencimiento")} inputMode="numeric" autoComplete="off" placeholder="10" className="w-24" />
         </Campo>
       </div>
+
+      <CamposReparto
+        valores={valores}
+        propsDe={propsDe}
+        setValores={setValores}
+        errores={errores}
+        moneda={valores.moneda}
+      />
 
       {errorGuardar && (
         <p role="alert" className="mt-4 text-sm text-destructive">

@@ -1,5 +1,10 @@
 import { dolaresAPesos } from "@/lib/dinero"
 import { montoDelItem, montoEnPesos } from "@/lib/mes"
+import { CASAS } from "@/lib/repartoFormulario"
+
+// Las listas y la sugerencia viven en repartoFormulario.js (así gastoFijo.js puede usarlas sin
+// importar mes.js, que importa gastoFijo.js: sería un círculo). Se reexportan para usarlas desde acá.
+export { CASAS, PERSONAS, repartoSugerido } from "@/lib/repartoFormulario"
 
 // Cálculos de casas y repartos. Cada gasto puede guardar:
 //   casa:      "sauco" | "duraznillo" (opcional);
@@ -10,24 +15,6 @@ import { montoDelItem, montoEnPesos } from "@/lib/mes"
 // Con eso sale todo:
 //   - si pagué yo, la persona me debe su parte;
 //   - si pagó la persona, yo le debo lo que me toca a mí (el total menos su parte).
-
-export const PERSONAS = [
-  { id: "yo", nombre: "Yo" },
-  { id: "ina", nombre: "Ina" },
-  { id: "mauri", nombre: "Mauri" },
-]
-
-export const CASAS = [
-  { id: "sauco", nombre: "Sauco" },
-  { id: "duraznillo", nombre: "Duraznillo" },
-]
-
-// Lo que se propone al elegir la casa: Sauco lo paga todo Mauri, Duraznillo es mitad con Ina
-export function repartoSugerido(casa) {
-  if (casa === "sauco") return { persona: "mauri", porcentaje: 100 }
-  if (casa === "duraznillo") return { persona: "ina", porcentaje: 50 }
-  return null
-}
 
 // Cuánto le toca a la persona del reparto, en centavos y en la moneda del gasto.
 // El monto fijo nunca puede pasarse del total (si el gasto bajó, le toca todo).

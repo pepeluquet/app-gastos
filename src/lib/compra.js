@@ -2,6 +2,7 @@ import { cuotaDelMes, primeraCuotaDesde, ultimoMesDeCuotas } from "@/lib/cuotas"
 import { centavosATexto, textoACentavos } from "@/lib/dinero"
 import { esMesValido, mesesEntre } from "@/lib/fechas"
 import { CATEGORIAS, MEDIOS_DE_PAGO, MONEDAS } from "@/lib/gastoFijo"
+import { FORMULARIO_REPARTO_VACIO, prepararReparto, repartoAFormulario } from "@/lib/repartoFormulario"
 
 // Validar el formulario de una compra en cuotas y ordenarlas para la lista.
 // Los cálculos de qué cuota cae en cada mes están en cuotas.js.
@@ -49,7 +50,12 @@ export function prepararCompra(formulario, mesHoy) {
         ? `Tiene que ser de 0 a ${cuotas}. Si la compra ya terminó, desactivala.`
         : undefined,
   }
-  const erroresReales = Object.fromEntries(Object.entries(errores).filter(([, mensaje]) => mensaje))
+  // Una compra solo lleva reparto: con tarjeta siempre pago yo, y no es de una casa
+  const reparto = prepararReparto(formulario, { soloReparto: true })
+  const erroresReales = {
+    ...Object.fromEntries(Object.entries(errores).filter(([, mensaje]) => mensaje)),
+    ...reparto.errores,
+  }
   if (Object.keys(erroresReales).length > 0) return { compra: null, errores: erroresReales }
 
   const { categoria, tarjeta, moneda } = formulario
@@ -63,6 +69,7 @@ export function prepararCompra(formulario, mesHoy) {
       montoCuota,
       cuotas,
       primeraCuota: primeraCuotaDesde(mesHoy, cuotaActual),
+      ...reparto.datos,
     },
     errores: {},
   }
@@ -87,6 +94,7 @@ export const FORMULARIO_COMPRA_VACIO = {
   monto: "",
   cuotas: "",
   cuotaActual: "",
+  ...FORMULARIO_REPARTO_VACIO,
 }
 
 // Lo inverso de prepararCompra: una compra guardada → textos del formulario, para editarla
@@ -99,6 +107,7 @@ export function compraAFormulario(compra, mesHoy) {
     monto: centavosATexto(compra.montoCuota),
     cuotas: String(compra.cuotas),
     cuotaActual: String(mesesEntre(compra.primeraCuota, mesHoy) + 1),
+    ...repartoAFormulario(compra),
   }
 }
 

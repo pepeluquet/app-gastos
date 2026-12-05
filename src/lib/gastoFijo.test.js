@@ -22,6 +22,7 @@ describe("prepararGastoFijo con datos válidos", () => {
       montoEstimado: 3880000,
       diaVencimiento: 10,
       medioPago: "cuenta-bbva",
+      pagaQuien: "yo", // sin casa ni reparto: lo pago yo
     })
   })
 
@@ -90,11 +91,44 @@ describe("gastoAFormulario", () => {
     const guardado = { id: "abc", nombre: "Netflix", categoria: "Suscripciones", moneda: "USD",
       montoEstimado: 1326, diaVencimiento: 15, medioPago: "tarjeta-mp", activo: false }
     expect(gastoAFormulario(guardado)).toEqual({ nombre: "Netflix", categoria: "Suscripciones", moneda: "USD",
-      monto: "13,26", diaVencimiento: "15", medioPago: "tarjeta-mp" })
+      monto: "13,26", diaVencimiento: "15", medioPago: "tarjeta-mp",
+      casa: "", pagaQuien: "yo", repartoPersona: "", repartoTipo: "porcentaje", repartoValor: "" })
   })
 
   it("ida y vuelta con prepararGastoFijo devuelve el mismo gasto", () => {
     const { gasto } = prepararGastoFijo(formularioValido)
+    expect(prepararGastoFijo(gastoAFormulario(gasto)).gasto).toEqual(gasto)
+  })
+})
+
+describe("prepararGastoFijo con casa y reparto", () => {
+  it("guarda casa, quién paga y reparto", () => {
+    const { gasto } = prepararGastoFijo({
+      ...formularioValido,
+      casa: "sauco",
+      pagaQuien: "yo",
+      repartoPersona: "mauri",
+      repartoTipo: "porcentaje",
+      repartoValor: "100",
+    })
+    expect(gasto).toMatchObject({ casa: "sauco", pagaQuien: "yo", reparto: { persona: "mauri", porcentaje: 100 } })
+  })
+
+  it("los errores del reparto se suman a los demás", () => {
+    const { gasto, errores } = prepararGastoFijo({ ...formularioValido, nombre: "", repartoPersona: "ina", repartoValor: "" })
+    expect(gasto).toBeNull()
+    expect(Object.keys(errores).sort()).toEqual(["nombre", "repartoValor"])
+  })
+
+  it("ida y vuelta con reparto de monto fijo", () => {
+    const { gasto } = prepararGastoFijo({
+      ...formularioValido,
+      pagaQuien: "ina",
+      repartoPersona: "ina",
+      repartoTipo: "monto",
+      repartoValor: "15.000",
+    })
+    expect(gasto.reparto).toEqual({ persona: "ina", monto: 1500000 })
     expect(prepararGastoFijo(gastoAFormulario(gasto)).gasto).toEqual(gasto)
   })
 })

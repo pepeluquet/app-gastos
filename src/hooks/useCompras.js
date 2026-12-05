@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, onSnapshot, updateDoc } from "firebase/firestore"
+import { addDoc, collection, deleteField, doc, onSnapshot, updateDoc } from "firebase/firestore"
 import { useEffect, useState } from "react"
 import { esCompraMostrable } from "@/lib/compra"
 import { db } from "@/lib/firebase"
@@ -46,8 +46,9 @@ export function crearCompra(uid, compra) {
 }
 
 // updateDoc no toca "activo": editar una compra desactivada no la reactiva
+// Si se sacó el reparto, se borra a propósito (igual que en editarGastoFijo)
 export function editarCompra(uid, id, compra) {
-  return updateDoc(doc(referenciaCompras(uid), id), compra)
+  return updateDoc(doc(referenciaCompras(uid), id), { reparto: deleteField(), ...compra })
 }
 
 // En vez de borrar, se desactiva: deja de sumarse a los meses nuevos y a la proyección

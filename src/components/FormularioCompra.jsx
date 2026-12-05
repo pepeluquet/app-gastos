@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react"
 import { useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { Campo, Selector } from "@/components/CamposFormulario"
+import { CamposReparto } from "@/components/CamposReparto"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cambiarActivoCompra, crearCompra, editarCompra, useCompras } from "@/hooks/useCompras"
@@ -141,6 +142,15 @@ function Formulario({ uid, compra }) {
       </div>
 
       <Resumen valores={valores} mesHoy={mesHoy} />
+
+      <CamposReparto
+        valores={valores}
+        propsDe={propsDe}
+        setValores={setValores}
+        errores={errores}
+        moneda={valores.moneda}
+        soloReparto
+      />
 
       {errorGuardar && (
         <p role="alert" className="mt-4 text-sm text-destructive">

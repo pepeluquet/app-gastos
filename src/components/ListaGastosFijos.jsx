@@ -3,11 +3,17 @@ import { useConfig } from "@/hooks/useConfig"
 import { useGastosFijos } from "@/hooks/useGastosFijos"
 import { dolaresAPesos, formatearDolares, formatearPesos } from "@/lib/dinero"
 import { calcularTotalFijos, nombreMedioPago, ordenarGastosFijos } from "@/lib/gastoFijo"
+import { describirReparto } from "@/lib/repartoFormulario"
 import { cn } from "@/lib/utils"
 
 // El monto como se cargó: pesos o dólares
 function montoOriginal(gasto) {
   return gasto.moneda === "USD" ? formatearDolares(gasto.montoEstimado) : formatearPesos(gasto.montoEstimado)
+}
+
+// "Sauco · 100 % a Mauri" (vacío si no es de una casa ni se reparte)
+function textoReparto(gasto) {
+  return describirReparto(gasto, gasto.moneda === "USD" ? formatearDolares : formatearPesos)
 }
 
 // Para los gastos en dólares, cuánto son en pesos (o null si no aplica o falta la cotización)
@@ -66,6 +72,7 @@ function ListaCelular({ gastos, dolarTarjeta }) {
               <p className="text-sm text-muted-foreground">
                 {gasto.categoria} · {nombreMedioPago(gasto.medioPago)} · vence el {gasto.diaVencimiento}
               </p>
+              {textoReparto(gasto) && <p className="text-sm text-primary">{textoReparto(gasto)}</p>}
             </div>
             <div className="shrink-0 text-right">
               <p className="whitespace-nowrap font-medium tabular-nums">{montoOriginal(gasto)}</p>
@@ -109,6 +116,7 @@ function TablaComputadora({ gastos, dolarTarjeta }) {
                 {gasto.nombre}
               </Link>
               {!gasto.activo && <EtiquetaDesactivado />}
+              {textoReparto(gasto) && <p className="text-xs font-normal text-primary">{textoReparto(gasto)}</p>}
             </td>
             <td className="px-4 py-3">{gasto.categoria}</td>
             <td className="whitespace-nowrap px-4 py-3">{nombreMedioPago(gasto.medioPago)}</td>

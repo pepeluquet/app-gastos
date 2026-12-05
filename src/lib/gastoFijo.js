@@ -1,4 +1,5 @@
 import { centavosATexto, dolaresAPesos, textoACentavos } from "@/lib/dinero"
+import { FORMULARIO_REPARTO_VACIO, prepararReparto, repartoAFormulario } from "@/lib/repartoFormulario"
 
 export const CATEGORIAS = ["Servicios", "Casa", "Suscripciones", "Auto", "Tarjetas", "Personal", "Otros"]
 
@@ -36,6 +37,7 @@ function textoADia(texto) {
 
 // Recibe los textos del formulario y devuelve { gasto, errores }:
 // si hay errores, gasto es null y errores dice qué corregir en cada campo.
+// Casa, quién paga y reparto se validan en prepararReparto (repartoFormulario.js).
 export function prepararGastoFijo(formulario) {
   const nombre = String(formulario.nombre ?? "").trim()
   const montoEstimado = textoACentavos(formulario.monto)
@@ -51,15 +53,19 @@ export function prepararGastoFijo(formulario) {
       ? undefined
       : "Elegí un medio de pago.",
   }
+  const reparto = prepararReparto(formulario)
   // Nos quedamos solo con los campos que tienen error
-  const erroresReales = Object.fromEntries(Object.entries(errores).filter(([, mensaje]) => mensaje))
+  const erroresReales = {
+    ...Object.fromEntries(Object.entries(errores).filter(([, mensaje]) => mensaje)),
+    ...reparto.errores,
+  }
 
   if (Object.keys(erroresReales).length > 0) return { gasto: null, errores: erroresReales }
 
   const { categoria, moneda, medioPago } = formulario
   return {
     // "activo" no va acá: se pone al crear el gasto, así editar uno desactivado no lo reactiva
-    gasto: { nombre, categoria, moneda, montoEstimado, diaVencimiento, medioPago },
+    gasto: { nombre, categoria, moneda, montoEstimado, diaVencimiento, medioPago, ...reparto.datos },
     errores: {},
   }
 }
@@ -73,6 +79,7 @@ export const FORMULARIO_VACIO = {
   monto: "",
   diaVencimiento: "",
   medioPago: "",
+  ...FORMULARIO_REPARTO_VACIO,
 }
 
 // Lo inverso de prepararGastoFijo: pasa un gasto guardado a los textos del formulario,
@@ -85,6 +92,7 @@ export function gastoAFormulario(gasto) {
     monto: centavosATexto(gasto.montoEstimado),
     diaVencimiento: String(gasto.diaVencimiento),
     medioPago: gasto.medioPago,
+    ...repartoAFormulario(gasto),
   }
 }
 
