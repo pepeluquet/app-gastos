@@ -1,4 +1,4 @@
-import { textoACentavos } from "@/lib/dinero"
+import { dolaresAPesos, textoACentavos } from "@/lib/dinero"
 
 export const CATEGORIAS = ["Servicios", "Casa", "Suscripciones", "Auto", "Tarjetas", "Personal", "Otros"]
 
@@ -61,5 +61,57 @@ export function prepararGastoFijo(formulario) {
     // "activo" no va acá: se pone al crear el gasto, así editar uno desactivado no lo reactiva
     gasto: { nombre, categoria, moneda, montoEstimado, diaVencimiento, medioPago },
     errores: {},
+  }
+}
+
+// Busca el nombre que se muestra a partir del id guardado ("tarjeta-bbva" → "Tarjeta BBVA").
+export function nombreMedioPago(id) {
+  return MEDIOS_DE_PAGO.find((medio) => medio.id === id)?.nombre ?? id
+}
+
+// Revisa que un gasto leído de Firestore tenga lo mínimo para mostrarlo y sumarlo.
+// Las reglas ya impiden guardar datos mal formados, pero Firestore muestra los cambios
+// un instante ANTES de que el servidor los apruebe: si uno es rechazado, sin este filtro
+// la pantalla se rompería en ese instante.
+export function esGastoFijoMostrable(gasto) {
+  return (
+    typeof gasto.nombre === "string" &&
+    gasto.nombre.length > 0 &&
+    MONEDAS.includes(gasto.moneda) &&
+    Number.isInteger(gasto.montoEstimado) &&
+    Number.isInteger(gasto.diaVencimiento) &&
+    gasto.diaVencimiento >= 1 &&
+    gasto.diaVencimiento <= 31
+  )
+}
+
+// Activos primero; dentro de cada grupo, por día de vencimiento y después por nombre.
+// Devuelve una lista nueva: sort() cambiaría la original, por eso se copia con [...gastos].
+export function ordenarGastosFijos(gastos) {
+  return [...gastos].sort(
+    (a, b) =>
+      Number(b.activo) - Number(a.activo) ||
+      a.diaVencimiento - b.diaVencimiento ||
+      a.nombre.localeCompare(b.nombre, "es")
+  )
+}
+
+// Suma los gastos activos de un mes, en centavos. Los de dólares se pasan a pesos
+// con el dólar de tarjeta. Si hay dólares y todavía no hay cotización,
+// totalPesos es null: mejor no mostrar un total que no es real.
+export function calcularTotalFijos(gastos, dolarTarjeta) {
+  const activos = gastos.filter((gasto) => gasto.activo)
+  const sumar = (moneda) =>
+    activos.filter((gasto) => gasto.moneda === moneda).reduce((suma, gasto) => suma + gasto.montoEstimado, 0)
+
+  const soloPesos = sumar("ARS")
+  const totalDolares = sumar("USD")
+  const faltaCotizacion = totalDolares > 0 && !dolarTarjeta
+
+  return {
+    totalPesos: faltaCotizacion ? null : soloPesos + dolaresAPesos(totalDolares, dolarTarjeta ?? 0),
+    soloPesos,
+    totalDolares,
+    faltaCotizacion,
   }
 }

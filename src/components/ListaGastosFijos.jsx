@@ -1,0 +1,146 @@
+import { useConfig } from "@/hooks/useConfig"
+import { useGastosFijos } from "@/hooks/useGastosFijos"
+import { dolaresAPesos, formatearDolares, formatearPesos } from "@/lib/dinero"
+import { calcularTotalFijos, nombreMedioPago, ordenarGastosFijos } from "@/lib/gastoFijo"
+import { cn } from "@/lib/utils"
+
+// El monto como se cargó: pesos o dólares
+function montoOriginal(gasto) {
+  return gasto.moneda === "USD" ? formatearDolares(gasto.montoEstimado) : formatearPesos(gasto.montoEstimado)
+}
+
+// Para los gastos en dólares, cuánto son en pesos (o null si no aplica o falta la cotización)
+function equivalenteEnPesos(gasto, dolarTarjeta) {
+  if (gasto.moneda !== "USD" || !dolarTarjeta) return null
+  return formatearPesos(dolaresAPesos(gasto.montoEstimado, dolarTarjeta))
+}
+
+function EtiquetaDesactivado() {
+  return <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Desactivado</span>
+}
+
+function Total({ total }) {
+  return (
+    <div className="border-b p-4">
+      <p className="text-sm text-muted-foreground">Total de gastos fijos por mes</p>
+      {total.faltaCotizacion ? (
+        <>
+          <p className="text-xl font-semibold">
+            {formatearPesos(total.soloPesos)} + {formatearDolares(total.totalDolares)}
+          </p>
+          <p className="mt-1 text-sm text-amber-700">Cargá el dólar de tarjeta para ver el total en pesos.</p>
+        </>
+      ) : (
+        <>
+          <p className="text-xl font-semibold">{formatearPesos(total.totalPesos)}</p>
+          {total.totalDolares > 0 && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Incluye {formatearDolares(total.totalDolares)} pasados a pesos con el dólar de tarjeta.
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+// En el celular y pantallas medianas: una fila por gasto, con los datos en dos líneas
+function ListaCelular({ gastos, dolarTarjeta }) {
+  return (
+    <ul className="divide-y lg:hidden">
+      {gastos.map((gasto) => {
+        const enPesos = equivalenteEnPesos(gasto, dolarTarjeta)
+        return (
+          <li key={gasto.id} className={cn("flex justify-between gap-3 p-4", !gasto.activo && "opacity-60")}>
+            <div className="min-w-0">
+              <p className="font-medium">
+                {gasto.nombre}
+                {!gasto.activo && <EtiquetaDesactivado />}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {gasto.categoria} · {nombreMedioPago(gasto.medioPago)} · vence el {gasto.diaVencimiento}
+              </p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="whitespace-nowrap font-medium tabular-nums">{montoOriginal(gasto)}</p>
+              {enPesos && <p className="whitespace-nowrap text-sm text-muted-foreground tabular-nums">{enPesos}</p>}
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+// En pantalla ancha (desde 1024 px): una tabla. Más angosta no entra al lado del menú
+function TablaComputadora({ gastos, dolarTarjeta }) {
+  return (
+    <table className="hidden w-full text-sm lg:table">
+      <thead className="whitespace-nowrap text-left text-muted-foreground">
+        <tr className="border-b">
+          <th className="px-4 py-2 font-medium">Vence</th>
+          <th className="px-4 py-2 font-medium">Gasto</th>
+          <th className="px-4 py-2 font-medium">Categoría</th>
+          <th className="px-4 py-2 font-medium">Medio de pago</th>
+          <th className="px-4 py-2 text-right font-medium">Monto</th>
+          <th className="px-4 py-2 text-right font-medium">En pesos</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y">
+        {gastos.map((gasto) => (
+          <tr key={gasto.id} className={cn(!gasto.activo && "opacity-60")}>
+            <td className="px-4 py-3 tabular-nums">{gasto.diaVencimiento}</td>
+            <td className="px-4 py-3 font-medium">
+              {gasto.nombre}
+              {!gasto.activo && <EtiquetaDesactivado />}
+            </td>
+            <td className="px-4 py-3">{gasto.categoria}</td>
+            <td className="whitespace-nowrap px-4 py-3">{nombreMedioPago(gasto.medioPago)}</td>
+            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{montoOriginal(gasto)}</td>
+            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-muted-foreground">
+              {equivalenteEnPesos(gasto, dolarTarjeta) ?? (gasto.moneda === "USD" ? "—" : "")}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+export function ListaGastosFijos({ uid }) {
+  const { gastos, cargando, error } = useGastosFijos(uid)
+  const { config } = useConfig(uid)
+  const dolarTarjeta = config?.dolarTarjeta ?? null
+
+  if (cargando) return <p className="mt-6 text-sm text-muted-foreground">Cargando gastos fijos…</p>
+
+  if (error) {
+    return (
+      <p role="alert" className="mt-6 text-sm text-destructive">
+        {error}
+      </p>
+    )
+  }
+
+  if (gastos.length === 0) {
+    return (
+      <section className="mt-6 rounded-lg border bg-card p-8 text-center">
+        <p className="font-medium">Todavía no cargaste gastos fijos</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Son los gastos que se repiten todos los meses, como Internet o la luz.
+        </p>
+      </section>
+    )
+  }
+
+  const ordenados = ordenarGastosFijos(gastos)
+  const total = calcularTotalFijos(gastos, dolarTarjeta)
+
+  return (
+    <section className="mt-6 rounded-lg border bg-card">
+      <Total total={total} />
+      <ListaCelular gastos={ordenados} dolarTarjeta={dolarTarjeta} />
+      <TablaComputadora gastos={ordenados} dolarTarjeta={dolarTarjeta} />
+    </section>
+  )
+}

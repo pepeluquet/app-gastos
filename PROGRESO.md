@@ -14,8 +14,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | C | Reglas de Firestore que validan plantilla y `config/general` | ✅ publicadas (se re-publicaron el 2026-12-05, ver Decisiones) |
 | D | Menú con React Router (`/` Mes, `/fijos` Gastos fijos) | ✅ probado en celular y computadora |
 | E | Dólar de tarjeta editable | ✅ probado en computadora y celular ($ 1.525 guardado) |
-| F | Lista de gastos fijos (lee Firestore, total en pesos) | ⏭️ **siguiente** (planificar y pedir OK) |
-| G | Agregar y editar gasto fijo (desactivar en vez de borrar) | pendiente |
+| F | Lista de gastos fijos (lee Firestore, total en pesos) | ✅ probado en celular, pantalla mediana y computadora |
+| G | Agregar y editar gasto fijo (desactivar en vez de borrar) | ⏭️ **siguiente** (planificar y pedir OK) |
 
 ### Paso E: cómo quedó
 - `src/lib/config.js`: `prepararDolarTarjeta(texto)` devuelve `{ centavos, error }` (tests en `config.test.js`).
@@ -23,6 +23,17 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
   Si falla la lectura, el código de error de Firestore aparece en la consola del navegador (F12).
 - `src/components/TarjetaDolar.jsx`: tarjeta en "Gastos fijos" con Editar / Guardar / Cancelar.
 - Limitación conocida: sin conexión, "Guardando…" queda esperando hasta que vuelve internet.
+
+### Paso F: cómo quedó
+- `src/lib/gastoFijo.js`: `ordenarGastosFijos` (activos primero, por día y nombre), `calcularTotalFijos`
+  (solo activos; dólares × dólar de tarjeta; si falta la cotización, `totalPesos` es null) y
+  `esGastoFijoMostrable`. Tests en `totalFijos.test.js`.
+- `src/hooks/useGastosFijos.js`: lee `plantilla` en tiempo real y descarta gastos mal formados (aviso en consola).
+- `src/components/ListaGastosFijos.jsx`: total arriba; lista hasta 1024 px y tabla desde ahí
+  (más angosta no entra al lado del menú).
+- **Datos de ejemplo en Firestore:** Internet ($ 38.800, vence el 10, cuenta BBVA) y Netflix (US$ 13,26,
+  vence el 15, Tarjeta MP). Se cargaron a mano para probar: corregirlos o desactivarlos en el paso G.
+- Probado: las reglas rechazan montos con decimales, campos de más y gastos sin `activo`.
 
 ## Decisiones tomadas
 
@@ -39,6 +50,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
   Después de agregar un componente: corregir a `from "@/lib/utils"` y dejar package.json como estaba.
 - **Reglas publicadas ≠ reglas del repo:** el 2026-12-05 la consola tenía las reglas por defecto (`if false`)
   y la app daba `permission-denied`. Se publicó `firestore.rules` del repo. Si vuelve a pasar, comparar ahí primero.
+- **Firestore muestra los cambios antes de que el servidor los apruebe.** Un dato rechazado por las reglas
+  aparece un instante en pantalla: lo que se lee de Firestore se valida antes de mostrarlo
+  (ej. `esGastoFijoMostrable`), si no, un error de formato deja la pantalla en blanco.
 - Paquetes que solo se usan al compilar (tailwind, shadcn, tw-animate-css, fuente, vitest) van en `devDependencies`.
 
 ## Para preparar otra computadora
