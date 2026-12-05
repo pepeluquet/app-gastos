@@ -1,3 +1,4 @@
+import { cuotasDelMes } from "@/lib/cuotas"
 import { dolaresAPesos } from "@/lib/dinero"
 import { MEDIOS_DE_PAGO, MONEDAS } from "@/lib/gastoFijo"
 
@@ -137,9 +138,9 @@ export function esItemMostrable(item) {
     MONEDAS.includes(item.moneda) &&
     esCentavos(item.montoEstimado) &&
     (item.montoReal === null || esCentavos(item.montoReal)) &&
-    Number.isInteger(item.vence) &&
-    item.vence >= 1 &&
-    item.vence <= 31 &&
+    // Las cuotas de tarjeta no tienen día propio (vence con el resumen): null solo vale con tarjeta
+    ((item.vence === null && esTarjeta(item.medioPago)) ||
+      (Number.isInteger(item.vence) && item.vence >= 1 && item.vence <= 31)) &&
     typeof item.pagado === "boolean"
   )
 }
@@ -161,14 +162,26 @@ export function proponerGastosDelMes({ gastosFijos, itemsMesAnterior = [] }) {
     })
 }
 
-// Arma un mes nuevo a partir de los gastos fijos:
+// Arma un mes nuevo a partir de los gastos fijos y las compras en cuotas:
 // - cada gasto fijo activo que no se destildó (excluidos = ids de gastos fijos) se copia como
 //   un gasto del mes, Estimado y sin pagar, con el estimado que elige proponerGastosDelMes;
+// - cada cuota que cae en el mes (mesId) y no se destildó (cuotasExcluidas = ids de compras) entra
+//   como un gasto de su tarjeta, "cuota 9 de 12", sin día propio (vence con el resumen) y
+//   Pendiente: el monto de una cuota ya se conoce, así que montoReal arranca con ese monto;
 // - el dólar de tarjeta de hoy queda guardado como el del mes (null si todavía no se cargó);
 // - los días de vencimiento de los resúmenes se copian del mes anterior, si existe.
 // Devuelve los datos listos para guardar; la fecha de creación la pone Firestore al guardar.
-export function armarMes({ gastosFijos, dolarTarjeta, mesAnterior, itemsMesAnterior = [], excluidos = [] }) {
-  const items = proponerGastosDelMes({ gastosFijos, itemsMesAnterior })
+export function armarMes({
+  mesId,
+  gastosFijos,
+  dolarTarjeta,
+  mesAnterior,
+  itemsMesAnterior = [],
+  excluidos = [],
+  compras = [],
+  cuotasExcluidas = [],
+}) {
+  const deLaPlantilla = proponerGastosDelMes({ gastosFijos, itemsMesAnterior })
     .filter(({ gastoFijo }) => !excluidos.includes(gastoFijo.id))
     .map(({ gastoFijo: gasto, montoEstimado }) => ({
       origen: "plantilla",
@@ -182,6 +195,25 @@ export function armarMes({ gastosFijos, dolarTarjeta, mesAnterior, itemsMesAnter
       medioPago: gasto.medioPago,
       pagado: false,
     }))
+
+  const cuotas = (compras.length > 0 ? cuotasDelMes(compras, mesId) : [])
+    .filter(({ compra }) => !cuotasExcluidas.includes(compra.id))
+    .map(({ compra, numero }) => ({
+      origen: "compra",
+      compraId: compra.id,
+      cuota: numero,
+      cuotas: compra.cuotas,
+      nombre: compra.descripcion,
+      categoria: compra.categoria,
+      moneda: compra.moneda,
+      montoEstimado: compra.montoCuota,
+      montoReal: compra.montoCuota,
+      vence: null,
+      medioPago: compra.tarjeta,
+      pagado: false,
+    }))
+
+  const items = [...deLaPlantilla, ...cuotas]
 
   return {
     mes: {

@@ -101,14 +101,17 @@ usuarios/{uid}
   config            → dolarTarjeta, tarjetas, cuentas, casas, personas
   plantilla/{id}    → gasto fijo: nombre, categoria, moneda, montoEstimado,
                       diaVencimiento, medioPago, casa?, pagaQuien, reparto?, activo
-  compras/{id}      → compra en cuotas: descripcion, tarjeta, moneda, montoCuota,
-                      cuotas (0 = cargo fijo mensual), primeraCuota (YYYY-MM), reparto?
+  compras/{id}      → compra en cuotas: descripcion, categoria, tarjeta, moneda, montoCuota,
+                      cuotas (1 o más), primeraCuota (YYYY-MM), activo, reparto?
+                      (los cargos fijos con tarjeta van en la plantilla, no acá)
   cobrosFijos/{id}  → ej. alquiler de Mauri
   meses/{YYYY-MM}   → dolarTarjeta usado, diasResumen (día de vencimiento de cada
                       resumen de tarjeta), creadoEl, cobradoMauri
-    items/{id}      → origen (plantilla | compra | manual), gastoFijoId?, nombre,
+    items/{id}      → origen (plantilla | compra | manual), gastoFijoId?, compraId?,
+                      cuota? y cuotas? (ej. 9 de 12, solo las de compra), nombre,
                       categoria, moneda, montoEstimado, montoReal (null = Estimado),
-                      vence, medioPago, pagado, casa?, pagaQuien, reparto?
+                      vence (null en las cuotas: vencen con el resumen), medioPago,
+                      pagado, casa?, pagaQuien, reparto?
                       (el estado no se guarda: sale de montoReal y pagado)
   inversiones/{id}  → fondo (FIMA | Cocos), fecha, monto
 ```

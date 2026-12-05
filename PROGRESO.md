@@ -8,7 +8,47 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 3 (Vista del mes): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 4 (Preparar mes siguiente): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 5 (Compras en cuotas): sigue.** Todavía sin plan: arrancar planificando los pasos.
+- **Etapa 5 (Compras en cuotas): terminada** en la rama `etapa-5-compras-en-cuotas` (falta unirla a `main`).
+
+### Etapa 5: pasos (plan aprobado el 2026-12-05)
+
+| Paso | Qué | Estado |
+|---|---|---|
+| A | Cálculos con tests (`src/lib/cuotas.js`): cuota de cada mes, primera cuota desde "la de este mes", último mes, proyección por tarjeta | ✅ |
+| B | Reglas de Firestore: validar `compras` y aceptar items de compra (compraId, cuota, cuotas, vence null). Publicar y probar | ✅ publicadas y probadas (20 casos) |
+| C | Pantalla "Cuotas" en el menú: lista, agregar, editar, desactivar (sin borrar) | ✅ probado en celular y computadora |
+| D | Proyección de los próximos 6 meses por tarjeta | ✅ probado en celular y computadora |
+| E | Preparador: sumar las cuotas del mes y avisar cuáles terminan | ✅ probado en computadora (enero 2027 con 3 compras de prueba) |
+
+**Decisiones de la Etapa 5:**
+- Se carga el **monto de cada cuota** (lo que dice el resumen), no el total: sin redondeos.
+- Para compras que ya venían, el formulario pregunta "¿qué cuota pagás este mes?" y calcula `primeraCuota`
+  (`primeraCuotaDesde`). Qué cuota cae en cada mes no se guarda: se calcula (`cuotaDelMes`).
+- **Sin "cargo fijo mensual" (cuotas 0)**: se pisaba con los gastos fijos pagados con tarjeta (Netflix, Spotify).
+  Se sacó de CLAUDE.md.
+- Cada item de cuota guarda `compraId`, `cuota` y `cuotas` ("cuota 9 de 12") y `vence: null`: vence con el resumen.
+- Las cuotas se suman **solo al preparar un mes nuevo**; cargar una compra no la agrega a un mes ya armado.
+- El reparto de una compra queda para la Etapa 6.
+- Las cuotas entran al mes como **Pendiente** (`montoReal` = monto de la cuota: ya se sabe cuánto es).
+- En el preparador, el total sale de `armarMes` con los mismos datos que se guardan: nunca da distinto al mes creado.
+- Dentro del resumen, cada cuota dice "Cuota 9 de 12" (y "la última" si termina).
+- `fechas.js` ahora exporta `moverMes` y `mesesEntre`.
+- **Reglas de compras** (publicadas el 2026-12-05): exactamente descripcion, categoria, tarjeta (solo tarjetas,
+  función `esTarjeta`), moneda, montoCuota, cuotas (1 a 72), primeraCuota (AAAA-MM) y activo. Los items aceptan
+  `origen: compra` con compraId, cuota (1..cuotas) y cuotas, pagados con tarjeta y con `vence: null`; los demás
+  orígenes siguen necesitando día. `esItemMostrable` acepta `vence: null` solo con tarjeta.
+- **Lección:** `texto.replace(a, b)` en JavaScript interpreta `$'` dentro de `b` ("lo que viene después") y
+  rompió `firestore.rules` (terminaba en `$'`). Usar `replace(a, () => b)`. Ahora un test revisa que cada
+  función de las reglas aparezca una sola vez y que las llaves estén parejas.
+- **Pantalla Cuotas** (`/cuotas`, `/cuotas/nueva`, `/cuotas/:id`): `src/lib/compra.js` valida el formulario
+  (`prepararCompra`, tests en `compra.test.js`), `src/hooks/useCompras.js` lee y guarda. La pregunta
+  "¿qué cuota pagás en {mes}?" acepta **0** = la primera llega el mes que viene (compras con tarjeta del mes).
+  Mientras se completa muestra primera y última cuota (`fechasDelFormulario`). Lista ordenada: en curso (las que
+  terminan antes arriba), por empezar, terminadas, desactivadas. `Selector` y `Campo` pasaron a
+  `src/components/CamposFormulario.jsx` (los usan los dos formularios).
+- **Proyección** (abajo en la pantalla Cuotas): 6 meses desde el actual, cada tarjeta en su renglón (BBVA primero)
+  y el total del mes (`totalDeLaProyeccion`: los dólares se pasan con el dólar de tarjeta de HOY, es una estimación).
+  En verde "↓ $ X menos" cuando baja respecto del mes anterior. No aparece si no hay cuotas en esos meses.
 
 ### Etapa 4: pasos (plan aprobado el 2026-12-05)
 
@@ -151,7 +191,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 116) y `npm run dev`.
+4. `npm test` (tienen que pasar 160) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante

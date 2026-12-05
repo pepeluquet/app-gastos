@@ -1,4 +1,4 @@
-import { CalendarDays, Repeat } from "lucide-react"
+import { CalendarDays, CreditCard, Repeat } from "lucide-react"
 import { NavLink, useLocation } from "react-router"
 import { cn } from "@/lib/utils"
 
@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 const SECCIONES = [
   { ruta: "/", nombre: "Mes", Icono: CalendarDays, tambienEn: "/mes/" },
   { ruta: "/fijos", nombre: "Gastos fijos", Icono: Repeat },
+  { ruta: "/cuotas", nombre: "Cuotas", Icono: CreditCard },
 ]
 
 function claseDelEnlace(estaActiva) {
@@ -29,7 +30,7 @@ export function Navegacion() {
     >
       {SECCIONES.map(({ ruta, nombre, Icono, tambienEn }) => (
         // "end" en "/" hace que Mes no se marque en todas las rutas (todas empiezan con "/").
-        // Gastos fijos va sin "end", así sigue marcado en /fijos/nuevo y /fijos/:id
+        // Las demás van sin "end", así siguen marcadas en /fijos/nuevo, /cuotas/:id, etc.
         <NavLink
           key={ruta}
           to={ruta}

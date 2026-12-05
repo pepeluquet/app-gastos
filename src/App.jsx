@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from "react-router"
 import { BarraSuperior } from "@/components/BarraSuperior"
+import { FormularioCompra } from "@/components/FormularioCompra"
 import { FormularioGastoFijo } from "@/components/FormularioGastoFijo"
 import { Navegacion } from "@/components/Navegacion"
+import { PantallaCuotas } from "@/components/PantallaCuotas"
 import { PantallaFijos } from "@/components/PantallaFijos"
 import { PantallaLogin } from "@/components/PantallaLogin"
 import { PantallaMes } from "@/components/PantallaMes"
@@ -38,6 +40,9 @@ function App() {
             <Route path="/fijos" element={<PantallaFijos usuario={usuario} />} />
             <Route path="/fijos/nuevo" element={<FormularioGastoFijo usuario={usuario} />} />
             <Route path="/fijos/:id" element={<FormularioGastoFijo usuario={usuario} />} />
+            <Route path="/cuotas" element={<PantallaCuotas usuario={usuario} />} />
+            <Route path="/cuotas/nueva" element={<FormularioCompra usuario={usuario} />} />
+            <Route path="/cuotas/:id" element={<FormularioCompra usuario={usuario} />} />
             {/* Cualquier dirección que no existe vuelve al mes */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
