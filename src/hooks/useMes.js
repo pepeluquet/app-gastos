@@ -1,0 +1,93 @@
+import { collection, doc, onSnapshot, runTransaction, serverTimestamp } from "firebase/firestore"
+import { useEffect, useState } from "react"
+import { db } from "@/lib/firebase"
+import { mesAnterior } from "@/lib/fechas"
+import { armarMes, esItemMostrable } from "@/lib/mes"
+
+function referenciaMes(uid, mesId) {
+  return doc(db, "usuarios", uid, "meses", mesId)
+}
+
+function referenciaItems(uid, mesId) {
+  return collection(db, "usuarios", uid, "meses", mesId, "items")
+}
+
+// Lee en tiempo real un mes (ej. "2026-12") y sus gastos.
+// "mes" es null si ese mes todavía no se armó.
+export function useMes(uid, mesId) {
+  // Guardamos para qué mes es cada dato: al cambiar de mes, los datos viejos no se mezclan con el nuevo
+  const [datosMes, setDatosMes] = useState({ mesId: null, mes: null })
+  const [datosItems, setDatosItems] = useState({ mesId: null, items: [] })
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    const avisarError = (errorFirestore) => {
+      console.error("useMes:", errorFirestore.code, errorFirestore.message)
+      setError("No se pudo leer el mes. Revisá tu conexión y recargá la página.")
+    }
+
+    const dejarDeEscucharMes = onSnapshot(
+      referenciaMes(uid, mesId),
+      (documento) => {
+        setDatosMes({ mesId, mes: documento.exists() ? documento.data() : null })
+        setError(null)
+      },
+      avisarError
+    )
+
+    const dejarDeEscucharItems = onSnapshot(
+      referenciaItems(uid, mesId),
+      (resultado) => {
+        const todos = resultado.docs.map((documento) => ({ id: documento.id, ...documento.data() }))
+        const mostrables = todos.filter(esItemMostrable)
+        if (mostrables.length < todos.length) {
+          console.warn("useMes: se ignoraron gastos mal formados", todos.filter((i) => !esItemMostrable(i)))
+        }
+        setDatosItems({ mesId, items: mostrables })
+      },
+      avisarError
+    )
+
+    return () => {
+      dejarDeEscucharMes()
+      dejarDeEscucharItems()
+    }
+  }, [uid, mesId])
+
+  // Está cargando mientras alguno de los dos datos sea todavía de otro mes (o de ninguno)
+  const cargando = !error && (datosMes.mesId !== mesId || datosItems.mesId !== mesId)
+
+  return {
+    mes: datosMes.mesId === mesId ? datosMes.mes : null,
+    items: datosItems.mesId === mesId ? datosItems.items : [],
+    cargando,
+    error,
+  }
+}
+
+export class MesYaArmadoError extends Error {}
+
+// Arma el mes y lo guarda todo junto: el documento del mes y todos sus gastos.
+// Es una transacción: o se guarda todo, o nada. Si el mes ya existe (por ejemplo,
+// se tocó el botón dos veces, o se armó desde el celular) no guarda nada y avisa con
+// MesYaArmadoError, así nunca se duplican los gastos.
+export function armarYGuardarMes(uid, mesId, { gastosFijos, dolarTarjeta }) {
+  return runTransaction(db, async (transaccion) => {
+    const existente = await transaccion.get(referenciaMes(uid, mesId))
+    if (existente.exists()) throw new MesYaArmadoError(`El mes ${mesId} ya estaba armado`)
+
+    // Del mes anterior se copian los días de vencimiento de los resúmenes
+    const anterior = await transaccion.get(referenciaMes(uid, mesAnterior(mesId)))
+    const { mes, items } = armarMes({
+      gastosFijos,
+      dolarTarjeta,
+      mesAnterior: anterior.exists() ? anterior.data() : null,
+    })
+
+    transaccion.set(referenciaMes(uid, mesId), { ...mes, creadoEl: serverTimestamp() })
+    for (const item of items) {
+      // doc() sin id le pide a Firestore un id nuevo para cada gasto
+      transaccion.set(doc(referenciaItems(uid, mesId)), item)
+    }
+  })
+}

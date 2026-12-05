@@ -1,5 +1,5 @@
 import { dolaresAPesos } from "@/lib/dinero"
-import { MEDIOS_DE_PAGO } from "@/lib/gastoFijo"
+import { MEDIOS_DE_PAGO, MONEDAS } from "@/lib/gastoFijo"
 
 // Cálculos de un mes. Cada gasto del mes ("item") guarda dos datos de su avance:
 //   montoReal: null mientras no se sabe el monto real, o los centavos cuando ya llegó la factura;
@@ -112,4 +112,51 @@ export function armarVencimientos(items, diasResumen = {}) {
   }
 
   return vencimientos.sort(compararVencimientos)
+}
+
+// Revisa que un gasto del mes leído de Firestore se pueda mostrar y sumar sin romper la pantalla
+// (mismo motivo que esGastoFijoMostrable: Firestore muestra los cambios antes de que el servidor los apruebe).
+export function esItemMostrable(item) {
+  const esCentavos = (valor) => Number.isInteger(valor) && valor > 0
+  return (
+    typeof item.nombre === "string" &&
+    item.nombre.length > 0 &&
+    MONEDAS.includes(item.moneda) &&
+    esCentavos(item.montoEstimado) &&
+    (item.montoReal === null || esCentavos(item.montoReal)) &&
+    Number.isInteger(item.vence) &&
+    item.vence >= 1 &&
+    item.vence <= 31 &&
+    typeof item.pagado === "boolean"
+  )
+}
+
+// Arma un mes nuevo a partir de los gastos fijos:
+// - cada gasto fijo ACTIVO se copia como un gasto del mes, Estimado y sin pagar;
+// - el dólar de tarjeta de hoy queda guardado como el del mes (null si todavía no se cargó);
+// - los días de vencimiento de los resúmenes se copian del mes anterior, si existe.
+// Devuelve los datos listos para guardar; la fecha de creación la pone Firestore al guardar.
+export function armarMes({ gastosFijos, dolarTarjeta, mesAnterior }) {
+  const items = gastosFijos
+    .filter((gasto) => gasto.activo)
+    .map((gasto) => ({
+      origen: "plantilla",
+      gastoFijoId: gasto.id,
+      nombre: gasto.nombre,
+      categoria: gasto.categoria,
+      moneda: gasto.moneda,
+      montoEstimado: gasto.montoEstimado,
+      montoReal: null,
+      vence: gasto.diaVencimiento,
+      medioPago: gasto.medioPago,
+      pagado: false,
+    }))
+
+  return {
+    mes: {
+      dolarTarjeta: dolarTarjeta ?? null,
+      diasResumen: { ...(mesAnterior?.diasResumen ?? {}) },
+    },
+    items,
+  }
 }

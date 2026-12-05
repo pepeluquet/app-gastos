@@ -33,7 +33,7 @@ function App() {
         {/* En el celular, pb-24 deja lugar para que la barra de abajo no tape el contenido */}
         <main className="min-w-0 flex-1 p-4 pb-24 md:pb-4">
           <Routes>
-            <Route path="/" element={<PantallaMes />} />
+            <Route path="/" element={<PantallaMes usuario={usuario} />} />
             <Route path="/fijos" element={<PantallaFijos usuario={usuario} />} />
             <Route path="/fijos/nuevo" element={<FormularioGastoFijo usuario={usuario} />} />
             <Route path="/fijos/:id" element={<FormularioGastoFijo usuario={usuario} />} />

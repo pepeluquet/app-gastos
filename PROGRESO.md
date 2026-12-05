@@ -15,8 +15,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | A | Cálculos del mes con tests (`src/lib/mes.js`): estado, monto que cuenta, pesos con el dólar del mes, totales | ✅ |
 | B | Vencimientos agrupados (`armarVencimientos`): cuenta = vencimiento propio; tarjeta = "Resumen BBVA / MP" con un solo vencimiento | ✅ |
 | C | Reglas de Firestore para `meses/{YYYY-MM}` e `items` (validar campos) + test de sincronía + publicar | ✅ publicadas y probadas (20 casos) |
-| D | Botón "Armar este mes": copia los fijos activos como Estimado y guarda el dólar de tarjeta | ⏭️ **siguiente** |
-| E | Pantalla Mes: totales, vencimientos por día con color de estado, flechas mes anterior / siguiente | pendiente |
+| D | Botón "Armar este mes": copia los fijos activos como Estimado y guarda el dólar de tarjeta | ✅ probado (también 2 intentos a la vez: no duplica) |
+| E | Pantalla Mes: totales, vencimientos por día con color de estado, flechas mes anterior / siguiente | ⏭️ **siguiente** |
 | F | Acciones: cargar monto real, marcar pagado, deshacer pago | pendiente |
 
 **Decisiones de la Etapa 3:**
@@ -32,6 +32,11 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
   (null o centavos), `diasResumen` (solo `tarjeta-bbva` / `tarjeta-mp`, día 1-31) y `creadoEl` (timestamp).
   Cada item tiene `origen`, `nombre`, `categoria`, `moneda`, `montoEstimado`, `montoReal` (null o centavos > 0),
   `vence`, `medioPago`, `pagado`, y `gastoFijoId` **solo** si `origen` es `plantilla`. Mes e items se pueden borrar.
+- **Armar el mes** (`armarYGuardarMes` en `src/hooks/useMes.js`): una transacción que revisa que el mes no
+  exista, lee el mes anterior (para copiar `diasResumen`), llama a `armarMes` (pura, con tests) y guarda
+  el mes y todos sus items juntos. Si ya existía, lanza `MesYaArmadoError` y no guarda nada.
+- Los meses de prueba se usan con ids `2098-12` / `2099-01` y se borran al terminar. Diciembre 2026 se armó
+  para probar y se borró: **no hay ningún mes guardado todavía**.
 - En `firestore.rules` las listas ahora son funciones (`esCategoria`, `esMoneda`, `esMedioPago`) que usan
   gastos fijos e items; el test de sincronía las lee de ahí y también chequea las tarjetas de `diasResumen`.
 

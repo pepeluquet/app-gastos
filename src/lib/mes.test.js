@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest"
-import { armarVencimientos, calcularTotalesMes, estadoDelItem, montoDelItem, montoEnPesos } from "./mes"
+import {
+  armarMes,
+  armarVencimientos,
+  calcularTotalesMes,
+  esItemMostrable,
+  estadoDelItem,
+  montoDelItem,
+  montoEnPesos,
+} from "./mes"
 
 const DOLAR = 152500 // $ 1.525
 
@@ -165,5 +173,61 @@ describe("armarVencimientos", () => {
     it("es Estimado si a alguno le falta el monto real", () => {
       expect(estadoDelResumen({ montoReal: 100 }, {})).toBe("estimado")
     })
+  })
+})
+
+describe("armarMes", () => {
+  const gastosFijos = [
+    { id: "g1", nombre: "Internet", categoria: "Servicios", moneda: "ARS", montoEstimado: 3880000,
+      diaVencimiento: 10, medioPago: "cuenta-bbva", activo: true },
+    { id: "g2", nombre: "Netflix", categoria: "Suscripciones", moneda: "USD", montoEstimado: 1326,
+      diaVencimiento: 15, medioPago: "tarjeta-mp", activo: true },
+    { id: "g3", nombre: "Gimnasio", categoria: "Personal", moneda: "ARS", montoEstimado: 2500000,
+      diaVencimiento: 1, medioPago: "cuenta-mp", activo: false },
+  ]
+
+  it("copia solo los gastos fijos activos, como Estimado y sin pagar", () => {
+    const { items } = armarMes({ gastosFijos, dolarTarjeta: DOLAR, mesAnterior: null })
+    expect(items).toEqual([
+      { origen: "plantilla", gastoFijoId: "g1", nombre: "Internet", categoria: "Servicios", moneda: "ARS",
+        montoEstimado: 3880000, montoReal: null, vence: 10, medioPago: "cuenta-bbva", pagado: false },
+      { origen: "plantilla", gastoFijoId: "g2", nombre: "Netflix", categoria: "Suscripciones", moneda: "USD",
+        montoEstimado: 1326, montoReal: null, vence: 15, medioPago: "tarjeta-mp", pagado: false },
+    ])
+    expect(items.every((i) => estadoDelItem(i) === "estimado")).toBe(true)
+  })
+
+  it("guarda el dólar de tarjeta de hoy como el del mes", () => {
+    expect(armarMes({ gastosFijos, dolarTarjeta: DOLAR, mesAnterior: null }).mes.dolarTarjeta).toBe(DOLAR)
+  })
+
+  it("si todavía no hay dólar de tarjeta, el mes queda sin cotización (null)", () => {
+    expect(armarMes({ gastosFijos, dolarTarjeta: undefined, mesAnterior: null }).mes.dolarTarjeta).toBeNull()
+  })
+
+  it("copia los días de los resúmenes del mes anterior", () => {
+    const mesAnterior = { dolarTarjeta: 140000, diasResumen: { "tarjeta-bbva": 8, "tarjeta-mp": 12 } }
+    expect(armarMes({ gastosFijos, dolarTarjeta: DOLAR, mesAnterior }).mes.diasResumen).toEqual({
+      "tarjeta-bbva": 8,
+      "tarjeta-mp": 12,
+    })
+  })
+
+  it("sin mes anterior, los resúmenes arrancan sin día", () => {
+    expect(armarMes({ gastosFijos, dolarTarjeta: DOLAR, mesAnterior: null }).mes.diasResumen).toEqual({})
+  })
+})
+
+describe("esItemMostrable", () => {
+  it("acepta un item bien formado, con o sin monto real", () => {
+    expect(esItemMostrable(item({ vence: 10 }))).toBe(true)
+    expect(esItemMostrable(item({ vence: 10, montoReal: 4000000 }))).toBe(true)
+  })
+
+  it("rechaza montos que no son centavos enteros o días inválidos", () => {
+    expect(esItemMostrable(item({ vence: 10, montoEstimado: 10.5 }))).toBe(false)
+    expect(esItemMostrable(item({ vence: 10, montoReal: 10.5 }))).toBe(false)
+    expect(esItemMostrable(item({ vence: 0 }))).toBe(false)
+    expect(esItemMostrable(item({ vence: 10, moneda: "EUR" }))).toBe(false)
   })
 })

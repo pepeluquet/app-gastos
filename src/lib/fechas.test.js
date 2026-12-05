@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { mesActual, nombreMes } from "./fechas"
+import { mesActual, mesAnterior, mesSiguiente, nombreMes } from "./fechas"
 
 describe("mesActual", () => {
   // Pasamos una fecha fija: si usáramos "hoy", el test fallaría solo al cambiar de mes
@@ -22,5 +22,21 @@ describe("nombreMes", () => {
     expect(() => nombreMes("2026-13")).toThrow()
     expect(() => nombreMes("12-2026")).toThrow()
     expect(() => nombreMes("")).toThrow()
+  })
+})
+
+describe("mesAnterior y mesSiguiente", () => {
+  it("restan y suman un mes", () => {
+    expect(mesAnterior("2026-12")).toBe("2026-11")
+    expect(mesSiguiente("2026-11")).toBe("2026-12")
+  })
+
+  it("cruzan el año", () => {
+    expect(mesAnterior("2027-01")).toBe("2026-12")
+    expect(mesSiguiente("2026-12")).toBe("2027-01")
+  })
+
+  it("rechazan meses mal escritos", () => {
+    expect(() => mesAnterior("2026-13")).toThrow()
   })
 })
