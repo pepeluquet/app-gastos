@@ -8,7 +8,28 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 3 (Vista del mes): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 4 (Preparar mes siguiente): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 5 (Compras en cuotas): sigue.** Todavía sin plan: arrancar planificando los pasos.
+- **Etapa 5 (Compras en cuotas): en curso**, en la rama `etapa-5-compras-en-cuotas`.
+
+### Etapa 5: pasos (plan aprobado el 2026-12-05)
+
+| Paso | Qué | Estado |
+|---|---|---|
+| A | Cálculos con tests (`src/lib/cuotas.js`): cuota de cada mes, primera cuota desde "la de este mes", último mes, proyección por tarjeta | ✅ |
+| B | Reglas de Firestore: validar `compras` y aceptar items de compra (compraId, cuota, cuotas, vence null). Publicar y probar | ⏭️ **siguiente** |
+| C | Pantalla "Cuotas" en el menú: lista, agregar, editar, desactivar (sin borrar) | |
+| D | Proyección de los próximos 6 meses por tarjeta | |
+| E | Preparador: sumar las cuotas del mes y avisar cuáles terminan | |
+
+**Decisiones de la Etapa 5:**
+- Se carga el **monto de cada cuota** (lo que dice el resumen), no el total: sin redondeos.
+- Para compras que ya venían, el formulario pregunta "¿qué cuota pagás este mes?" y calcula `primeraCuota`
+  (`primeraCuotaDesde`). Qué cuota cae en cada mes no se guarda: se calcula (`cuotaDelMes`).
+- **Sin "cargo fijo mensual" (cuotas 0)**: se pisaba con los gastos fijos pagados con tarjeta (Netflix, Spotify).
+  Se sacó de CLAUDE.md.
+- Cada item de cuota guarda `compraId`, `cuota` y `cuotas` ("cuota 9 de 12") y `vence: null`: vence con el resumen.
+- Las cuotas se suman **solo al preparar un mes nuevo**; cargar una compra no la agrega a un mes ya armado.
+- El reparto de una compra queda para la Etapa 6.
+- `fechas.js` ahora exporta `moverMes` y `mesesEntre`.
 
 ### Etapa 4: pasos (plan aprobado el 2026-12-05)
 
@@ -151,7 +172,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 116) y `npm run dev`.
+4. `npm test` (tienen que pasar 133) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante

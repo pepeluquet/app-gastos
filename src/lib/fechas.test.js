@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { esMesValido, mesActual, mesAnterior, mesSiguiente, nombreMes } from "./fechas"
+import { esMesValido, mesActual, mesAnterior, mesesEntre, mesSiguiente, moverMes, nombreMes } from "./fechas"
 
 describe("mesActual", () => {
   // Pasamos una fecha fija: si usáramos "hoy", el test fallaría solo al cambiar de mes
@@ -51,5 +51,25 @@ describe("esMesValido", () => {
     for (const valor of ["2026-13", "2026-00", "2026-1", "26-12", "diciembre", "", undefined]) {
       expect(esMesValido(valor)).toBe(false)
     }
+  })
+})
+
+describe("moverMes", () => {
+  it("suma y resta varios meses, cruzando de año", () => {
+    expect(moverMes("2026-12", 3)).toBe("2027-03")
+    expect(moverMes("2026-12", -8)).toBe("2026-04")
+    expect(moverMes("2026-12", 0)).toBe("2026-12")
+  })
+})
+
+describe("mesesEntre", () => {
+  it("cuenta los meses de uno a otro", () => {
+    expect(mesesEntre("2026-04", "2026-12")).toBe(8)
+    expect(mesesEntre("2026-11", "2027-02")).toBe(3)
+    expect(mesesEntre("2026-12", "2026-12")).toBe(0)
+  })
+
+  it("da negativo si el segundo es antes", () => {
+    expect(mesesEntre("2027-01", "2026-12")).toBe(-1)
   })
 })

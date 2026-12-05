@@ -24,7 +24,7 @@ export function nombreMes(mes) {
 }
 
 // Suma (o resta, con números negativos) meses a un "YYYY-MM": ("2026-12", 1) → "2027-01"
-function moverMes(mes, cantidad) {
+export function moverMes(mes, cantidad) {
   const partes = FORMATO_MES.exec(mes)
   if (!partes) {
     throw new Error(`El mes "${mes}" no tiene el formato YYYY-MM`)
@@ -45,4 +45,11 @@ export function mesSiguiente(mes) {
 // Para revisar un mes que viene de afuera, por ejemplo de la dirección /mes/2027-01
 export function esMesValido(mes) {
   return typeof mes === "string" && FORMATO_MES.test(mes)
+}
+
+// Cuántos meses hay de "desde" a "hasta": ("2026-04", "2026-12") → 8. Negativo si "hasta" es antes.
+export function mesesEntre(desde, hasta) {
+  const [anioDesde, mesDesde] = desde.split("-").map(Number)
+  const [anioHasta, mesHasta] = hasta.split("-").map(Number)
+  return (anioHasta - anioDesde) * 12 + (mesHasta - mesDesde)
 }
