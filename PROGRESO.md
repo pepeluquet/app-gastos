@@ -8,7 +8,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 3 (Vista del mes): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 4 (Preparar mes siguiente): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 5 (Compras en cuotas): en curso**, en la rama `etapa-5-compras-en-cuotas`.
+- **Etapa 5 (Compras en cuotas): terminada** en la rama `etapa-5-compras-en-cuotas` (falta unirla a `main`).
 
 ### Etapa 5: pasos (plan aprobado el 2026-12-05)
 
@@ -18,7 +18,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | B | Reglas de Firestore: validar `compras` y aceptar items de compra (compraId, cuota, cuotas, vence null). Publicar y probar | ✅ publicadas y probadas (20 casos) |
 | C | Pantalla "Cuotas" en el menú: lista, agregar, editar, desactivar (sin borrar) | ✅ probado en celular y computadora |
 | D | Proyección de los próximos 6 meses por tarjeta | ✅ probado en celular y computadora |
-| E | Preparador: sumar las cuotas del mes y avisar cuáles terminan | ⏭️ **siguiente** |
+| E | Preparador: sumar las cuotas del mes y avisar cuáles terminan | ✅ probado en computadora (enero 2027 con 3 compras de prueba) |
 
 **Decisiones de la Etapa 5:**
 - Se carga el **monto de cada cuota** (lo que dice el resumen), no el total: sin redondeos.
@@ -29,6 +29,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - Cada item de cuota guarda `compraId`, `cuota` y `cuotas` ("cuota 9 de 12") y `vence: null`: vence con el resumen.
 - Las cuotas se suman **solo al preparar un mes nuevo**; cargar una compra no la agrega a un mes ya armado.
 - El reparto de una compra queda para la Etapa 6.
+- Las cuotas entran al mes como **Pendiente** (`montoReal` = monto de la cuota: ya se sabe cuánto es).
+- En el preparador, el total sale de `armarMes` con los mismos datos que se guardan: nunca da distinto al mes creado.
+- Dentro del resumen, cada cuota dice "Cuota 9 de 12" (y "la última" si termina).
 - `fechas.js` ahora exporta `moverMes` y `mesesEntre`.
 - **Reglas de compras** (publicadas el 2026-12-05): exactamente descripcion, categoria, tarjeta (solo tarjetas,
   función `esTarjeta`), moneda, montoCuota, cuotas (1 a 72), primeraCuota (AAAA-MM) y activo. Los items aceptan
@@ -188,7 +191,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 156) y `npm run dev`.
+4. `npm test` (tienen que pasar 160) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante

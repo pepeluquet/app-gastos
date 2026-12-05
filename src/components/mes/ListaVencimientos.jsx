@@ -92,6 +92,13 @@ function GastoDelResumen({ uid, mesId, item, dolarDelMes }) {
             <p className="text-sm font-medium">
               {item.nombre} <Flechita />
             </p>
+            {/* Las cuotas de una compra dicen cuál es: "cuota 9 de 12" */}
+            {item.origen === "compra" && (
+              <p className="text-xs text-muted-foreground">
+                Cuota {item.cuota} de {item.cuotas}
+                {item.cuota === item.cuotas && <span className="text-primary"> · la última</span>}
+              </p>
+            )}
             <EstadoChip estado={estadoDelItem(item)} className="mt-1" />
           </div>
           <div className="shrink-0 text-right text-sm">

@@ -305,6 +305,45 @@ describe("armarMes con mes anterior y gastos destildados", () => {
   })
 })
 
+describe("armarMes con compras en cuotas", () => {
+  const compras = [
+    { id: "heladera", descripcion: "Heladera", categoria: "Casa", tarjeta: "tarjeta-bbva", moneda: "ARS",
+      montoCuota: 5000000, cuotas: 12, primeraCuota: "2026-04", activo: true },
+    { id: "curso", descripcion: "Curso", categoria: "Personal", tarjeta: "tarjeta-mp", moneda: "USD",
+      montoCuota: 2000, cuotas: 3, primeraCuota: "2027-01", activo: true },
+    { id: "pausada", descripcion: "Pausada", categoria: "Otros", tarjeta: "tarjeta-mp", moneda: "ARS",
+      montoCuota: 100, cuotas: 12, primeraCuota: "2026-01", activo: false },
+  ]
+
+  it("suma las cuotas que caen ese mes, como gasto de su tarjeta y sin día propio", () => {
+    const { items } = armarMes({ mesId: "2026-12", gastosFijos: [], dolarTarjeta: DOLAR, mesAnterior: null, compras })
+    expect(items).toEqual([
+      { origen: "compra", compraId: "heladera", cuota: 9, cuotas: 12, nombre: "Heladera", categoria: "Casa",
+        moneda: "ARS", montoEstimado: 5000000, montoReal: 5000000, vence: null, medioPago: "tarjeta-bbva",
+        pagado: false },
+    ])
+  })
+
+  it("las cuotas arrancan Pendiente: su monto ya se conoce", () => {
+    const { items } = armarMes({ mesId: "2026-12", gastosFijos: [], dolarTarjeta: DOLAR, mesAnterior: null, compras })
+    expect(estadoDelItem(items[0])).toBe("pendiente")
+  })
+
+  it("deja afuera las cuotas destildadas y las compras desactivadas", () => {
+    const { items } = armarMes({
+      mesId: "2027-01", gastosFijos: [], dolarTarjeta: DOLAR, mesAnterior: null, compras, cuotasExcluidas: ["heladera"],
+    })
+    expect(items.map((i) => [i.compraId, i.cuota])).toEqual([["curso", 1]])
+  })
+
+  it("los gastos fijos van primero y las cuotas después", () => {
+    const gastosFijos = [{ id: "g1", nombre: "Internet", categoria: "Servicios", moneda: "ARS",
+      montoEstimado: 3880000, diaVencimiento: 10, medioPago: "cuenta-bbva", activo: true }]
+    const { items } = armarMes({ mesId: "2026-12", gastosFijos, dolarTarjeta: DOLAR, mesAnterior: null, compras })
+    expect(items.map((i) => i.origen)).toEqual(["plantilla", "compra"])
+  })
+})
+
 describe("esItemMostrable", () => {
   it("acepta un item bien formado, con o sin monto real", () => {
     expect(esItemMostrable(item({ vence: 10 }))).toBe(true)
