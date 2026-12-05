@@ -137,9 +137,9 @@ export function esItemMostrable(item) {
     MONEDAS.includes(item.moneda) &&
     esCentavos(item.montoEstimado) &&
     (item.montoReal === null || esCentavos(item.montoReal)) &&
-    Number.isInteger(item.vence) &&
-    item.vence >= 1 &&
-    item.vence <= 31 &&
+    // Las cuotas de tarjeta no tienen día propio (vence con el resumen): null solo vale con tarjeta
+    ((item.vence === null && esTarjeta(item.medioPago)) ||
+      (Number.isInteger(item.vence) && item.vence >= 1 && item.vence <= 31)) &&
     typeof item.pagado === "boolean"
   )
 }

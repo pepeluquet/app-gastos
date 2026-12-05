@@ -311,6 +311,11 @@ describe("esItemMostrable", () => {
     expect(esItemMostrable(item({ vence: 10, montoReal: 4000000 }))).toBe(true)
   })
 
+  it("acepta una cuota de tarjeta sin día (vence con el resumen), pero no un gasto de cuenta sin día", () => {
+    expect(esItemMostrable(item({ vence: null, medioPago: "tarjeta-bbva" }))).toBe(true)
+    expect(esItemMostrable(item({ vence: null, medioPago: "cuenta-bbva" }))).toBe(false)
+  })
+
   it("rechaza montos que no son centavos enteros o días inválidos", () => {
     expect(esItemMostrable(item({ vence: 10, montoEstimado: 10.5 }))).toBe(false)
     expect(esItemMostrable(item({ vence: 10, montoReal: 10.5 }))).toBe(false)

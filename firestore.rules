@@ -27,6 +27,11 @@ service cloud.firestore {
       return valor in ['tarjeta-bbva', 'tarjeta-mp', 'cuenta-mp', 'cuenta-bbva'];
     }
 
+    // Las tarjetas son los medios de pago de tipo "tarjeta"
+    function esTarjeta(valor) {
+      return valor in ['tarjeta-bbva', 'tarjeta-mp'];
+    }
+
     function esNombre(valor) {
       return valor is string && valor.size() > 0 && valor.size() <= 60;
     }
@@ -54,6 +59,23 @@ service cloud.firestore {
         && gasto.activo is bool;
     }
 
+    // Una compra en cuotas. Qué cuota cae en cada mes no se guarda: sale de primeraCuota y cuotas.
+    // Se paga siempre con tarjeta. Hasta 72 cuotas (6 años) para frenar errores de tipeo.
+    function esCompraValida(compra) {
+      let campos = ['descripcion', 'categoria', 'tarjeta', 'moneda', 'montoCuota',
+                    'cuotas', 'primeraCuota', 'activo'];
+      return compra.keys().hasOnly(campos)
+        && compra.keys().hasAll(campos)
+        && esNombre(compra.descripcion)
+        && esCategoria(compra.categoria)
+        && esTarjeta(compra.tarjeta)
+        && esMoneda(compra.moneda)
+        && esCentavosPositivos(compra.montoCuota)
+        && compra.cuotas is int && compra.cuotas >= 1 && compra.cuotas <= 72
+        && compra.primeraCuota is string && compra.primeraCuota.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && compra.activo is bool;
+    }
+
     function esConfigValida(config) {
       return config.keys().hasOnly(['dolarTarjeta'])
         && esCentavosPositivos(config.dolarTarjeta);
@@ -74,23 +96,38 @@ service cloud.firestore {
         && mes.creadoEl is timestamp;
     }
 
+    // La cuota de una compra en un mes: de qué compra viene, qué número es y de cuántas.
+    // No tiene día propio (vence: null): vence el día del resumen de su tarjeta.
+    function esCuotaValida(item) {
+      return item.compraId is string && item.compraId.size() > 0
+        && item.cuotas is int && item.cuotas >= 1 && item.cuotas <= 72
+        && item.cuota is int && item.cuota >= 1 && item.cuota <= item.cuotas
+        && esTarjeta(item.medioPago)
+        && item.vence == null;
+    }
+
     // Un gasto del mes. El estado no se guarda: sale de montoReal (null = Estimado) y pagado.
-    // Los copiados de la plantilla guardan de qué gasto fijo vinieron (gastoFijoId);
-    // los cargados a mano no lo tienen.
+    // Según de dónde viene (origen):
+    //   plantilla → guarda de qué gasto fijo vino (gastoFijoId);
+    //   compra    → es una cuota: compraId, cuota y cuotas, sin día propio;
+    //   manual    → cargado a mano, sin ninguno de esos campos.
     function esItemValido(item) {
       let obligatorios = ['origen', 'nombre', 'categoria', 'moneda', 'montoEstimado',
                           'montoReal', 'vence', 'medioPago', 'pagado'];
       return item.keys().hasAll(obligatorios)
-        && item.keys().hasOnly(obligatorios.concat(['gastoFijoId']))
-        && item.origen in ['plantilla', 'manual']
+        && item.keys().hasOnly(obligatorios.concat(['gastoFijoId', 'compraId', 'cuota', 'cuotas']))
+        && item.origen in ['plantilla', 'compra', 'manual']
         && (item.origen == 'plantilla') == ('gastoFijoId' in item)
         && (!('gastoFijoId' in item) || (item.gastoFijoId is string && item.gastoFijoId.size() > 0))
+        && (item.origen == 'compra') == ('compraId' in item)
+        && (item.origen == 'compra') == ('cuota' in item)
+        && (item.origen == 'compra') == ('cuotas' in item)
+        && (item.origen == 'compra' ? esCuotaValida(item) : esDia(item.vence))
         && esNombre(item.nombre)
         && esCategoria(item.categoria)
         && esMoneda(item.moneda)
         && esCentavosPositivos(item.montoEstimado)
         && (item.montoReal == null || esCentavosPositivos(item.montoReal))
-        && esDia(item.vence)
         && esMedioPago(item.medioPago)
         && item.pagado is bool;
     }
@@ -128,11 +165,17 @@ service cloud.firestore {
         }
       }
 
-      // Las demás colecciones (compras, cobros fijos, etc.) todavía sin validar: se ajustan en su etapa.
+      // Compras en cuotas: como los gastos fijos (se desactivan en vez de borrarse desde la app)
+      match /compras/{compraId} {
+        allow read, delete: if esElDueno();
+        allow create, update: if esElDueno() && esCompraValida(request.resource.data);
+      }
+
+      // Las demás colecciones (cobros fijos, etc.) todavía sin validar: se ajustan en su etapa.
       // Ojo: si dos reglas coinciden con un documento, alcanza con que UNA lo permita.
       // Por eso se excluyen las ya validadas: si no, esta regla saltearía sus validaciones.
       match /{coleccion}/{documento=**} {
-        allow read, write: if esElDueno() && !(coleccion in ['plantilla', 'config', 'meses']);
+        allow read, write: if esElDueno() && !(coleccion in ['plantilla', 'config', 'meses', 'compras']);
       }
     }
   }

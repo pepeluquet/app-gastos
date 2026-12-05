@@ -30,6 +30,11 @@ describe("firestore.rules coincide con gastoFijo.js", () => {
     expect(listaDeLaFuncion("esMedioPago")).toEqual(MEDIOS_DE_PAGO.map((medio) => medio.id))
   })
 
+  it("tiene las mismas tarjetas", () => {
+    const tarjetas = MEDIOS_DE_PAGO.filter((medio) => medio.tipo === "tarjeta").map((medio) => medio.id)
+    expect(listaDeLaFuncion("esTarjeta")).toEqual(tarjetas)
+  })
+
   it("el día de vencimiento de los resúmenes acepta justo las tarjetas", () => {
     const encontrada = /diasResumen\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/.exec(reglas)
     expect(encontrada).not.toBeNull()
@@ -39,5 +44,18 @@ describe("firestore.rules coincide con gastoFijo.js", () => {
     for (const tarjeta of tarjetas) {
       expect(reglas).toContain(`esDia(mes.diasResumen['${tarjeta}'])`)
     }
+  })
+})
+
+describe("firestore.rules está bien armado", () => {
+  // Atrapa archivos pegados dos veces o mal editados (pasó el 2026-12-05 con un reemplazo de texto)
+  it("cada función aparece una sola vez", () => {
+    const nombres = [...reglas.matchAll(/function (\w+)\(/g)].map((encontrada) => encontrada[1])
+    expect(nombres.length).toBeGreaterThan(0)
+    expect(new Set(nombres).size).toBe(nombres.length)
+  })
+
+  it("las llaves que abren y cierran están parejas", () => {
+    expect(reglas.split("{").length).toBe(reglas.split("}").length)
   })
 })
