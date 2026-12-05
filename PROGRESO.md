@@ -6,7 +6,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 3 (Vista del mes): en curso**, en la rama `etapa-3-vista-del-mes`.
+- **Etapa 3 (Vista del mes): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
+- **Etapa 4 (Preparar mes siguiente): sigue.** Todavía sin plan: arrancar planificando los pasos.
 
 ### Etapa 3: pasos (plan aprobado el 2026-12-05)
 
@@ -19,7 +20,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | E | Pantalla Mes: totales, vencimientos por día con color de estado, flechas mes anterior / siguiente | ✅ probado en celular y computadora |
 | F | Acciones: cargar monto real, marcar pagado, deshacer pago, editar el día de cada resumen | ✅ probado en celular y computadora |
 
-**Etapa 3 terminada.** Falta unir `etapa-3-vista-del-mes` a `main` (con OK de Pepe).
+**Etapa 3 terminada** y unida a `main`.
 
 **Decisiones de la Etapa 3:**
 - El estado **no se guarda**: cada item guarda `montoReal` (null o centavos) y `pagado` (bool), y
@@ -122,7 +123,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 29) y `npm run dev`.
+4. `npm test` (tienen que pasar 108) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante
