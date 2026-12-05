@@ -6,8 +6,28 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Siguiente: Etapa 3 (Vista del mes)**: planificar los pasos, pedir OK y crear la rama
-  `etapa-3-vista-del-mes` desde `main`.
+- **Etapa 3 (Vista del mes): en curso**, en la rama `etapa-3-vista-del-mes`.
+
+### Etapa 3: pasos (plan aprobado el 2026-12-05)
+
+| Paso | Qué | Estado |
+|---|---|---|
+| A | Cálculos del mes con tests (`src/lib/mes.js`): estado, monto que cuenta, pesos con el dólar del mes, totales | ✅ |
+| B | Vencimientos agrupados: cuenta = vencimiento propio; tarjeta = "Resumen BBVA / MP" con un solo vencimiento | ⏭️ **siguiente** |
+| C | Reglas de Firestore para `meses/{YYYY-MM}` e `items` (validar campos) + test de sincronía + publicar | pendiente |
+| D | Botón "Armar este mes": copia los fijos activos como Estimado y guarda el dólar de tarjeta | pendiente |
+| E | Pantalla Mes: totales, vencimientos por día con color de estado, flechas mes anterior / siguiente | pendiente |
+| F | Acciones: cargar monto real, marcar pagado, deshacer pago | pendiente |
+
+**Decisiones de la Etapa 3:**
+- El estado **no se guarda**: cada item guarda `montoReal` (null o centavos) y `pagado` (bool), y
+  `estadoDelItem` calcula Estimado / Pendiente / Pagado. (CLAUDE.md decía un campo `estado`: se cambió por esto.)
+- El **día de vencimiento de cada resumen de tarjeta** se guarda en cada mes (`meses/{YYYY-MM}`), porque cambia
+  de un mes a otro. Se edita desde la app; al armar un mes se copia del mes anterior si existe.
+- En la Etapa 3 el mes se arma con un **botón simple**; en la Etapa 4 se reemplaza por "Preparar mes siguiente".
+- Pagar un resumen de tarjeta marca como pagados todos sus gastos.
+
+### Etapa 2: pasos
 
 | Paso | Qué | Estado |
 |---|---|---|
