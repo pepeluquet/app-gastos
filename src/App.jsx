@@ -33,7 +33,7 @@ function App() {
         <main className="min-w-0 flex-1 p-4 pb-24 md:pb-4">
           <Routes>
             <Route path="/" element={<PantallaMes />} />
-            <Route path="/fijos" element={<PantallaFijos />} />
+            <Route path="/fijos" element={<PantallaFijos usuario={usuario} />} />
             {/* Cualquier dirección que no existe vuelve al mes */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

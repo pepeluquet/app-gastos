@@ -2,7 +2,7 @@
 
 Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al cerrar cada paso.
 
-## Dónde estamos (2026-12-04)
+## Dónde estamos (2026-12-05)
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): en curso**, en la rama `etapa-2-gastos-fijos`.
@@ -11,18 +11,18 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 |---|---|---|
 | A | Funciones de dinero en centavos (`src/lib/dinero.js`) con tests | ✅ |
 | B | Validación de gasto fijo (`src/lib/gastoFijo.js`) con tests | ✅ |
-| C | Reglas de Firestore que validan plantilla y `config/general` | ✅ publicadas y probadas en el simulador |
+| C | Reglas de Firestore que validan plantilla y `config/general` | ✅ publicadas (se re-publicaron el 2026-12-05, ver Decisiones) |
 | D | Menú con React Router (`/` Mes, `/fijos` Gastos fijos) | ✅ probado en celular y computadora |
-| E | Dólar de tarjeta editable | ⏭️ **siguiente** |
-| F | Lista de gastos fijos (lee Firestore, total en pesos) | pendiente |
+| E | Dólar de tarjeta editable | ✅ probado en computadora y celular ($ 1.525 guardado) |
+| F | Lista de gastos fijos (lee Firestore, total en pesos) | ⏭️ **siguiente** (planificar y pedir OK) |
 | G | Agregar y editar gasto fijo (desactivar en vez de borrar) | pendiente |
 
-### Plan del paso E (ya aprobado en general, pedir OK antes de arrancar)
-1. Test primero: `prepararDolarTarjeta("1.525")` → `152500`, o mensaje de error.
-2. Agregar `input` y `label` de shadcn sin pisar `button` (`echo n| npx shadcn add input label --yes`) y revisar package.json e imports.
-3. `src/hooks/useConfig.js`: lee `usuarios/{uid}/config/general` en tiempo real (onSnapshot).
-4. Tarjeta en "Gastos fijos": "Dólar de tarjeta: $ 1.525,00" + Editar/Guardar. Si no hay valor, pide cargarlo.
-5. Mensajes de error claros. Probar en el navegador cargando $ 1.525.
+### Paso E: cómo quedó
+- `src/lib/config.js`: `prepararDolarTarjeta(texto)` devuelve `{ centavos, error }` (tests en `config.test.js`).
+- `src/hooks/useConfig.js`: lee `config/general` en tiempo real y guarda con `setDoc(..., { merge: true })`.
+  Si falla la lectura, el código de error de Firestore aparece en la consola del navegador (F12).
+- `src/components/TarjetaDolar.jsx`: tarjeta en "Gastos fijos" con Editar / Guardar / Cancelar.
+- Limitación conocida: sin conexión, "Guardando…" queda esperando hasta que vuelve internet.
 
 ## Decisiones tomadas
 
@@ -35,6 +35,10 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **`activo`** no lo pone `prepararGastoFijo`: se agrega al crear, así editar no reactiva un gasto desactivado.
 - **Reglas de Firestore:** solo el UID de Pepe. Las listas de categorías, monedas y medios están repetidas en `firestore.rules`; `src/lib/reglasFirestore.test.js` avisa si se desincronizan. Las reglas se publican **a mano** pegándolas en la consola (no hay Firebase CLI todavía).
 - **Fuente Inter** como paquete (`@fontsource-variable/inter`), para que funcione sin conexión en la PWA.
+- **`npx shadcn add` escribe mal el import de `cn`** (`from "cn"`) y agrega el paquete `cn` a package.json.
+  Después de agregar un componente: corregir a `from "@/lib/utils"` y dejar package.json como estaba.
+- **Reglas publicadas ≠ reglas del repo:** el 2026-12-05 la consola tenía las reglas por defecto (`if false`)
+  y la app daba `permission-denied`. Se publicó `firestore.rules` del repo. Si vuelve a pasar, comparar ahí primero.
 - Paquetes que solo se usan al compilar (tailwind, shadcn, tw-animate-css, fuente, vitest) van en `devDependencies`.
 
 ## Para preparar otra computadora
