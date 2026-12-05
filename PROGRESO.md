@@ -14,8 +14,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 |---|---|---|
 | A | Cálculos del mes con tests (`src/lib/mes.js`): estado, monto que cuenta, pesos con el dólar del mes, totales | ✅ |
 | B | Vencimientos agrupados (`armarVencimientos`): cuenta = vencimiento propio; tarjeta = "Resumen BBVA / MP" con un solo vencimiento | ✅ |
-| C | Reglas de Firestore para `meses/{YYYY-MM}` e `items` (validar campos) + test de sincronía + publicar | ⏭️ **siguiente** |
-| D | Botón "Armar este mes": copia los fijos activos como Estimado y guarda el dólar de tarjeta | pendiente |
+| C | Reglas de Firestore para `meses/{YYYY-MM}` e `items` (validar campos) + test de sincronía + publicar | ✅ publicadas y probadas (20 casos) |
+| D | Botón "Armar este mes": copia los fijos activos como Estimado y guarda el dólar de tarjeta | ⏭️ **siguiente** |
 | E | Pantalla Mes: totales, vencimientos por día con color de estado, flechas mes anterior / siguiente | pendiente |
 | F | Acciones: cargar monto real, marcar pagado, deshacer pago | pendiente |
 
@@ -28,6 +28,12 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - Pagar un resumen de tarjeta marca como pagados todos sus gastos.
 - Estado de un resumen: Pagado si todos sus gastos están pagados; Pendiente si todos tienen monto real
   (o están pagados); si no, Estimado. Un resumen sin día cargado va al final de la lista.
+- **Reglas de los meses** (publicadas el 2026-12-05): id `AAAA-MM`; el mes tiene exactamente `dolarTarjeta`
+  (null o centavos), `diasResumen` (solo `tarjeta-bbva` / `tarjeta-mp`, día 1-31) y `creadoEl` (timestamp).
+  Cada item tiene `origen`, `nombre`, `categoria`, `moneda`, `montoEstimado`, `montoReal` (null o centavos > 0),
+  `vence`, `medioPago`, `pagado`, y `gastoFijoId` **solo** si `origen` es `plantilla`. Mes e items se pueden borrar.
+- En `firestore.rules` las listas ahora son funciones (`esCategoria`, `esMoneda`, `esMedioPago`) que usan
+  gastos fijos e items; el test de sincronía las lee de ahí y también chequea las tarjetas de `diasResumen`.
 
 ### Etapa 2: pasos
 

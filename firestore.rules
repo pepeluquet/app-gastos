@@ -12,24 +12,87 @@ service cloud.firestore {
         && request.auth.uid in ['BSDHP1XaiKhltsXw5ogKiPbfHLN2'];
     }
 
+    // ---- Piezas que usan los gastos fijos y los gastos del mes ----
     // Estas listas repiten las de src/lib/gastoFijo.js: si cambian allá, hay que cambiarlas acá.
+    // src/lib/reglasFirestore.test.js avisa si quedan distintas.
+    function esCategoria(valor) {
+      return valor in ['Servicios', 'Casa', 'Suscripciones', 'Auto', 'Tarjetas', 'Personal', 'Otros'];
+    }
+
+    function esMoneda(valor) {
+      return valor in ['ARS', 'USD'];
+    }
+
+    function esMedioPago(valor) {
+      return valor in ['tarjeta-bbva', 'tarjeta-mp', 'cuenta-mp', 'cuenta-bbva'];
+    }
+
+    function esNombre(valor) {
+      return valor is string && valor.size() > 0 && valor.size() <= 60;
+    }
+
+    // Los montos son centavos enteros: "is int" rechaza números con decimales
+    function esCentavosPositivos(valor) {
+      return valor is int && valor > 0;
+    }
+
+    function esDia(valor) {
+      return valor is int && valor >= 1 && valor <= 31;
+    }
+
+    // ---- Validaciones de cada tipo de documento ----
     function esGastoFijoValido(gasto) {
       let campos = ['nombre', 'categoria', 'moneda', 'montoEstimado', 'diaVencimiento', 'medioPago', 'activo'];
       return gasto.keys().hasOnly(campos)
         && gasto.keys().hasAll(campos)
-        && gasto.nombre is string && gasto.nombre.size() > 0 && gasto.nombre.size() <= 60
-        && gasto.categoria in ['Servicios', 'Casa', 'Suscripciones', 'Auto', 'Tarjetas', 'Personal', 'Otros']
-        && gasto.moneda in ['ARS', 'USD']
-        // Los montos son centavos enteros: "is int" rechaza números con decimales
-        && gasto.montoEstimado is int && gasto.montoEstimado > 0
-        && gasto.diaVencimiento is int && gasto.diaVencimiento >= 1 && gasto.diaVencimiento <= 31
-        && gasto.medioPago in ['tarjeta-bbva', 'tarjeta-mp', 'cuenta-mp', 'cuenta-bbva']
+        && esNombre(gasto.nombre)
+        && esCategoria(gasto.categoria)
+        && esMoneda(gasto.moneda)
+        && esCentavosPositivos(gasto.montoEstimado)
+        && esDia(gasto.diaVencimiento)
+        && esMedioPago(gasto.medioPago)
         && gasto.activo is bool;
     }
 
     function esConfigValida(config) {
       return config.keys().hasOnly(['dolarTarjeta'])
-        && config.dolarTarjeta is int && config.dolarTarjeta > 0;
+        && esCentavosPositivos(config.dolarTarjeta);
+    }
+
+    // El mes guarda el dólar de tarjeta que usó (null si todavía no había) y el día en que
+    // vence cada resumen de tarjeta (puede faltar si todavía no se cargó).
+    // Las tarjetas son los medios de tipo "tarjeta" de src/lib/gastoFijo.js.
+    function esMesValido(mes) {
+      let campos = ['dolarTarjeta', 'diasResumen', 'creadoEl'];
+      return mes.keys().hasOnly(campos)
+        && mes.keys().hasAll(campos)
+        && (mes.dolarTarjeta == null || esCentavosPositivos(mes.dolarTarjeta))
+        && mes.diasResumen is map
+        && mes.diasResumen.keys().hasOnly(['tarjeta-bbva', 'tarjeta-mp'])
+        && (!('tarjeta-bbva' in mes.diasResumen) || esDia(mes.diasResumen['tarjeta-bbva']))
+        && (!('tarjeta-mp' in mes.diasResumen) || esDia(mes.diasResumen['tarjeta-mp']))
+        && mes.creadoEl is timestamp;
+    }
+
+    // Un gasto del mes. El estado no se guarda: sale de montoReal (null = Estimado) y pagado.
+    // Los copiados de la plantilla guardan de qué gasto fijo vinieron (gastoFijoId);
+    // los cargados a mano no lo tienen.
+    function esItemValido(item) {
+      let obligatorios = ['origen', 'nombre', 'categoria', 'moneda', 'montoEstimado',
+                          'montoReal', 'vence', 'medioPago', 'pagado'];
+      return item.keys().hasAll(obligatorios)
+        && item.keys().hasOnly(obligatorios.concat(['gastoFijoId']))
+        && item.origen in ['plantilla', 'manual']
+        && (item.origen == 'plantilla') == ('gastoFijoId' in item)
+        && (!('gastoFijoId' in item) || (item.gastoFijoId is string && item.gastoFijoId.size() > 0))
+        && esNombre(item.nombre)
+        && esCategoria(item.categoria)
+        && esMoneda(item.moneda)
+        && esCentavosPositivos(item.montoEstimado)
+        && (item.montoReal == null || esCentavosPositivos(item.montoReal))
+        && esDia(item.vence)
+        && esMedioPago(item.medioPago)
+        && item.pagado is bool;
     }
 
     match /usuarios/{uid} {
@@ -50,11 +113,26 @@ service cloud.firestore {
         allow create, update: if esElDueno() && esConfigValida(request.resource.data);
       }
 
-      // Las demás colecciones (meses, compras, etc.) todavía sin validar: se ajustan en su etapa.
+      // Meses: el id tiene que ser "AAAA-MM" (ej. 2026-12), así se ordenan bien.
+      match /meses/{mesId} {
+        function esIdDeMes() {
+          return mesId.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+        }
+
+        allow read, delete: if esElDueno();
+        allow create, update: if esElDueno() && esIdDeMes() && esMesValido(request.resource.data);
+
+        match /items/{itemId} {
+          allow read, delete: if esElDueno();
+          allow create, update: if esElDueno() && esIdDeMes() && esItemValido(request.resource.data);
+        }
+      }
+
+      // Las demás colecciones (compras, cobros fijos, etc.) todavía sin validar: se ajustan en su etapa.
       // Ojo: si dos reglas coinciden con un documento, alcanza con que UNA lo permita.
-      // Por eso se excluyen plantilla y config: si no, esta regla saltearía sus validaciones.
+      // Por eso se excluyen las ya validadas: si no, esta regla saltearía sus validaciones.
       match /{coleccion}/{documento=**} {
-        allow read, write: if esElDueno() && !(coleccion in ['plantilla', 'config']);
+        allow read, write: if esElDueno() && !(coleccion in ['plantilla', 'config', 'meses']);
       }
     }
   }

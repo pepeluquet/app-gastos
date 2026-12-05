@@ -6,22 +6,38 @@ import { CATEGORIAS, MEDIOS_DE_PAGO, MONEDAS } from "./gastoFijo"
 // Si alguien cambia una lista en un solo lugar, la app dejaría de poder guardar: este test lo avisa.
 const reglas = readFileSync(new URL("../../firestore.rules", import.meta.url), "utf8")
 
-function listaDeLasReglas(campo) {
-  const encontrada = new RegExp(`gasto\\.${campo} in \\[([^\\]]*)\\]`).exec(reglas)
-  if (!encontrada) throw new Error(`No encontré la lista de "${campo}" en firestore.rules`)
-  return encontrada[1].split(",").map((valor) => valor.trim().replaceAll("'", ""))
+function aLista(texto) {
+  return texto.split(",").map((valor) => valor.trim().replaceAll("'", ""))
+}
+
+// Lee la lista de una función de las reglas, ej.: function esMoneda(valor) { return valor in ['ARS', 'USD']; }
+function listaDeLaFuncion(nombre) {
+  const encontrada = new RegExp(`function ${nombre}\\(valor\\) \\{\\s*return valor in \\[([^\\]]*)\\]`).exec(reglas)
+  if (!encontrada) throw new Error(`No encontré la función "${nombre}" con su lista en firestore.rules`)
+  return aLista(encontrada[1])
 }
 
 describe("firestore.rules coincide con gastoFijo.js", () => {
   it("tiene las mismas categorías", () => {
-    expect(listaDeLasReglas("categoria")).toEqual(CATEGORIAS)
+    expect(listaDeLaFuncion("esCategoria")).toEqual(CATEGORIAS)
   })
 
   it("tiene las mismas monedas", () => {
-    expect(listaDeLasReglas("moneda")).toEqual(MONEDAS)
+    expect(listaDeLaFuncion("esMoneda")).toEqual(MONEDAS)
   })
 
   it("tiene los mismos medios de pago", () => {
-    expect(listaDeLasReglas("medioPago")).toEqual(MEDIOS_DE_PAGO.map((medio) => medio.id))
+    expect(listaDeLaFuncion("esMedioPago")).toEqual(MEDIOS_DE_PAGO.map((medio) => medio.id))
+  })
+
+  it("el día de vencimiento de los resúmenes acepta justo las tarjetas", () => {
+    const encontrada = /diasResumen\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/.exec(reglas)
+    expect(encontrada).not.toBeNull()
+    const tarjetas = MEDIOS_DE_PAGO.filter((medio) => medio.tipo === "tarjeta").map((medio) => medio.id)
+    expect(aLista(encontrada[1])).toEqual(tarjetas)
+    // Y cada tarjeta tiene su chequeo de día
+    for (const tarjeta of tarjetas) {
+      expect(reglas).toContain(`esDia(mes.diasResumen['${tarjeta}'])`)
+    }
   })
 })

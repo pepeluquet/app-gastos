@@ -104,10 +104,12 @@ usuarios/{uid}
   compras/{id}      → compra en cuotas: descripcion, tarjeta, moneda, montoCuota,
                       cuotas (0 = cargo fijo mensual), primeraCuota (YYYY-MM), reparto?
   cobrosFijos/{id}  → ej. alquiler de Mauri
-  meses/{YYYY-MM}   → dolarTarjeta usado, creadoEl, cobradoMauri
-    items/{id}      → origen (plantilla | compra | manual), nombre, moneda,
-                      montoEstimado, montoReal, vence, medioPago, estado,
-                      casa?, pagaQuien, reparto?
+  meses/{YYYY-MM}   → dolarTarjeta usado, diasResumen (día de vencimiento de cada
+                      resumen de tarjeta), creadoEl, cobradoMauri
+    items/{id}      → origen (plantilla | compra | manual), gastoFijoId?, nombre,
+                      categoria, moneda, montoEstimado, montoReal (null = Estimado),
+                      vence, medioPago, pagado, casa?, pagaQuien, reparto?
+                      (el estado no se guarda: sale de montoReal y pagado)
   inversiones/{id}  → fondo (FIMA | Cocos), fecha, monto
 ```
 
