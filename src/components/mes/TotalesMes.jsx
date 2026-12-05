@@ -1,0 +1,65 @@
+import { Fragment } from "react"
+import { formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
+import { calcularTotalesMes, nombreDelResumen } from "@/lib/mes"
+
+// Un total: en pesos y, si el mes no tiene cotización, con los dólares sueltos al lado
+function Dato({ titulo, pesos, dolares, destacado = false }) {
+  return (
+    <div>
+      <p className="text-sm text-muted-foreground">{titulo}</p>
+      <p className={destacado ? "text-2xl font-semibold tabular-nums" : "text-lg font-medium tabular-nums"}>
+        {/* Cada monto entero en su renglón: puede cortar en el "+", pero nunca entre "US$" y el número */}
+        {formatearPesosYDolares(pesos, dolares)
+          .split(" + ")
+          .map((parte, indice) => (
+            // El " + " queda afuera del span: ahí es donde se puede cortar el renglón
+            <Fragment key={parte}>
+              {indice > 0 && " + "}
+              <span className="whitespace-nowrap">{parte}</span>
+            </Fragment>
+          ))}
+      </p>
+    </div>
+  )
+}
+
+// Arriba de todo: cuánto falta pagar (lo más importante), lo pagado, el total y lo de cada tarjeta
+export function TotalesMes({ items, dolarDelMes }) {
+  const totales = calcularTotalesMes(items, dolarDelMes)
+  const { sinConvertir } = totales
+  const tarjetas = Object.entries(totales.porTarjeta)
+
+  return (
+    <section className="mt-6 rounded-lg border bg-card p-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <div className="col-span-2 sm:col-span-1">
+          <Dato titulo="Falta pagar" pesos={totales.faltaPagar} dolares={sinConvertir.faltaPagar} destacado />
+        </div>
+        <Dato titulo="Pagado" pesos={totales.pagado} dolares={sinConvertir.pagado} />
+        <Dato titulo="Total del mes" pesos={totales.total} dolares={sinConvertir.total} />
+      </div>
+
+      {tarjetas.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 border-t pt-3 text-sm">
+          {tarjetas.map(([medioPago, total]) => (
+            <p key={medioPago}>
+              <span className="text-muted-foreground">{nombreDelResumen(medioPago)}:</span>{" "}
+              <span className="font-medium tabular-nums">{formatearPesos(total)}</span>
+            </p>
+          ))}
+        </div>
+      )}
+
+      <p className="mt-3 text-xs text-muted-foreground">
+        {dolarDelMes
+          ? `Dólar de tarjeta de este mes: ${formatearPesos(dolarDelMes)}`
+          : "Este mes no tiene dólar de tarjeta guardado."}
+      </p>
+      {totales.faltaCotizacion && (
+        <p className="mt-1 text-sm text-amber-700">
+          Los gastos en dólares se muestran aparte porque este mes no tiene dólar de tarjeta para pasarlos a pesos.
+        </p>
+      )}
+    </section>
+  )
+}

@@ -1,0 +1,175 @@
+import { dolaresAPesos } from "@/lib/dinero"
+import { MEDIOS_DE_PAGO, MONEDAS } from "@/lib/gastoFijo"
+
+// Cálculos de un mes. Cada gasto del mes ("item") guarda dos datos de su avance:
+//   montoReal: null mientras no se sabe el monto real, o los centavos cuando ya llegó la factura;
+//   pagado:    true cuando ya se pagó.
+// El estado NO se guarda: se calcula con esos dos datos, así nunca puede quedar
+// un gasto "Pendiente" sin monto real o "Estimado" estando pagado.
+
+const ES_TARJETA = new Set(MEDIOS_DE_PAGO.filter((medio) => medio.tipo === "tarjeta").map((medio) => medio.id))
+
+export function esTarjeta(medioPago) {
+  return ES_TARJETA.has(medioPago)
+}
+
+// "estimado" (gris), "pendiente" (ámbar) o "pagado" (verde)
+export function estadoDelItem(item) {
+  if (item.pagado) return "pagado"
+  if (item.montoReal !== null && item.montoReal !== undefined) return "pendiente"
+  return "estimado"
+}
+
+// El monto que cuenta, en su moneda original: el real si ya se cargó, si no el estimado
+export function montoDelItem(item) {
+  return item.montoReal ?? item.montoEstimado
+}
+
+// El monto que cuenta, en pesos. Los dólares se pasan con el dólar guardado EN ESE MES,
+// así el historial no cambia si después se actualiza la cotización.
+// Devuelve null si está en dólares y el mes no tiene cotización.
+export function montoEnPesos(item, dolarDelMes) {
+  const monto = montoDelItem(item)
+  if (item.moneda !== "USD") return monto
+  if (!dolarDelMes) return null
+  return dolaresAPesos(monto, dolarDelMes)
+}
+
+// Los totales de arriba de la pantalla, en centavos de peso.
+// Si el mes no tiene cotización, los gastos en dólares no se pueden sumar a los pesos:
+// van aparte en "sinConvertir" (en centavos de dólar) y faltaCotizacion avisa.
+// Así la pantalla puede mostrar "$ 40.000 + US$ 13,26" en vez de esconder los dólares.
+export function calcularTotalesMes(items, dolarDelMes) {
+  const totales = {
+    total: 0,
+    pagado: 0,
+    faltaPagar: 0,
+    porTarjeta: {},
+    faltaCotizacion: false,
+    sinConvertir: { total: 0, pagado: 0, faltaPagar: 0 },
+  }
+
+  for (const item of items) {
+    const pesos = montoEnPesos(item, dolarDelMes)
+    if (pesos === null) {
+      const dolares = montoDelItem(item)
+      totales.faltaCotizacion = true
+      totales.sinConvertir.total += dolares
+      if (item.pagado) totales.sinConvertir.pagado += dolares
+      else totales.sinConvertir.faltaPagar += dolares
+      continue
+    }
+    totales.total += pesos
+    if (item.pagado) totales.pagado += pesos
+    else totales.faltaPagar += pesos
+    if (esTarjeta(item.medioPago)) {
+      totales.porTarjeta[item.medioPago] = (totales.porTarjeta[item.medioPago] ?? 0) + pesos
+    }
+  }
+
+  return totales
+}
+
+// "Tarjeta BBVA" → "Resumen BBVA"
+export function nombreDelResumen(medioPago) {
+  const medio = MEDIOS_DE_PAGO.find((m) => m.id === medioPago)
+  return medio.nombre.replace(/^Tarjeta /, "Resumen ")
+}
+
+// El estado de un resumen sale de sus gastos:
+// Pagado si están todos pagados; Pendiente si ya se conoce el monto real de todos; si no, Estimado.
+function estadoDelResumen(items) {
+  const estados = items.map(estadoDelItem)
+  if (estados.every((estado) => estado === "pagado")) return "pagado"
+  if (estados.every((estado) => estado !== "estimado")) return "pendiente"
+  return "estimado"
+}
+
+// Los sin día van al final; con el mismo día, por nombre
+function compararVencimientos(a, b) {
+  if (a.dia !== b.dia) {
+    if (a.dia === null) return 1
+    if (b.dia === null) return -1
+    return a.dia - b.dia
+  }
+  return a.nombre.localeCompare(b.nombre, "es")
+}
+
+// Arma la lista de "qué hay que pagar y cuándo":
+// - lo que se paga desde una cuenta es un vencimiento propio, con su día;
+// - lo que se paga con tarjeta no se paga suelto: se junta en el resumen de esa tarjeta,
+//   que vence el día guardado en el mes (diasResumen), o null si todavía no se cargó.
+export function armarVencimientos(items, diasResumen = {}) {
+  const vencimientos = []
+  const gastosPorTarjeta = new Map()
+
+  for (const item of items) {
+    if (esTarjeta(item.medioPago)) {
+      if (!gastosPorTarjeta.has(item.medioPago)) gastosPorTarjeta.set(item.medioPago, [])
+      gastosPorTarjeta.get(item.medioPago).push(item)
+    } else {
+      vencimientos.push({ tipo: "gasto", id: item.id, nombre: item.nombre, dia: item.vence, item })
+    }
+  }
+
+  for (const [medioPago, gastos] of gastosPorTarjeta) {
+    vencimientos.push({
+      tipo: "resumen",
+      id: `resumen-${medioPago}`,
+      nombre: nombreDelResumen(medioPago),
+      medioPago,
+      dia: diasResumen[medioPago] ?? null,
+      items: [...gastos].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+      estado: estadoDelResumen(gastos),
+    })
+  }
+
+  return vencimientos.sort(compararVencimientos)
+}
+
+// Revisa que un gasto del mes leído de Firestore se pueda mostrar y sumar sin romper la pantalla
+// (mismo motivo que esGastoFijoMostrable: Firestore muestra los cambios antes de que el servidor los apruebe).
+export function esItemMostrable(item) {
+  const esCentavos = (valor) => Number.isInteger(valor) && valor > 0
+  return (
+    typeof item.nombre === "string" &&
+    item.nombre.length > 0 &&
+    MONEDAS.includes(item.moneda) &&
+    esCentavos(item.montoEstimado) &&
+    (item.montoReal === null || esCentavos(item.montoReal)) &&
+    Number.isInteger(item.vence) &&
+    item.vence >= 1 &&
+    item.vence <= 31 &&
+    typeof item.pagado === "boolean"
+  )
+}
+
+// Arma un mes nuevo a partir de los gastos fijos:
+// - cada gasto fijo ACTIVO se copia como un gasto del mes, Estimado y sin pagar;
+// - el dólar de tarjeta de hoy queda guardado como el del mes (null si todavía no se cargó);
+// - los días de vencimiento de los resúmenes se copian del mes anterior, si existe.
+// Devuelve los datos listos para guardar; la fecha de creación la pone Firestore al guardar.
+export function armarMes({ gastosFijos, dolarTarjeta, mesAnterior }) {
+  const items = gastosFijos
+    .filter((gasto) => gasto.activo)
+    .map((gasto) => ({
+      origen: "plantilla",
+      gastoFijoId: gasto.id,
+      nombre: gasto.nombre,
+      categoria: gasto.categoria,
+      moneda: gasto.moneda,
+      montoEstimado: gasto.montoEstimado,
+      montoReal: null,
+      vence: gasto.diaVencimiento,
+      medioPago: gasto.medioPago,
+      pagado: false,
+    }))
+
+  return {
+    mes: {
+      dolarTarjeta: dolarTarjeta ?? null,
+      diasResumen: { ...(mesAnterior?.diasResumen ?? {}) },
+    },
+    items,
+  }
+}

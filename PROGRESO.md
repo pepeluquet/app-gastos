@@ -6,8 +6,57 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Siguiente: Etapa 3 (Vista del mes)**: planificar los pasos, pedir OK y crear la rama
-  `etapa-3-vista-del-mes` desde `main`.
+- **Etapa 3 (Vista del mes): en curso**, en la rama `etapa-3-vista-del-mes`.
+
+### Etapa 3: pasos (plan aprobado el 2026-12-05)
+
+| Paso | Qué | Estado |
+|---|---|---|
+| A | Cálculos del mes con tests (`src/lib/mes.js`): estado, monto que cuenta, pesos con el dólar del mes, totales | ✅ |
+| B | Vencimientos agrupados (`armarVencimientos`): cuenta = vencimiento propio; tarjeta = "Resumen BBVA / MP" con un solo vencimiento | ✅ |
+| C | Reglas de Firestore para `meses/{YYYY-MM}` e `items` (validar campos) + test de sincronía + publicar | ✅ publicadas y probadas (20 casos) |
+| D | Botón "Armar este mes": copia los fijos activos como Estimado y guarda el dólar de tarjeta | ✅ probado (también 2 intentos a la vez: no duplica) |
+| E | Pantalla Mes: totales, vencimientos por día con color de estado, flechas mes anterior / siguiente | ✅ probado en celular y computadora |
+| F | Acciones: cargar monto real, marcar pagado, deshacer pago, editar el día de cada resumen | ✅ probado en celular y computadora |
+
+**Etapa 3 terminada.** Falta unir `etapa-3-vista-del-mes` a `main` (con OK de Pepe).
+
+**Decisiones de la Etapa 3:**
+- El estado **no se guarda**: cada item guarda `montoReal` (null o centavos) y `pagado` (bool), y
+  `estadoDelItem` calcula Estimado / Pendiente / Pagado. (CLAUDE.md decía un campo `estado`: se cambió por esto.)
+- El **día de vencimiento de cada resumen de tarjeta** se guarda en cada mes (`meses/{YYYY-MM}`), porque cambia
+  de un mes a otro. Se edita desde la app; al armar un mes se copia del mes anterior si existe.
+- En la Etapa 3 el mes se arma con un **botón simple**; en la Etapa 4 se reemplaza por "Preparar mes siguiente".
+- Pagar un resumen de tarjeta marca como pagados todos sus gastos.
+- Estado de un resumen: Pagado si todos sus gastos están pagados; Pendiente si todos tienen monto real
+  (o están pagados); si no, Estimado. Un resumen sin día cargado va al final de la lista.
+- **Reglas de los meses** (publicadas el 2026-12-05): id `AAAA-MM`; el mes tiene exactamente `dolarTarjeta`
+  (null o centavos), `diasResumen` (solo `tarjeta-bbva` / `tarjeta-mp`, día 1-31) y `creadoEl` (timestamp).
+  Cada item tiene `origen`, `nombre`, `categoria`, `moneda`, `montoEstimado`, `montoReal` (null o centavos > 0),
+  `vence`, `medioPago`, `pagado`, y `gastoFijoId` **solo** si `origen` es `plantilla`. Mes e items se pueden borrar.
+- **Armar el mes** (`armarYGuardarMes` en `src/hooks/useMes.js`): una transacción que revisa que el mes no
+  exista, lee el mes anterior (para copiar `diasResumen`), llama a `armarMes` (pura, con tests) y guarda
+  el mes y todos sus items juntos. Si ya existía, lanza `MesYaArmadoError` y no guarda nada.
+- **Pantalla Mes** (`src/components/PantallaMes.jsx` + `src/components/mes/`): `/` es el mes actual y
+  `/mes/AAAA-MM` cualquier otro (una dirección inválida vuelve a `/`). Totales arriba (`TotalesMes`),
+  vencimientos abajo (`ListaVencimientos`), resúmenes desplegables con `<details>`, chips de estado (`EstadoChip`).
+- **Mes sin dólar de tarjeta:** `calcularTotalesMes` devuelve los dólares aparte (`sinConvertir`) y la pantalla
+  muestra "$ 40.000,00 + US$ 13,26" con `formatearPesosYDolares`. Antes "Falta pagar" daba $ 0 y escondía los dólares.
+- Los meses de prueba se usan con ids `2098-12` / `2099-01` y se borran al terminar. Diciembre 2026 se armó
+  para probar y se borró: **no hay ningún mes guardado todavía**.
+- **Acciones del mes** (paso F): las funciones puras están en `src/lib/accionesMes.js` (tests en
+  `accionesMes.test.js`); las escrituras en `src/hooks/useMes.js` (`actualizarItem`, `actualizarVariosItems`
+  con `writeBatch`, `guardarDiaResumen` que toca solo `diasResumen.<tarjeta>`); la pantalla en
+  `src/components/mes/AccionesMes.jsx`. Cada gasto y resumen se despliega tocándolo (`<details>`).
+- **Marcar pagado sin monto real guarda el estimado como real** (así el historial dice cuánto se pagó).
+  "Marcar pagado" usa lo que esté escrito en el campo, sin tener que guardar antes. Deshacer el pago
+  vuelve a Pendiente y conserva el monto real. Dejar el monto real vacío vuelve a Estimado.
+- Los gastos de tarjeta **no se pagan sueltos**: dentro del resumen solo se carga su monto real, y
+  "Pagar resumen" los marca todos juntos (o "Deshacer pago" los desmarca todos).
+- En `firestore.rules` las listas ahora son funciones (`esCategoria`, `esMoneda`, `esMedioPago`) que usan
+  gastos fijos e items; el test de sincronía las lee de ahí y también chequea las tarjetas de `diasResumen`.
+
+### Etapa 2: pasos
 
 | Paso | Qué | Estado |
 |---|---|---|

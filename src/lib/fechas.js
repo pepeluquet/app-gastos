@@ -22,3 +22,27 @@ export function nombreMes(mes) {
   const [, anio, numeroMes] = partes
   return `${NOMBRES_DE_MESES[Number(numeroMes) - 1]} ${anio}`
 }
+
+// Suma (o resta, con números negativos) meses a un "YYYY-MM": ("2026-12", 1) → "2027-01"
+function moverMes(mes, cantidad) {
+  const partes = FORMATO_MES.exec(mes)
+  if (!partes) {
+    throw new Error(`El mes "${mes}" no tiene el formato YYYY-MM`)
+  }
+  const [, anio, numeroMes] = partes
+  // Date acomoda solo los desbordes: el mes 12 de 2026 (contando desde 0) es enero de 2027
+  return mesActual(new Date(Number(anio), Number(numeroMes) - 1 + cantidad, 1))
+}
+
+export function mesAnterior(mes) {
+  return moverMes(mes, -1)
+}
+
+export function mesSiguiente(mes) {
+  return moverMes(mes, 1)
+}
+
+// Para revisar un mes que viene de afuera, por ejemplo de la dirección /mes/2027-01
+export function esMesValido(mes) {
+  return typeof mes === "string" && FORMATO_MES.test(mes)
+}

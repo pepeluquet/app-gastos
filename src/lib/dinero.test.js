@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { centavosATexto, dolaresAPesos, formatearDolares, formatearPesos, textoACentavos } from "./dinero"
+import {
+  centavosATexto,
+  dolaresAPesos,
+  formatearDolares,
+  formatearPesos,
+  formatearPesosYDolares,
+  textoACentavos,
+} from "./dinero"
 
 describe("textoACentavos", () => {
   it("entiende el formato argentino: punto de miles y coma decimal", () => {
@@ -90,5 +97,23 @@ describe("centavosATexto", () => {
     for (const centavos of [1, 99, 1350, 3880000, 152500, 123456789]) {
       expect(textoACentavos(centavosATexto(centavos))).toBe(centavos)
     }
+  })
+})
+
+describe("formatearPesosYDolares", () => {
+  it("muestra solo pesos si no hay dólares sueltos", () => {
+    expect(formatearPesosYDolares(4000000, 0)).toBe("$ 40.000,00")
+  })
+
+  it("muestra solo dólares si no hay pesos", () => {
+    expect(formatearPesosYDolares(0, 1326)).toBe("US$ 13,26")
+  })
+
+  it("muestra los dos juntos si hay de ambos", () => {
+    expect(formatearPesosYDolares(4000000, 1326)).toBe("$ 40.000,00 + US$ 13,26")
+  })
+
+  it("con todo en cero muestra $ 0,00", () => {
+    expect(formatearPesosYDolares(0, 0)).toBe("$ 0,00")
   })
 })
