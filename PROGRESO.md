@@ -9,7 +9,26 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 3 (Vista del mes): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 4 (Preparar mes siguiente): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 6 (Casas y repartos): siguiente.** Falta planificarla.
+- **Etapa 6 (Casas y repartos): en curso**, en la rama `etapa-6-casas-y-repartos`.
+
+### Etapa 6: pasos (plan aprobado el 2026-12-05)
+
+| Paso | Qué | Estado |
+|---|---|---|
+| A | Cálculos con tests (`src/lib/repartos.js`): parte de cada uno, resumen con Ina y con Mauri, gastos por casa | ✅ |
+| B | Reglas de Firestore: casa, pagaQuien y reparto en plantilla, compras e items; alquiler de Mauri como cobro fijo. Publicar y probar | ⏭️ **siguiente** |
+| C | Formulario de gasto fijo (y compra): casa, quién paga y reparto, con sugerencia según la casa | |
+| D | Preparar mes: copiar casa, pagaQuien y reparto a los items y sumar el alquiler de Mauri | |
+| E | Pantalla "Resúmenes": servicios por casa, a cobrarle a Mauri (marcar cobrado), compartidos con Ina y saldo | |
+
+**Decisiones de la Etapa 6:**
+- `reparto` dice **cuánto le toca a la otra persona**: `{ persona, porcentaje }` o `{ persona, monto }`
+  (monto fijo en centavos, en la moneda del gasto, y nunca más que el total).
+- Si pagué yo, la persona me debe su parte; si pagó ella, le debo la mía (total − su parte).
+- `pagaQuien` que falta cuenta como "yo". Un gasto que paga una persona y se reparte con otra no entra en las cuentas.
+- Sugerencias al elegir casa: Sauco → 100 % Mauri; Duraznillo → 50 % Ina.
+- Los gastos que paga Ina o Mauri se ven en el mes con su etiqueta, pero **no suman en "Falta pagar"**.
+- Montos en dólares sin cotización: no se suman y quedan en `sinDolar` para avisar.
 
 ### Etapa 5: pasos (plan aprobado el 2026-12-05)
 
@@ -192,7 +211,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 160) y `npm run dev`.
+4. `npm test` (tienen que pasar 178) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante
