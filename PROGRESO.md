@@ -16,6 +16,13 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Extra: gastos sueltos en el mes ("Agregar gasto")**: terminado: unido a `main` y publicado el 2026-12-06. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
 - **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos): terminada.** Unida a `main` y publicada el 2026-12-06. Reglas de `inversiones` publicadas el 2026-12-06.
 
+### Extra: dólar del día (rama `dolar-del-dia`, 2026-12-06)
+
+- En Gastos fijos, junto al dólar de tarjeta, botón **"Traer el de hoy"**: trae el **dólar oficial de venta** de
+  dolarapi.com (gratis, sin clave; Pepe eligió el oficial de venta: lo que cuesta comprar los dólares) y lo deja en el
+  formulario con la fecha; se guarda recién con "Guardar". Si falla, avisa y se puede escribir a mano.
+- `src/lib/cotizacion.js` (+ tests): `leerCotizacion` y `traerDolarOficial`. El dólar de cada mes no cambia: se copia al crearlo.
+
 ### Extra: mes más ordenado (unido a `main` y publicado el 2026-12-06)
 
 Pedido de Pepe al cargar diciembre (los fijos de tarjeta se veían mezclados y repetidos):
@@ -383,9 +390,6 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 
 ## Pendientes anotados para más adelante
 
-- **Próximo (Pepe dijo que sí, después de armar diciembre):** botón "Actualizar" junto al dólar de tarjeta que traiga la
-  cotización de internet. La planilla usaba `US$ × GOOGLEFINANCE("CURRENCY:USDARS")` (el dólar del día, sin impuestos):
-  el 2026-12-06 daba $ 1.621,95. Cada mes de la app guarda la suya, así el historial no cambia.
 - Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
 - Si el login falla en el celular o en la PWA, cambiar `signInWithPopup` por `signInWithRedirect`.
 - Tests automáticos de las reglas con el emulador de Firebase (requiere Java y Firebase CLI).
