@@ -1,6 +1,7 @@
 import { ChevronRight, Plus } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
 import { EncabezadoMes } from "@/components/EncabezadoMes"
+import { AvisoAguinaldo } from "@/components/mes/AvisoAguinaldo"
 import { ListaVencimientos } from "@/components/mes/ListaVencimientos"
 import { PrepararMes } from "@/components/mes/PrepararMes"
 import { TotalesMes } from "@/components/mes/TotalesMes"
@@ -71,6 +72,7 @@ export function PantallaMes({ usuario }) {
     contenido = (
       <>
         <TotalesMes items={items} dolarDelMes={mes.dolarTarjeta} />
+        <AvisoAguinaldo uid={usuario.uid} mesId={mesId} items={items} />
         <ListaVencimientos uid={usuario.uid} mesId={mesId} items={items} mes={mes} />
         <BotonAgregarGasto mesId={mesId} />
         <BotonPrepararSiguiente uid={usuario.uid} mesId={mesId} />

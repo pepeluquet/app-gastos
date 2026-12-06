@@ -14,7 +14,23 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 9 (PWA y publicación en Firebase Hosting): terminada.** Publicada el 2026-12-06 en https://app-gastos-pepe.web.app, instalada en el Android de Pepe (login OK). Unida a `main` el 2026-12-06.
 - **Extra: gastos sueltos en el mes ("Agregar gasto")**: terminado: unido a `main` y publicado el 2026-12-06. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
-- **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos):** después.
+- **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos): en curso**, rama `etapa-10-extras`.
+
+### Etapa 10: pasos (plan aprobado el 2026-12-06)
+
+Decisiones: Aldana se reconoce por el nombre ("aldana", también en los meses importados); el aguinaldo es la mitad
+del mejor mes del semestre contando solo montos reales. Inversiones: cada carga tiene fondo (FIMA | Cocos), fecha,
+**aporte** de ese día y **saldo total** ese día (lo aportado más lo que ganó); la ganancia sale de saldo − aportes sumados.
+
+- [x] **A. Cálculo del aguinaldo:** `src/lib/aguinaldo.js` (+ tests): meses del semestre, pagos a Aldana, mitad del mejor mes.
+- [x] **B. Aguinaldo en el mes:** en junio y diciembre, aviso con el monto sugerido y botón "Agregarlo" (gasto suelto, 50 % Ina, copia medio de pago y día del pago a Aldana del mes). Lee los 5 meses anteriores con `useSemestre` (usa `leerMeses` de `useAnio.js`). Probado en junio 2026: sugiere $ 130.000 (la planilla tenía $ 130.500); con julio–noviembre, diciembre 2026 sugiere $ 162.500.
+- [x] **C. Inversiones:** `/inversiones` en el menú (en el celular dice "Fondos", y "Gastos fijos" dice "Fijos": 6 secciones
+  no entraban). `src/lib/inversiones.js` (+ tests): ganancia = saldo − aportes sumados, y lo que rindió cada carga desde la
+  anterior. Formulario en `/inversiones/nueva` (`?fondo=Cocos`) y `/inversiones/:id` (editar y borrar). Probado con
+  cargas de prueba (borradas). **Falta publicar las reglas nuevas** (`npm run publicar:reglas`, lo corre Pepe): mientras
+  tanto funciona porque la regla general deja escribir `inversiones` sin revisar los campos.
+- [x] **D. Gráfico de evolución:** `src/components/GraficoFondo.jsx` en cada fondo (con 2 cargas o más): saldo (verde) y aportado (gris punteado), rectas de carga a carga, así la distancia es la ganancia. Eje sin arrancar en 0 (`marcasDelRango`). Mouse o dedo: línea vertical y cartel con los números. Probado en compu y celular con cargas de prueba (borradas).
+- [ ] **E. Probar, unir a `main` y publicar.**
 
 ### Extra: gastos sueltos ("Agregar gasto")
 
