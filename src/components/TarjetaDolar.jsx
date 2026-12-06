@@ -4,9 +4,12 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useConfig } from "@/hooks/useConfig"
 import { prepararDolarTarjeta } from "@/lib/config"
+import { traerDolarOficial } from "@/lib/cotizacion"
 import { formatearPesos } from "@/lib/dinero"
+import { formatearFecha } from "@/lib/inversiones"
 
-// Muestra el dólar de tarjeta y deja editarlo. Si todavía no hay valor guardado,
+// Muestra el dólar de tarjeta y deja editarlo. "Traer el de hoy" completa el formulario con el dólar
+// oficial de venta (dolarapi.com); se guarda recién al tocar "Guardar". Si todavía no hay valor guardado,
 // abre directamente el formulario para cargarlo.
 export function TarjetaDolar({ uid }) {
   const { config, cargando, error: errorLectura, guardarDolarTarjeta } = useConfig(uid)
@@ -14,6 +17,8 @@ export function TarjetaDolar({ uid }) {
   const [texto, setTexto] = useState("")
   const [error, setError] = useState(null)
   const [guardando, setGuardando] = useState(false)
+  const [trayendo, setTrayendo] = useState(false)
+  const [aviso, setAviso] = useState(null) // de dónde salió el valor traído
 
   const dolarTarjeta = config?.dolarTarjeta ?? null
   const mostrarFormulario = editando || (!cargando && !errorLectura && dolarTarjeta === null)
@@ -22,12 +27,31 @@ export function TarjetaDolar({ uid }) {
     // Arranca con el valor actual escrito como lo ve el usuario: 152500 → "1.525,00"
     setTexto(dolarTarjeta === null ? "" : formatearPesos(dolarTarjeta).replace("$ ", ""))
     setError(null)
+    setAviso(null)
     setEditando(true)
   }
 
   function cancelar() {
     setEditando(false)
     setError(null)
+    setAviso(null)
+  }
+
+  async function traerDeHoy() {
+    setTrayendo(true)
+    setError(null)
+    try {
+      const { centavos, fecha } = await traerDolarOficial()
+      setTexto(formatearPesos(centavos).replace("$ ", ""))
+      setAviso(`Dólar oficial de venta${fecha ? ` del ${formatearFecha(fecha)}` : ""}. Revisalo y tocá Guardar.`)
+    } catch (errorTraer) {
+      console.error("traerDolarOficial:", errorTraer)
+      setAviso(null)
+      setError("No se pudo traer la cotización. Revisá tu conexión o escribila a mano.")
+    } finally {
+      setEditando(true)
+      setTrayendo(false)
+    }
   }
 
   async function guardar(evento) {
@@ -44,6 +68,7 @@ export function TarjetaDolar({ uid }) {
       await guardarDolarTarjeta(centavos)
       setEditando(false)
       setTexto("")
+      setAviso(null)
     } catch {
       setError("No se pudo guardar. Revisá tu conexión y probá de nuevo.")
     } finally {
@@ -67,9 +92,14 @@ export function TarjetaDolar({ uid }) {
             <p className="text-sm text-muted-foreground">Dólar de tarjeta</p>
             <p className="text-xl font-semibold">{formatearPesos(dolarTarjeta)}</p>
           </div>
-          <Button variant="outline" onClick={empezarAEditar}>
-            Editar
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={traerDeHoy} disabled={trayendo}>
+              {trayendo ? "Trayendo…" : "Traer el de hoy"}
+            </Button>
+            <Button variant="outline" onClick={empezarAEditar}>
+              Editar
+            </Button>
+          </div>
         </div>
       )}
 
@@ -100,6 +130,9 @@ export function TarjetaDolar({ uid }) {
             <Button type="submit" disabled={guardando}>
               {guardando ? "Guardando…" : "Guardar"}
             </Button>
+            <Button type="button" variant="outline" onClick={traerDeHoy} disabled={guardando || trayendo}>
+              {trayendo ? "Trayendo…" : "Traer el de hoy"}
+            </Button>
             {/* Solo se puede cancelar si ya había un valor: si no, no hay nada a qué volver */}
             {dolarTarjeta !== null && (
               <Button type="button" variant="ghost" onClick={cancelar} disabled={guardando}>
@@ -107,6 +140,7 @@ export function TarjetaDolar({ uid }) {
               </Button>
             )}
           </div>
+          {aviso && !error && <p className="mt-2 text-sm text-muted-foreground">{aviso}</p>}
           {error && (
             <p id="dolar-tarjeta-error" role="alert" className="mt-2 text-sm text-destructive">
               {error}
