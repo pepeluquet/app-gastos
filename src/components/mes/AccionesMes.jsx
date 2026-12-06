@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -12,6 +13,7 @@ import {
   prepararMontoReal,
 } from "@/lib/accionesMes"
 import { centavosATexto, formatearDolares, formatearPesos } from "@/lib/dinero"
+import { esGastoSuelto } from "@/lib/gastoSuelto"
 
 const ERROR_AL_GUARDAR = "No se pudo guardar. Revisá tu conexión y probá de nuevo."
 
@@ -47,7 +49,25 @@ function MensajeError({ id, error }) {
 
 // Acciones de un gasto: cargar el monto real y, si se paga suelto (cuenta), marcarlo pagado.
 // Los gastos de tarjeta se pagan con su resumen: ahí conPago es false.
-export function AccionesGasto({ uid, mesId, item, conPago = true }) {
+// Los gastos sueltos (agregados a mano) además se pueden editar o borrar en su formulario.
+export function AccionesGasto(props) {
+  const { mesId, item } = props
+  return (
+    <>
+      <AccionesDelMonto {...props} />
+      {esGastoSuelto(item) && (
+        <Link
+          to={`/mes/${mesId}/gasto/${item.id}`}
+          className="mt-3 inline-block text-sm text-primary underline-offset-4 hover:underline"
+        >
+          Editar o borrar este gasto
+        </Link>
+      )}
+    </>
+  )
+}
+
+function AccionesDelMonto({ uid, mesId, item, conPago = true }) {
   const [texto, setTexto] = useState(item.montoReal === null ? "" : centavosATexto(item.montoReal))
   const { guardando, error, setError, guardar } = useGuardado()
   const idCampo = `monto-real-${item.id}`
