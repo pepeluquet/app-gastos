@@ -40,11 +40,11 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
    zapas, Sox, parlantito, cine, Prevención), Auto (SMYRA, "seguro" = el de la Kicks), Casa (Sancor seg casa, Faena,
    super, Ecomarket, Chamgo) y Tarjetas ("fijo", "cuotas"). Anual 2026: $ 15.899.191,41 (igual que antes).
    Santa Cecilia SRL, Clemente Junior, Seven Sport y On City termo (mayo) → Personal (súper y un termo).
-   Quedan en Otros: CARVIL y Centro de Elear.
+   CARVIL → Auto y Centro de Elear → Personal (estudio de Pepe). Ya no queda nada en "Otros".
 4. [x] **Patio de noviembre: resuelto, sin cambios.** El arreglo costó $ 570.000 en total; Ina le pagó a Pepe su mitad
    ($ 285.000) aparte. "patio y enchufes" ($ 155.143,38, Tarjeta MP, Casa) es solo una parte y queda **sin reparto**
    (ya está saldado). Saldo con Ina de noviembre en la app: le debo $ 94.599,01 (la planilla además contaba el patio).
-5. [ ] Meses de 2025.
+5. [x] **Meses de 2025: no se cargan** (decisión de Pepe, 2026-12-06): el historial empieza en mayo 2026.
 
 ### Etapa 10: pasos (plan aprobado el 2026-12-06)
 
@@ -372,7 +372,6 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 
 ## Pendientes anotados para más adelante
 
-- Historial: los meses de 2025 no se importaron (la planilla tenía otro armado).
 
 - Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
 - Si el login falla en el celular o en la PWA, cambiar `signInWithPopup` por `signInWithRedirect`.
