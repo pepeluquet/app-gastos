@@ -3,9 +3,11 @@ import {
   esAguinaldoDeAldana,
   esMesDeAguinaldo,
   esPagoDeAldana,
+  itemDelAguinaldo,
   mesesDelSemestre,
   pagadoAAldana,
   sugerirAguinaldo,
+  yaTieneAguinaldo,
 } from "./aguinaldo"
 
 // Un pago a Aldana con su monto real (en centavos)
@@ -80,5 +82,40 @@ describe("sugerirAguinaldo", () => {
 
   it("redondea al centavo", () => {
     expect(sugerirAguinaldo("2026-12", [{ mesId: "2026-08", items: [aldana(1000001)] }]).monto).toBe(500001)
+  })
+})
+
+describe("yaTieneAguinaldo", () => {
+  it("avisa si el mes ya tiene el aguinaldo cargado", () => {
+    expect(yaTieneAguinaldo([aldana(32500000), { nombre: "Aguinaldo Aldana" }])).toBe(true)
+    expect(yaTieneAguinaldo([aldana(32500000), otro])).toBe(false)
+  })
+})
+
+describe("itemDelAguinaldo", () => {
+  it("copia del pago a Aldana el medio de pago, el día y el reparto", () => {
+    const modelo = aldana(32500000, {
+      categoria: "Casa",
+      vence: 12,
+      medioPago: "cuenta-bbva",
+      reparto: { persona: "ina", porcentaje: 50 },
+    })
+    expect(itemDelAguinaldo(16250000, modelo)).toEqual({
+      origen: "manual",
+      nombre: "Aguinaldo Aldana",
+      categoria: "Casa",
+      moneda: "ARS",
+      montoEstimado: 16250000,
+      montoReal: 16250000,
+      vence: 12,
+      medioPago: "cuenta-bbva",
+      pagado: false,
+      pagaQuien: "yo",
+      reparto: { persona: "ina", porcentaje: 50 },
+    })
+  })
+
+  it("sin pago a Aldana en el mes usa lo de siempre (50 % con Ina)", () => {
+    expect(itemDelAguinaldo(16250000)).toMatchObject({ vence: 10, medioPago: "cuenta-mp", reparto: { persona: "ina", porcentaje: 50 } })
   })
 })

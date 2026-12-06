@@ -23,7 +23,7 @@ del mejor mes del semestre contando solo montos reales. Inversiones: cada carga 
 **aporte** de ese día y **saldo total** ese día (lo aportado más lo que ganó); la ganancia sale de saldo − aportes sumados.
 
 - [x] **A. Cálculo del aguinaldo:** `src/lib/aguinaldo.js` (+ tests): meses del semestre, pagos a Aldana, mitad del mejor mes.
-- [ ] **B. Aguinaldo en el mes:** en junio y diciembre, aviso con el monto sugerido y botón "Agregarlo" (gasto suelto, 50 % Ina).
+- [x] **B. Aguinaldo en el mes:** en junio y diciembre, aviso con el monto sugerido y botón "Agregarlo" (gasto suelto, 50 % Ina, copia medio de pago y día del pago a Aldana del mes). Lee los 5 meses anteriores con `useSemestre` (usa `leerMeses` de `useAnio.js`). Probado en junio 2026: sugiere $ 130.000 (la planilla tenía $ 130.500); con julio–noviembre, diciembre 2026 sugiere $ 162.500.
 - [ ] **C. Inversiones:** pantalla en el menú para cargar fondo, fecha, aporte y saldo; lista por fondo; reglas de Firestore.
 - [ ] **D. Gráfico de evolución:** saldo y aportes de cada fondo en el tiempo.
 - [ ] **E. Probar, unir a `main` y publicar.**

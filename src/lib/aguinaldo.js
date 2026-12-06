@@ -52,3 +52,27 @@ export function sugerirAguinaldo(mesId, meses) {
   if (!mejor) return null
   return { monto: Math.round(mejor.mejorMonto / 2), ...mejor }
 }
+
+// Ya hay un aguinaldo cargado en el mes: entonces no se vuelve a sugerir
+export function yaTieneAguinaldo(items) {
+  return items.some(esAguinaldoDeAldana)
+}
+
+// El gasto suelto del aguinaldo, listo para agregar al mes. Copia del pago a Aldana del mes
+// (modelo) la categoría, el medio de pago, el día y el reparto; si no hay modelo, usa lo de
+// siempre: Casa, Cuenta Mercado Pago, el 10 y 50 % con Ina. Queda Pendiente (falta pagarlo).
+export function itemDelAguinaldo(monto, modelo = null) {
+  return {
+    origen: "manual",
+    nombre: "Aguinaldo Aldana",
+    categoria: modelo?.categoria ?? "Casa",
+    moneda: "ARS",
+    montoEstimado: monto,
+    montoReal: monto,
+    vence: Number.isInteger(modelo?.vence) ? modelo.vence : 10,
+    medioPago: modelo?.medioPago ?? "cuenta-mp",
+    pagado: false,
+    pagaQuien: "yo",
+    reparto: modelo?.reparto ?? { persona: "ina", porcentaje: 50 },
+  }
+}
