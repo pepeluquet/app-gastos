@@ -12,7 +12,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 9 (PWA y publicación en Firebase Hosting): en curso**, rama `etapa-9-pwa-y-publicacion`. Pasos A a D terminados; sigue el E (publicar, cuando Pepe lo pida).
+- **Etapa 9 (PWA y publicación en Firebase Hosting): en curso**, rama `etapa-9-pwa-y-publicacion`. Publicada el 2026-12-06 en https://app-gastos-pepe.web.app. Falta que Pepe la instale en el Android y pruebe login y modo avión.
 
 ### Etapa 9: pasos (plan aprobado el 2026-12-05)
 
@@ -35,7 +35,10 @@ Publicar (`firebase deploy`) solo cuando Pepe lo pida.
   index.html, sin caché para index.html/sw.js/manifest, `assets/` con caché de un año) y `.firebaserc`
   (proyecto `app-gastos-pepe`). Scripts: `npm run publicar` (tests + build + hosting) y `npm run publicar:reglas`.
   Firebase ya tenía la sesión de Pepe iniciada. Prueba sin publicar (`--dry-run`) OK. Dirección: https://app-gastos-pepe.web.app
-- [ ] **E. Publicar** (cuando Pepe lo pida) e instalar en el Android; si el login falla, pasar a `signInWithRedirect`.
+  Caché: todo `no-cache` salvo `assets/` (un año: sus nombres cambian en cada versión).
+- [ ] **E. Publicar e instalar:** publicada con `npm run publicar` el 2026-12-06 (Pepe lo pidió). Revisado: todas las
+  direcciones abren, sin errores, sin montos de la planilla adentro. Falta: instalar en el Android, probar el login
+  en la app instalada (si falla, pasar a `signInWithRedirect`) y el modo avión.
 
 ### Etapa 8: pasos (plan aprobado el 2026-12-05)
 
