@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { CATEGORIAS, MEDIOS_DE_PAGO, MONEDAS } from "./gastoFijo"
 import { CASAS, PERSONAS } from "./repartos"
 import { FONDOS } from "./inversiones"
+import { LARGO_MAXIMO_NOTA, TIPOS_DE_MOVIMIENTO } from "./cuentaIna"
 
 // firestore.rules repite las listas de gastoFijo.js (las reglas no pueden importar código).
 // Si alguien cambia una lista en un solo lugar, la app dejaría de poder guardar: este test lo avisa.
@@ -77,5 +78,14 @@ describe("firestore.rules está bien armado", () => {
 describe("firestore.rules coincide con inversiones.js", () => {
   it("tiene los mismos fondos", () => {
     expect(listaDeLaFuncion("esFondo")).toEqual(FONDOS)
+  })
+})
+
+describe("firestore.rules coincide con cuentaIna.js", () => {
+  it("tiene los mismos tipos de movimiento y el mismo largo de nota", () => {
+    const encontrada = /movimiento\.tipo in \[([^\]]*)\]/.exec(reglas)
+    expect(encontrada).not.toBeNull()
+    expect(aLista(encontrada[1])).toEqual(TIPOS_DE_MOVIMIENTO)
+    expect(reglas).toContain(`movimiento.nota.size() <= ${LARGO_MAXIMO_NOTA}`)
   })
 })

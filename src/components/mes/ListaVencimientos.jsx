@@ -10,8 +10,10 @@ import {
   dolaresDelResumen,
   esServicioDeCasa,
   estadoDelItem,
+  loPagaIna,
   montoDelItem,
   montoEnPesos,
+  vencimientosDeIna,
 } from "@/lib/mes"
 import { describirReparto } from "@/lib/repartoFormulario"
 import { cn } from "@/lib/utils"
@@ -209,12 +211,15 @@ function Fila({ uid, mesId, vencimiento, dolarDelMes }) {
 
 // Todo lo que hay que pagar en el mes, por día. Camuzzi y Servicoop de cada casa van aparte,
 // en su propio bloque con el total, por lo importantes que son.
+// Lo que paga Ina también va aparte: no es un gasto mío, solo cuenta para el saldo con ella.
 export function ListaVencimientos({ uid, mesId, items, mes }) {
-  const vencimientos = armarVencimientos(items, mes.diasResumen)
+  const vencimientos = armarVencimientos(items.filter((item) => !loPagaIna(item)), mes.diasResumen)
+  const deIna = vencimientosDeIna(items)
   const servicios = vencimientos.filter(esServicioDeCasa)
   const resto = vencimientos.filter((vencimiento) => !esServicioDeCasa(vencimiento))
   const dolarDelMes = mes.dolarTarjeta
   const totalServicios = servicios.reduce((suma, v) => suma + (montoEnPesos(v.item, dolarDelMes) ?? 0), 0)
+  const totalIna = deIna.reduce((suma, v) => suma + (montoEnPesos(v.item, dolarDelMes) ?? 0), 0)
 
   return (
     <>
@@ -238,6 +243,25 @@ export function ListaVencimientos({ uid, mesId, items, mes }) {
           </div>
           <ul className="divide-y rounded-lg border bg-card">
             {servicios.map((vencimiento) => (
+              <Fila key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {deIna.length > 0 && (
+        <section className="mt-6">
+          <div className="mb-2 flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-semibold">Lo paga Ina</h2>
+            <p className="text-sm whitespace-nowrap text-muted-foreground">
+              Total <span className="font-medium text-foreground tabular-nums">{formatearPesos(totalIna)}</span>
+            </p>
+          </div>
+          <p className="mb-2 text-sm text-muted-foreground">
+            No suman en tus totales: lo que te toca a vos va al saldo con Ina, en Resúmenes.
+          </p>
+          <ul className="divide-y rounded-lg border bg-card">
+            {deIna.map((vencimiento) => (
               <Fila key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
             ))}
           </ul>

@@ -79,6 +79,20 @@ export function loPagoYo(item) {
   return (item.pagaQuien ?? "yo") === "yo"
 }
 
+// Los gastos que paga Ina van aparte en la pantalla del mes: no salen de mi bolsillo,
+// solo cuentan para el saldo con ella.
+export function loPagaIna(item) {
+  return item.pagaQuien === "ina"
+}
+
+// Los gastos que paga Ina como vencimientos sueltos, ordenados por día (sin día al final)
+export function vencimientosDeIna(items) {
+  return items
+    .filter(loPagaIna)
+    .map((item) => ({ tipo: "gasto", id: item.id, nombre: item.nombre, dia: item.vence ?? null, item }))
+    .sort((a, b) => (a.dia ?? 99) - (b.dia ?? 99) || a.nombre.localeCompare(b.nombre, "es"))
+}
+
 // "Tarjeta BBVA" → "Resumen BBVA"
 export function nombreDelResumen(medioPago) {
   const medio = MEDIOS_DE_PAGO.find((m) => m.id === medioPago)
