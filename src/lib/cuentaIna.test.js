@@ -74,6 +74,12 @@ describe("armarCuenta", () => {
     expect(armarCuenta({ meses, movimientos: [] })).toEqual([])
   })
 
+  it("los ajustes suman como los pagos (el patio en noviembre)", () => {
+    const patio = { mes: "2026-05", tipo: "ajuste", monto: 28500000, nota: "Mitad del patio" }
+    const cuenta = armarCuenta({ meses: [{ mesId: "2026-05", saldo: 0 }], movimientos: [inicial, patio] })
+    expect(cuenta[0]).toMatchObject({ pagos: [patio], totalPagos: 28500000, acumulado: 28328642 })
+  })
+
   it("ignora los pagos de antes del inicio", () => {
     const viejo = { mes: "2026-04", tipo: "pago", monto: 500, nota: "" }
     const cuenta = armarCuenta({ meses, movimientos: [viejo, inicial] })
@@ -113,5 +119,6 @@ describe("quienPagoTexto", () => {
   it("lee el signo del pago", () => {
     expect(quienPagoTexto(pagoSeptiembre)).toBe("Le pagaste a Ina")
     expect(quienPagoTexto({ monto: -1 })).toBe("Ina te pagó")
+    expect(quienPagoTexto({ tipo: "ajuste", monto: 5, nota: "Mitad del patio" })).toBe("Mitad del patio")
   })
 })

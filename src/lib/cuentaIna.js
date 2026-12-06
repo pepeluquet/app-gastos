@@ -9,12 +9,14 @@ import { esMesValido } from "@/lib/fechas"
 //   tipo "inicial": el saldo con que arranca la cuenta (lo que traía la planilla).
 //                   La cuenta empieza ese mes; lo de antes no se cuenta.
 //   tipo "pago":    plata que se pasaron entre ustedes.
+//   tipo "ajuste":  una corrección que no sale de los gastos de la app (ej. la mitad del arreglo
+//                   del patio, que la planilla le sumó a Ina en noviembre 2026). Se muestra con su nota.
 //   monto:          cómo mueve el saldo, en centavos y con signo, igual que el saldo del mes:
 //                   positivo = Ina te debe más; negativo = le debés más a Ina.
 //                   Si vos le pagás a Ina, tu deuda baja: el monto es positivo.
 //                   Si Ina te paga a vos, es negativo.
 
-export const TIPOS_DE_MOVIMIENTO = ["inicial", "pago"]
+export const TIPOS_DE_MOVIMIENTO = ["inicial", "pago", "ajuste"]
 export const LARGO_MAXIMO_NOTA = 80
 
 // Revisa un movimiento leído de Firestore antes de usarlo
@@ -43,7 +45,7 @@ export function mesDeInicio(movimientos) {
 //   movimientos: los de Firestore.
 // Devuelve [{ mesId, vieneDeAntes, saldoDelMes, pagos, totalPagos, acumulado }]:
 //   vieneDeAntes: el acumulado del mes anterior (en el mes de inicio, el saldo inicial);
-//   pagos:        los pagos de ese mes; totalPagos su suma (con signo);
+//   pagos:        los pagos y ajustes de ese mes; totalPagos su suma (con signo);
 //   acumulado:    vieneDeAntes + saldoDelMes + totalPagos. Positivo: Ina te debe; negativo: le debés.
 // Los meses y movimientos de antes del inicio no cuentan.
 export function armarCuenta({ meses, movimientos }) {
@@ -54,7 +56,7 @@ export function armarCuenta({ meses, movimientos }) {
     if (inicio === null || mesId < inicio) continue
     const delMes = movimientos.filter((m) => m.mes === mesId)
     const inicial = mesId === inicio ? delMes.filter((m) => m.tipo === "inicial").reduce((s, m) => s + m.monto, 0) : 0
-    const pagos = delMes.filter((m) => m.tipo === "pago")
+    const pagos = delMes.filter((m) => m.tipo !== "inicial")
     const totalPagos = pagos.reduce((suma, pago) => suma + pago.monto, 0)
     const vieneDeAntes = acumulado + inicial
     acumulado = vieneDeAntes + saldo + totalPagos
@@ -89,7 +91,9 @@ export function prepararPago(formulario, mesId) {
   return { pago: { mes: mesId, tipo: "pago", monto: signo * monto, nota }, errores: {} }
 }
 
-// Cómo se lee un pago: "Le pagaste a Ina" (monto positivo) o "Ina te pagó" (negativo)
+// Cómo se lee un movimiento: "Le pagaste a Ina" (pago positivo), "Ina te pagó" (pago negativo)
+// o, si es un ajuste, su nota
 export function quienPagoTexto(pago) {
+  if (pago.tipo === "ajuste") return pago.nota || "Ajuste"
   return pago.monto > 0 ? "Le pagaste a Ina" : "Ina te pagó"
 }

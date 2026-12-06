@@ -56,7 +56,7 @@ function RenglonPago({ uid, pago }) {
   }
 
   return (
-    <Renglon nombre={quienPagoTexto(pago)} detalle={error ?? (pago.nota || undefined)} monto={pago.monto}>
+    <Renglon nombre={quienPagoTexto(pago)} detalle={error ?? (pago.tipo === "ajuste" ? "Ajuste" : pago.nota || undefined)} monto={pago.monto}>
       {confirmando ? (
         <>
           <Button variant="destructive" size="sm" disabled={borrando} onClick={borrar}>
