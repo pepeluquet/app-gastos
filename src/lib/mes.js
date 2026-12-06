@@ -136,6 +136,48 @@ export function armarVencimientos(items, diasResumen = {}) {
   return vencimientos.sort(compararVencimientos)
 }
 
+// ---- Para ordenar la pantalla del mes ----
+
+// Dentro de un resumen de tarjeta, cada gasto va en un grupo:
+//   "fijos": vino de la plantilla (Netflix, seguros… se debitan solos todos los meses);
+//   "cuotas": una compra en cuotas (o un gasto importado que dice "(cuota 3 de 6)" en el nombre);
+//   "otros": lo demás (consumos sueltos).
+const CUOTA_EN_EL_NOMBRE = /\(cuota \d+ de \d+\)/i
+
+export function grupoDelGastoDeTarjeta(item) {
+  if (item.origen === "plantilla") return "fijos"
+  if (item.origen === "compra" || CUOTA_EN_EL_NOMBRE.test(item.nombre)) return "cuotas"
+  return "otros"
+}
+
+const GRUPOS_DEL_RESUMEN = [
+  { id: "fijos", titulo: "Fijos" },
+  { id: "cuotas", titulo: "Cuotas" },
+  { id: "otros", titulo: "Otros consumos" },
+]
+
+// Los gastos de un resumen separados en grupos, en ese orden. Los grupos vacíos no aparecen.
+// Devuelve [{ id, titulo, items }]; cada grupo mantiene el orden que traían los items.
+export function agruparGastosDelResumen(items) {
+  return GRUPOS_DEL_RESUMEN.map((grupo) => ({
+    ...grupo,
+    items: items.filter((item) => grupoDelGastoDeTarjeta(item) === grupo.id),
+  })).filter((grupo) => grupo.items.length > 0)
+}
+
+// Cuántos dólares tiene un resumen (centavos de dólar): lo que hay que comprar para pagarlo
+// con dólares en cuenta, sin impuestos. Cuenta todos los gastos en dólares del resumen,
+// aunque después se repartan: a la tarjeta se le paga el total.
+export function dolaresDelResumen(items) {
+  return items.filter((item) => item.moneda === "USD").reduce((suma, item) => suma + montoDelItem(item), 0)
+}
+
+// Los servicios de las casas (Camuzzi y Servicoop de Sauco y Duraznillo) van en su propio bloque:
+// son los gastos con casa que se pagan desde una cuenta (con tarjeta quedarían dentro del resumen).
+export function esServicioDeCasa(vencimiento) {
+  return vencimiento.tipo === "gasto" && Boolean(vencimiento.item.casa)
+}
+
 // Revisa que un gasto del mes leído de Firestore se pueda mostrar y sumar sin romper la pantalla
 // (mismo motivo que esGastoFijoMostrable: Firestore muestra los cambios antes de que el servidor los apruebe).
 export function esItemMostrable(item) {

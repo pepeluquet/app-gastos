@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest"
 import {
+  agruparGastosDelResumen,
   armarMes,
   armarVencimientos,
   calcularTotalesMes,
+  dolaresDelResumen,
   esItemMostrable,
+  esServicioDeCasa,
   estadoDelItem,
   montoDelItem,
   montoEnPesos,
@@ -425,5 +428,63 @@ describe("esItemMostrable", () => {
     expect(esItemMostrable(item({ vence: 10, montoReal: 10.5 }))).toBe(false)
     expect(esItemMostrable(item({ vence: 0 }))).toBe(false)
     expect(esItemMostrable(item({ vence: 10, moneda: "EUR" }))).toBe(false)
+  })
+})
+
+describe("agruparGastosDelResumen (fijos, cuotas y otros dentro de cada tarjeta)", () => {
+  const fijo = item({ id: "f", nombre: "Netflix", origen: "plantilla", medioPago: "tarjeta-mp" })
+  const cuota = item({ id: "c", nombre: "aspiradora", origen: "compra", medioPago: "tarjeta-mp", cuota: 1, cuotas: 6 })
+  const importada = item({ id: "i", nombre: "SOX (cuota 2 de 3)", origen: "manual", medioPago: "tarjeta-bbva" })
+  const suelto = item({ id: "s", nombre: "super", origen: "manual", medioPago: "tarjeta-mp" })
+
+  it("pone cada gasto en su grupo: plantilla → fijos, compra o '(cuota x de y)' → cuotas, el resto → otros", () => {
+    const grupos = agruparGastosDelResumen([suelto, importada, fijo, cuota])
+    expect(grupos.map((g) => [g.id, g.titulo, g.items.map((i) => i.id)])).toEqual([
+      ["fijos", "Fijos", ["f"]],
+      ["cuotas", "Cuotas", ["i", "c"]],
+      ["otros", "Otros consumos", ["s"]],
+    ])
+  })
+
+  it("no muestra los grupos vacíos", () => {
+    expect(agruparGastosDelResumen([fijo]).map((g) => g.id)).toEqual(["fijos"])
+    expect(agruparGastosDelResumen([])).toEqual([])
+  })
+})
+
+describe("dolaresDelResumen (cuántos dólares comprar para pagar la tarjeta)", () => {
+  it("suma solo los gastos en dólares, con el monto real si está y si no el estimado", () => {
+    const items = [
+      item({ moneda: "USD", montoEstimado: 1235, montoReal: null }), // Netflix US$ 12,35
+      item({ moneda: "USD", montoEstimado: 2000, montoReal: 2100 }), // Claude: llegó US$ 21
+      item({ moneda: "ARS", montoEstimado: 786379 }), // Prime en pesos: no cuenta
+    ]
+    expect(dolaresDelResumen(items)).toBe(3335)
+  })
+
+  it("cuenta también los que se reparten: a la tarjeta se le paga el total", () => {
+    expect(dolaresDelResumen([item({ moneda: "USD", montoEstimado: 1235, reparto: { persona: "mauri", porcentaje: 50 } })])).toBe(1235)
+  })
+
+  it("sin dólares da 0", () => {
+    expect(dolaresDelResumen([item()])).toBe(0)
+  })
+})
+
+describe("esServicioDeCasa", () => {
+  it("es un gasto de cuenta con casa (Camuzzi y Servicoop de Sauco o Duraznillo)", () => {
+    const vencimientos = armarVencimientos([
+      item({ id: "s", nombre: "camuzzi sauco", casa: "sauco", vence: 12 }),
+      item({ id: "i", nombre: "Internet", vence: 10 }),
+    ])
+    const servicio = vencimientos.find((v) => v.id === "s")
+    const internet = vencimientos.find((v) => v.id === "i")
+    expect(esServicioDeCasa(servicio)).toBe(true)
+    expect(esServicioDeCasa(internet)).toBe(false)
+  })
+
+  it("un resumen de tarjeta nunca lo es", () => {
+    const [resumen] = armarVencimientos([item({ medioPago: "tarjeta-mp", casa: "sauco", vence: null })])
+    expect(esServicioDeCasa(resumen)).toBe(false)
   })
 })

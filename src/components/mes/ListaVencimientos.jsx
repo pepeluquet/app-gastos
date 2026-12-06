@@ -3,7 +3,16 @@ import { AccionesGasto, AccionesResumen } from "@/components/mes/AccionesMes"
 import { EstadoChip } from "@/components/mes/EstadoChip"
 import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
 import { nombreMedioPago } from "@/lib/gastoFijo"
-import { armarVencimientos, calcularTotalesMes, estadoDelItem, montoDelItem, montoEnPesos } from "@/lib/mes"
+import {
+  agruparGastosDelResumen,
+  armarVencimientos,
+  calcularTotalesMes,
+  dolaresDelResumen,
+  esServicioDeCasa,
+  estadoDelItem,
+  montoDelItem,
+  montoEnPesos,
+} from "@/lib/mes"
 import { describirReparto } from "@/lib/repartoFormulario"
 import { cn } from "@/lib/utils"
 
@@ -129,6 +138,7 @@ function GastoDelResumen({ uid, mesId, item, dolarDelMes }) {
 function FilaResumen({ uid, mesId, vencimiento, dolarDelMes }) {
   const totales = calcularTotalesMes(vencimiento.items, dolarDelMes)
   const cantidad = vencimiento.items.length
+  const dolares = dolaresDelResumen(vencimiento.items)
 
   return (
     <li>
@@ -147,6 +157,12 @@ function FilaResumen({ uid, mesId, vencimiento, dolarDelMes }) {
               {cantidad === 1 ? "1 gasto" : `${cantidad} gastos`}
               {vencimiento.dia === null && <span className="text-amber-700"> · falta el día de vencimiento</span>}
             </p>
+            {/* Lo que hay que comprar en dólares (con dólares en cuenta no hay impuestos) */}
+            {dolares > 0 && (
+              <p className="text-sm text-muted-foreground">
+                Incluye <span className="font-medium whitespace-nowrap text-foreground tabular-nums">{formatearDolares(dolares)}</span>
+              </p>
+            )}
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1 text-right">
             <p className="font-medium whitespace-nowrap tabular-nums">
@@ -165,34 +181,68 @@ function FilaResumen({ uid, mesId, vencimiento, dolarDelMes }) {
           />
         </div>
 
-        <ul className="divide-y border-t bg-muted/30">
-          {vencimiento.items.map((item) => (
-            <GastoDelResumen key={item.id} uid={uid} mesId={mesId} item={item} dolarDelMes={dolarDelMes} />
-          ))}
-        </ul>
+        {/* Separados en Fijos, Cuotas y Otros consumos, cada grupo con su título */}
+        {agruparGastosDelResumen(vencimiento.items).map((grupo) => (
+          <section key={grupo.id} aria-label={grupo.titulo} className="border-t bg-muted/30">
+            <h3 className="pt-3 pr-4 pb-1 pl-17 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              {grupo.titulo}
+            </h3>
+            <ul className="divide-y">
+              {grupo.items.map((item) => (
+                <GastoDelResumen key={item.id} uid={uid} mesId={mesId} item={item} dolarDelMes={dolarDelMes} />
+              ))}
+            </ul>
+          </section>
+        ))}
       </details>
     </li>
   )
 }
 
-// Todo lo que hay que pagar en el mes, por día
+function Fila({ uid, mesId, vencimiento, dolarDelMes }) {
+  return vencimiento.tipo === "resumen" ? (
+    <FilaResumen uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
+  ) : (
+    <FilaGasto uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
+  )
+}
+
+// Todo lo que hay que pagar en el mes, por día. Camuzzi y Servicoop de cada casa van aparte,
+// en su propio bloque con el total, por lo importantes que son.
 export function ListaVencimientos({ uid, mesId, items, mes }) {
   const vencimientos = armarVencimientos(items, mes.diasResumen)
+  const servicios = vencimientos.filter(esServicioDeCasa)
+  const resto = vencimientos.filter((vencimiento) => !esServicioDeCasa(vencimiento))
   const dolarDelMes = mes.dolarTarjeta
+  const totalServicios = servicios.reduce((suma, v) => suma + (montoEnPesos(v.item, dolarDelMes) ?? 0), 0)
 
   return (
-    <section className="mt-6">
-      <h2 className="mb-2 text-lg font-semibold">Vencimientos</h2>
-      <p className="mb-2 text-sm text-muted-foreground">Tocá un gasto o un resumen para cargar el monto real o pagarlo.</p>
-      <ul className="divide-y rounded-lg border bg-card">
-        {vencimientos.map((vencimiento) =>
-          vencimiento.tipo === "resumen" ? (
-            <FilaResumen key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
-          ) : (
-            <FilaGasto key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
-          )
-        )}
-      </ul>
-    </section>
+    <>
+      <section className="mt-6">
+        <h2 className="mb-2 text-lg font-semibold">Vencimientos</h2>
+        <p className="mb-2 text-sm text-muted-foreground">Tocá un gasto o un resumen para cargar el monto real o pagarlo.</p>
+        <ul className="divide-y rounded-lg border bg-card">
+          {resto.map((vencimiento) => (
+            <Fila key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
+          ))}
+        </ul>
+      </section>
+
+      {servicios.length > 0 && (
+        <section className="mt-6">
+          <div className="mb-2 flex items-baseline justify-between gap-3">
+            <h2 className="text-lg font-semibold">Servicios de las casas</h2>
+            <p className="text-sm whitespace-nowrap text-muted-foreground">
+              Total <span className="font-medium text-foreground tabular-nums">{formatearPesos(totalServicios)}</span>
+            </p>
+          </div>
+          <ul className="divide-y rounded-lg border bg-card">
+            {servicios.map((vencimiento) => (
+              <Fila key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   )
 }
