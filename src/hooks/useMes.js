@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { db } from "@/lib/firebase"
 import { mesAnterior } from "@/lib/fechas"
 import { armarMes, esItemMostrable } from "@/lib/mes"
+import { guardarSinTrabar } from "@/lib/conexion"
 
 function referenciaMes(uid, mesId) {
   return doc(db, "usuarios", uid, "meses", mesId)
@@ -141,7 +142,7 @@ export async function mesesQueExisten(uid, mesIds) {
 
 // Cambia campos de un gasto del mes (monto real, pagado)
 export function actualizarItem(uid, mesId, itemId, cambios) {
-  return updateDoc(doc(referenciaItems(uid, mesId), itemId), cambios)
+  return guardarSinTrabar(updateDoc(doc(referenciaItems(uid, mesId), itemId), cambios))
 }
 
 // Cambia varios gastos juntos (pagar un resumen entero): o se guardan todos, o ninguno
@@ -150,13 +151,13 @@ export function actualizarVariosItems(uid, mesId, cambiosPorItem) {
   for (const { id, cambios } of cambiosPorItem) {
     lote.update(doc(referenciaItems(uid, mesId), id), cambios)
   }
-  return lote.commit()
+  return guardarSinTrabar(lote.commit())
 }
 
 // Guarda el día en que vence el resumen de una tarjeta en ese mes.
 // Se escribe solo esa clave del mapa: los días de las otras tarjetas no se tocan.
 export function guardarDiaResumen(uid, mesId, medioPago, dia) {
-  return updateDoc(referenciaMes(uid, mesId), new FieldPath("diasResumen", medioPago), dia)
+  return guardarSinTrabar(updateDoc(referenciaMes(uid, mesId), new FieldPath("diasResumen", medioPago), dia))
 }
 
 // Escucha solo si un mes existe (sin leer sus gastos): true, false, o null mientras carga.
@@ -179,5 +180,5 @@ export function useMesExiste(uid, mesId) {
 
 // "Marcar como cobrado" en el resumen de Mauri (o deshacerlo)
 export function guardarCobradoMauri(uid, mesId, cobrado) {
-  return updateDoc(referenciaMes(uid, mesId), { cobradoMauri: cobrado })
+  return guardarSinTrabar(updateDoc(referenciaMes(uid, mesId), { cobradoMauri: cobrado }))
 }

@@ -12,7 +12,33 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 9 (PWA y publicación en Firebase Hosting): siguiente.** Falta planificarla.
+- **Etapa 9 (PWA y publicación en Firebase Hosting): en curso**, rama `etapa-9-pwa-y-publicacion`. Publicada el 2026-12-06 en https://app-gastos-pepe.web.app. Falta que Pepe la instale en el Android y pruebe login y modo avión.
+
+### Etapa 9: pasos (plan aprobado el 2026-12-05)
+
+Decisiones: ícono "$" blanco sobre verde; datos sin conexión (copia local de Firestore); reglas de Firestore por terminal.
+Publicar (`firebase deploy`) solo cuando Pepe lo pida.
+
+- [x] **A. App instalable:** `vite-plugin-pwa` (ficha "Gastos de Pepe", verde y fondo de la app, pantalla completa) y
+  service worker que guarda los archivos (abre sin conexión; se actualiza solo). Íconos desde `public/icono.svg`
+  con `npx pwa-assets-generator`. Probado con `vite preview` (configuración "app-gastos-publicada"): service worker
+  activo y la app abre con el servidor apagado.
+- [x] **B. Datos sin conexión:** copia local de Firestore en `firebase.js` (`persistentLocalCache`, varias pestañas).
+  Sin conexión, las escrituras no se esperan (`guardarSinTrabar` en `src/lib/conexion.js`) para que no quede
+  "Guardando…"; preparar el mes e importar avisan que necesitan conexión (son transacciones). Franja ámbar
+  "Sin conexión" arriba (`AvisoSinConexion`). Probado cortando la red de Firestore desde la consola.
+- [x] **C. Más liviana:** cada pantalla (salvo la del mes) se descarga recién al abrirla (`lazy` en `App.jsx`), y
+  Firebase y React van en archivos aparte (`codeSplitting` en `vite.config.js`). Nuestro código: ~50 kB; React
+  ~257 kB; Firebase ~650 kB (no se puede achicar). La primera descarga pesa casi lo mismo, pero al publicar una
+  versión nueva el celular solo baja lo que cambió.
+- [x] **D. Preparar Firebase Hosting:** `firebase-tools` en el proyecto; `firebase.json` (publica `dist`, toda ruta →
+  index.html, sin caché para index.html/sw.js/manifest, `assets/` con caché de un año) y `.firebaserc`
+  (proyecto `app-gastos-pepe`). Scripts: `npm run publicar` (tests + build + hosting) y `npm run publicar:reglas`.
+  Firebase ya tenía la sesión de Pepe iniciada. Prueba sin publicar (`--dry-run`) OK. Dirección: https://app-gastos-pepe.web.app
+  Caché: todo `no-cache` salvo `assets/` (un año: sus nombres cambian en cada versión).
+- [ ] **E. Publicar e instalar:** publicada con `npm run publicar` el 2026-12-06 (Pepe lo pidió). Revisado: todas las
+  direcciones abren, sin errores, sin montos de la planilla adentro. Falta: instalar en el Android, probar el login
+  en la app instalada (si falla, pasar a `signInWithRedirect`) y el modo avión.
 
 ### Etapa 8: pasos (plan aprobado el 2026-12-05)
 
@@ -293,8 +319,6 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 - Historial: los meses de 2025 no se importaron (la planilla tenía otro armado).
 
 - Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
-- El JavaScript pesa ~760 kB por Firebase: revisar en la Etapa 9 (PWA).
-- Etapa 9: configurar en Firebase Hosting que toda ruta cargue `index.html` (si no, recargar en `/fijos` da 404).
 - Si el login falla en el celular o en la PWA, cambiar `signInWithPopup` por `signInWithRedirect`.
 - Tests automáticos de las reglas con el emulador de Firebase (requiere Java y Firebase CLI).
 - El aviso del linter en `src/components/ui/button.jsx` (only-export-components) es normal de shadcn: se deja.

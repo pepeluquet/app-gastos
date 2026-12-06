@@ -30,3 +30,7 @@ dist-ssr
 
 # Datos de la planilla para importar (Etapa 8): tienen montos personales, no se suben
 importacion/
+
+# Firebase (caché de la herramienta de la terminal)
+.firebase/
+firebase-debug.log
