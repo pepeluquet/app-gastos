@@ -10,7 +10,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 4 (Preparar mes siguiente): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 7 (Resumen anual): terminada** en la rama `etapa-7-resumen-anual` (falta unirla a `main`).
+- **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
+- **Etapa 8 (Importar el historial de Google Sheets): siguiente.** Falta planificarla.
 
 ### Etapa 7: pasos (plan aprobado el 2026-12-05)
 
