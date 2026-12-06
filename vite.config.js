@@ -41,6 +41,23 @@ export default defineConfig(({ command }) => ({
       },
     }),
   ],
+  build: {
+    // Firebase solo ya pesa ~650 kB (no se puede achicar más): el aviso de "más de 500 kB" no ayuda
+    chunkSizeWarningLimit: 700,
+    rolldownOptions: {
+      output: {
+        // Las librerías van en archivos aparte de nuestro código. Casi nunca cambian, así que
+        // al publicar una versión nueva el celular solo descarga de nuevo lo que sí cambió.
+        codeSplitting: {
+          groups: [
+            // [\\/]: la barra de las carpetas, "/" o "\" (Windows)
+            { name: 'firebase', test: /node_modules[\\/](@firebase|firebase|re2js)[\\/]/ },
+            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   resolve: {
     alias: [
       // Al publicar (npm run build), los datos de la planilla para importar (carpeta importacion/,

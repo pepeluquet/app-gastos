@@ -1,17 +1,26 @@
+import { lazy, Suspense } from "react"
 import { Navigate, Route, Routes } from "react-router"
 import { AvisoSinConexion } from "@/components/AvisoSinConexion"
 import { BarraSuperior } from "@/components/BarraSuperior"
-import { FormularioCompra } from "@/components/FormularioCompra"
-import { FormularioGastoFijo } from "@/components/FormularioGastoFijo"
 import { Navegacion } from "@/components/Navegacion"
-import { PantallaCuotas } from "@/components/PantallaCuotas"
-import { PantallaFijos } from "@/components/PantallaFijos"
-import { PantallaImportar } from "@/components/PantallaImportar"
 import { PantallaLogin } from "@/components/PantallaLogin"
-import { PantallaAnual } from "@/components/PantallaAnual"
 import { PantallaMes } from "@/components/PantallaMes"
-import { PantallaResumenes } from "@/components/PantallaResumenes"
 import { useUsuario } from "@/hooks/useUsuario"
+
+// La pantalla del mes (la de inicio) viene en el archivo principal. Las demás se descargan
+// recién la primera vez que se abren: así la app arranca con menos JavaScript.
+// lazy() necesita un "export default"; nuestras pantallas exportan con nombre, por eso el .then.
+function cargarPantalla(importar, nombre) {
+  return lazy(() => importar().then((modulo) => ({ default: modulo[nombre] })))
+}
+
+const PantallaFijos = cargarPantalla(() => import("@/components/PantallaFijos"), "PantallaFijos")
+const FormularioGastoFijo = cargarPantalla(() => import("@/components/FormularioGastoFijo"), "FormularioGastoFijo")
+const PantallaCuotas = cargarPantalla(() => import("@/components/PantallaCuotas"), "PantallaCuotas")
+const FormularioCompra = cargarPantalla(() => import("@/components/FormularioCompra"), "FormularioCompra")
+const PantallaResumenes = cargarPantalla(() => import("@/components/PantallaResumenes"), "PantallaResumenes")
+const PantallaAnual = cargarPantalla(() => import("@/components/PantallaAnual"), "PantallaAnual")
+const PantallaImportar = cargarPantalla(() => import("@/components/PantallaImportar"), "PantallaImportar")
 
 function MensajeCentrado({ children, esError = false }) {
   return (
@@ -39,23 +48,26 @@ function App() {
         <Navegacion />
         {/* En el celular, pb-24 deja lugar para que la barra de abajo no tape el contenido */}
         <main className="min-w-0 flex-1 p-4 pb-24 md:pb-4">
-          <Routes>
-            <Route path="/" element={<PantallaMes usuario={usuario} />} />
-            <Route path="/mes/:mesId" element={<PantallaMes usuario={usuario} />} />
-            <Route path="/fijos" element={<PantallaFijos usuario={usuario} />} />
-            <Route path="/fijos/nuevo" element={<FormularioGastoFijo usuario={usuario} />} />
-            <Route path="/fijos/:id" element={<FormularioGastoFijo usuario={usuario} />} />
-            <Route path="/cuotas" element={<PantallaCuotas usuario={usuario} />} />
-            <Route path="/cuotas/nueva" element={<FormularioCompra usuario={usuario} />} />
-            <Route path="/cuotas/:id" element={<FormularioCompra usuario={usuario} />} />
-            <Route path="/resumenes" element={<PantallaResumenes usuario={usuario} />} />
-            <Route path="/resumenes/:mesId" element={<PantallaResumenes usuario={usuario} />} />
-            <Route path="/anual" element={<PantallaAnual usuario={usuario} />} />
-            <Route path="/anual/:anio" element={<PantallaAnual usuario={usuario} />} />
-            <Route path="/importar" element={<PantallaImportar usuario={usuario} />} />
-            {/* Cualquier dirección que no existe vuelve al mes */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          {/* Mientras se descarga una pantalla por primera vez */}
+          <Suspense fallback={<p className="text-muted-foreground">Cargando…</p>}>
+            <Routes>
+              <Route path="/" element={<PantallaMes usuario={usuario} />} />
+              <Route path="/mes/:mesId" element={<PantallaMes usuario={usuario} />} />
+              <Route path="/fijos" element={<PantallaFijos usuario={usuario} />} />
+              <Route path="/fijos/nuevo" element={<FormularioGastoFijo usuario={usuario} />} />
+              <Route path="/fijos/:id" element={<FormularioGastoFijo usuario={usuario} />} />
+              <Route path="/cuotas" element={<PantallaCuotas usuario={usuario} />} />
+              <Route path="/cuotas/nueva" element={<FormularioCompra usuario={usuario} />} />
+              <Route path="/cuotas/:id" element={<FormularioCompra usuario={usuario} />} />
+              <Route path="/resumenes" element={<PantallaResumenes usuario={usuario} />} />
+              <Route path="/resumenes/:mesId" element={<PantallaResumenes usuario={usuario} />} />
+              <Route path="/anual" element={<PantallaAnual usuario={usuario} />} />
+              <Route path="/anual/:anio" element={<PantallaAnual usuario={usuario} />} />
+              <Route path="/importar" element={<PantallaImportar usuario={usuario} />} />
+              {/* Cualquier dirección que no existe vuelve al mes */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </main>
       </div>
     </div>
