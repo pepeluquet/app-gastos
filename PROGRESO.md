@@ -12,7 +12,22 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 9 (PWA y publicación en Firebase Hosting): siguiente.** Falta planificarla.
+- **Etapa 9 (PWA y publicación en Firebase Hosting): en curso**, rama `etapa-9-pwa-y-publicacion`. Paso A terminado; sigue el B.
+
+### Etapa 9: pasos (plan aprobado el 2026-12-05)
+
+Decisiones: ícono "$" blanco sobre verde; datos sin conexión (copia local de Firestore); reglas de Firestore por terminal.
+Publicar (`firebase deploy`) solo cuando Pepe lo pida.
+
+- [x] **A. App instalable:** `vite-plugin-pwa` (ficha "Gastos de Pepe", verde y fondo de la app, pantalla completa) y
+  service worker que guarda los archivos (abre sin conexión; se actualiza solo). Íconos desde `public/icono.svg`
+  con `npx pwa-assets-generator`. Probado con `vite preview` (configuración "app-gastos-publicada"): service worker
+  activo y la app abre con el servidor apagado.
+- [ ] **B. Datos sin conexión:** copia local de Firestore en `firebase.js`.
+- [ ] **C. Más liviana:** cargar cada pantalla recién cuando se abre (hoy el JavaScript pesa ~980 kB).
+- [ ] **D. Preparar Firebase Hosting:** `firebase-tools`, `firebase.json` (dist, toda ruta → index.html, sin caché
+  para sw.js e index.html) y reglas de Firestore por terminal. Pepe hace `firebase login`.
+- [ ] **E. Publicar** (cuando Pepe lo pida) e instalar en el Android; si el login falla, pasar a `signInWithRedirect`.
 
 ### Etapa 8: pasos (plan aprobado el 2026-12-05)
 
