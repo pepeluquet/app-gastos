@@ -1,4 +1,4 @@
-import { collection, doc, FieldPath, onSnapshot, runTransaction, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore"
+import { collection, doc, FieldPath, getDoc, onSnapshot, runTransaction, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore"
 import { useEffect, useState } from "react"
 import { db } from "@/lib/firebase"
 import { mesAnterior } from "@/lib/fechas"
@@ -116,6 +116,24 @@ export function armarYGuardarMes(
       transaccion.set(doc(referenciaItems(uid, mesId)), item)
     }
   })
+}
+
+// Guarda un mes importado de la planilla (ya convertido con importar.js), todo junto.
+// Igual que al armar un mes: si ya existe no toca nada y avisa con MesYaArmadoError,
+// así importar dos veces nunca duplica gastos ni pisa un mes armado en la app.
+export function guardarMesImportado(uid, mesId, { mes, items }) {
+  return runTransaction(db, async (transaccion) => {
+    const existente = await transaccion.get(referenciaMes(uid, mesId))
+    if (existente.exists()) throw new MesYaArmadoError(`El mes ${mesId} ya estaba armado`)
+    transaccion.set(referenciaMes(uid, mesId), { ...mes, creadoEl: serverTimestamp() })
+    for (const item of items) transaccion.set(doc(referenciaItems(uid, mesId)), item)
+  })
+}
+
+// Cuáles de estos meses ya existen en la app (lectura única): devuelve un Set de ids
+export async function mesesQueExisten(uid, mesIds) {
+  const documentos = await Promise.all(mesIds.map((mesId) => getDoc(referenciaMes(uid, mesId))))
+  return new Set(documentos.filter((documento) => documento.exists()).map((documento) => documento.id))
 }
 
 // ── Acciones sobre el mes ──────────────────────────────────────────────

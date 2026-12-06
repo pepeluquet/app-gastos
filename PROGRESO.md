@@ -11,7 +11,27 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 8 (Importar el historial de Google Sheets): siguiente.** Falta planificarla.
+- **Etapa 8 (Importar el historial de Google Sheets): en curso**, rama `etapa-8-importar-historial`. Pasos A a D hechos: los 7 meses ya están en la app. Falta unir la rama a main.
+
+### Etapa 8: pasos (plan aprobado el 2026-12-05)
+
+La planilla tiene 25 meses (Dic 24 a Dic 26), pero el armado cambió con el tiempo y tiene repetidos y subtotales.
+Decisiones: traer **de Mayo 26 a Noviembre 26** (armado parejo), **cada gasto por separado**, todo como Pagado.
+Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses de 2025, quizás más adelante.
+
+- [x] **A. Convertir:** `src/lib/importar.js` pasa "renglones" elegidos de la planilla a gastos de la app
+  (origen manual, en pesos, pagados, cuotas en el nombre, categoría/casa/reparto por reglas de nombre). Con tests.
+- [x] **B. Extraer:** los meses quedaron en `importacion/meses-2026.js` (fuera de Git). Saldo con Ina y Mauri igual
+  que la planilla en todos los meses, salvo el "patio" de Ina en noviembre ($ 285.000, Pepe no sabe con qué va).
+  Gastos: junio a septiembre iguales; octubre sin Camuzzi ni autocrédito repetidos; noviembre suma la tarjeta
+  Mercado Pago (Pepe la pagó ese mes) y la planilla no; mayo no tiene cuadro para comparar.
+- [x] **C. Guardar:** pantalla `/importar` (solo con `npm run dev`; no está en el menú). Guarda cada mes en una
+  transacción y no toca los que ya existen. Al publicar, `vite.config.js` cambia los datos por una lista vacía
+  (`datosImportacionVacio.js`), así los montos de la planilla nunca quedan dentro de la app publicada.
+  Probado guardando los 7 meses como meses de prueba (2020) y borrándolos.
+- [x] **D. Revisar:** importados el 2026-12-05. Anual 2026: $ 15.976.191,41 (mayo a noviembre), mes a mes igual
+  a la tabla del paso B. Junio: Mauri $ 589.091,72 y saldo con Ina $ 2.899,35, igual que la planilla (centavos de redondeo).
+  Quedan anotados en "Pendientes": el patio de Ina de noviembre y las compras que cayeron en "Otros".
 
 ### Etapa 7: pasos (plan aprobado el 2026-12-05)
 
@@ -266,6 +286,10 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante
+
+- Historial: el "patio" de Ina de noviembre 2026 ($ 570.000, le tocan $ 285.000) no se sabe con qué gasto va; la app da $ 285.000 menos a favor de Pepe ese mes.
+- Historial: varias compras importadas quedaron en "Otros" (Sancor casa, Prevención, Centro de Elear, etc.); se pueden recategorizar.
+- Historial: los meses de 2025 no se importaron (la planilla tenía otro armado).
 
 - Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
 - El JavaScript pesa ~760 kB por Firebase: revisar en la Etapa 9 (PWA).

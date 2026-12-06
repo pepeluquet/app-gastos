@@ -4,12 +4,17 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss()],
   resolve: {
-    // "@/" apunta a src/ para no escribir rutas como "../../components"
-    alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
-    },
+    alias: [
+      // Al publicar (npm run build), los datos de la planilla para importar (carpeta importacion/,
+      // con montos personales) se reemplazan por una lista vacía: nunca quedan dentro de la app.
+      ...(command === 'build'
+        ? [{ find: '@/lib/datosImportacion', replacement: path.resolve(import.meta.dirname, './src/lib/datosImportacionVacio.js') }]
+        : []),
+      // "@/" apunta a src/ para no escribir rutas como "../../components"
+      { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
+    ],
   },
-})
+}))
