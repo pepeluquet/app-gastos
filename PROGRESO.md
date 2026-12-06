@@ -11,7 +11,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 8 (Importar el historial de Google Sheets): en curso**, rama `etapa-8-importar-historial`. Pasos A a D hechos: los 7 meses ya están en la app. Falta unir la rama a main.
+- **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
+- **Etapa 9 (PWA y publicación en Firebase Hosting): siguiente.** Falta planificarla.
 
 ### Etapa 8: pasos (plan aprobado el 2026-12-05)
 
