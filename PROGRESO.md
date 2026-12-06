@@ -39,8 +39,11 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 3. [x] **Recategorizar "Otros"** (76 gastos de mayo a noviembre): Personal (BHN vida, Notebook, Grimoldi, Asics,
    zapas, Sox, parlantito, cine, Prevención), Auto (SMYRA, "seguro" = el de la Kicks), Casa (Sancor seg casa, Faena,
    super, Ecomarket, Chamgo) y Tarjetas ("fijo", "cuotas"). Anual 2026: $ 15.899.191,41 (igual que antes).
-   Quedan en Otros (Pepe no los describió): CARVIL, Centro de Elear, Santa Cecilia SRL, Clemente Junior, Seven Sport, On City termo.
-4. [ ] El patio de Ina de noviembre.
+   Santa Cecilia SRL, Clemente Junior, Seven Sport y On City termo (mayo) → Personal (súper y un termo).
+   Quedan en Otros: CARVIL y Centro de Elear.
+4. [x] **Patio de noviembre:** "patio y enchufes" ($ 155.143,38, Tarjeta MP, Casa) ahora va 50 % Ina (arreglo del patio de
+   la casa de los dos). Saldo con Ina de noviembre: le debo $ 17.027,32. La planilla tenía un patio de $ 570.000
+   ($ 285.000 a Ina): la diferencia serían otras compras del patio (¿matercon?), sin confirmar.
 5. [ ] Meses de 2025.
 
 ### Etapa 10: pasos (plan aprobado el 2026-12-06)
@@ -369,7 +372,6 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 
 ## Pendientes anotados para más adelante
 
-- Historial: el "patio" de Ina de noviembre 2026 ($ 570.000, le tocan $ 285.000) no se sabe con qué gasto va; la app da $ 285.000 menos a favor de Pepe ese mes.
 - Historial: los meses de 2025 no se importaron (la planilla tenía otro armado).
 
 - Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
