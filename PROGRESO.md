@@ -11,7 +11,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 8 (Importar el historial de Google Sheets): en curso**, rama `etapa-8-importar-historial`. Pasos A y B hechos; sigue el paso C.
+- **Etapa 8 (Importar el historial de Google Sheets): en curso**, rama `etapa-8-importar-historial`. Pasos A, B y C hechos; falta que Pepe toque "Importar 7 meses" en /importar y revisar (paso D).
 
 ### Etapa 8: pasos (plan aprobado el 2026-12-05)
 
@@ -25,7 +25,10 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
   que la planilla en todos los meses, salvo el "patio" de Ina en noviembre ($ 285.000, Pepe no sabe con qué va).
   Gastos: junio a septiembre iguales; octubre sin Camuzzi ni autocrédito repetidos; noviembre suma la tarjeta
   Mercado Pago (Pepe la pagó ese mes) y la planilla no; mayo no tiene cuadro para comparar.
-- [ ] **C. Guardar:** botón de importar que crea los meses que no existen (no toca los ya armados).
+- [x] **C. Guardar:** pantalla `/importar` (solo con `npm run dev`; no está en el menú). Guarda cada mes en una
+  transacción y no toca los que ya existen. Al publicar, `vite.config.js` cambia los datos por una lista vacía
+  (`datosImportacionVacio.js`), así los montos de la planilla nunca quedan dentro de la app publicada.
+  Probado guardando los 7 meses como meses de prueba (2020) y borrándolos.
 - [ ] **D. Revisar:** resumen anual y resúmenes de Mauri e Ina contra la planilla.
 
 ### Etapa 7: pasos (plan aprobado el 2026-12-05)

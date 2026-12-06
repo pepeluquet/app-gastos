@@ -179,3 +179,25 @@ describe("convertirMes", () => {
     expect(resultado.omitidos).toEqual([{ nombre: "avalian", monto: "", motivo: "el monto no se entiende" }])
   })
 })
+
+describe("prepararImportacion", () => {
+  it("ordena los meses, descarta ids raros y calcula lo que pagué yo", async () => {
+    const { prepararImportacion } = await import("./importar")
+    const renglon = (nombre, monto, extra = {}) => ({ nombre, monto, vence: "10-may", medio: "mp", ...extra })
+    const meses = prepararImportacion({
+      "2026-06": { renglones: [renglon("gym", "100,00")] },
+      "2026-05": {
+        renglones: [
+          renglon("gym", "200,00"),
+          renglon("credito", "1.000,00", { pagaQuien: "ina", reparto: { persona: "ina", porcentaje: 50 } }),
+          renglon("nada", " $  -   "),
+        ],
+      },
+      "mayo": { renglones: [renglon("gym", "1,00")] },
+    })
+    expect(meses.map(({ mesId, total, items, omitidos }) => [mesId, total, items.length, omitidos.length])).toEqual([
+      ["2026-05", 20000, 2, 1], // lo que pagó Ina no suma
+      ["2026-06", 10000, 1, 0],
+    ])
+  })
+})

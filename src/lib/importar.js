@@ -1,4 +1,6 @@
+import { totalesDelMes } from "@/lib/anual"
 import { textoACentavos } from "@/lib/dinero"
+import { esMesValido } from "@/lib/fechas"
 import { esTarjeta } from "@/lib/mes"
 
 // Importar el historial desde la planilla "Control de cuentas" (Etapa 8).
@@ -171,4 +173,17 @@ export function convertirMes({ renglones, resumenes = {}, cobros = [] }) {
     items,
     omitidos,
   }
+}
+
+// Prepara todos los meses de los archivos de importacion/ para mostrarlos y guardarlos:
+// [{ mesId, mes, items, omitidos, total }], del más viejo al más nuevo.
+// total es lo que salió de mi bolsillo ese mes (como en el resumen anual).
+export function prepararImportacion(meses) {
+  return Object.entries(meses)
+    .filter(([mesId]) => esMesValido(mesId))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([mesId, datos]) => {
+      const { mes, items, omitidos } = convertirMes(datos)
+      return { mesId, mes, items, omitidos, total: totalesDelMes(items, null).total }
+    })
 }
