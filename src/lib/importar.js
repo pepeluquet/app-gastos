@@ -8,13 +8,16 @@ import { esTarjeta } from "@/lib/mes"
 //      queda una lista de "renglones" con el texto tal cual está en la planilla.
 //   2. Este archivo convierte esos renglones en gastos de la app, ya pagados.
 //
-// Un renglón es { nombre, monto, medio, vence?, cuota?, reparto? }:
+// Un renglón es { nombre, monto, medio, vence?, cuota?, reparto?, pagaQuien?, categoria? }:
 //   nombre: como está en la planilla ("servicoop sauco");
 //   monto:  el texto de la celda (" $  136.192,93 ");
 //   medio:  "mp", "bbva", "tarjeta-bbva" o "tarjeta-mp";
 //   vence:  el texto del vencimiento ("10-nov", "29/5/26"); en las tarjetas, el del resumen;
 //   cuota:  "C.10/12" o "2 de 3", solo en compras en cuotas;
-//   reparto: para cambiar el de la regla en ese mes (ej. Internet con otro monto fijo).
+//   reparto: para cambiar el de la regla en ese mes (ej. Internet con otro monto fijo);
+//            null quiere decir "este no se reparte", aunque la regla diga otra cosa;
+//   pagaQuien: "ina" o "mauri" si lo pagó otra persona (no se suma a mis gastos);
+//   categoria: para cambiar la de la regla.
 
 // Los montos de la planilla vienen como " $  4.623,02 ", "-$  4.325,54 " o " $  -   " (cero).
 // Devuelve centavos (negativos si tienen "-") o null si la celda no es un monto.
@@ -74,6 +77,7 @@ const REGLAS = [
   { busca: ["kicks"], categoria: "Auto", reparto: { persona: "ina", porcentaje: 50 } },
   { busca: ["suran", "autocredito", "patente", "combustible", "nafta", "seguro auto"], categoria: "Auto" },
   { busca: ["utn", "coderhouse", "gym", "avalian"], categoria: "Personal" },
+  { busca: ["resumen tarjeta"], categoria: "Tarjetas" },
 ]
 
 // La categoría, casa y reparto que le tocan a un gasto por su nombre.
@@ -114,12 +118,14 @@ export function convertirRenglon(renglon, diasResumen = {}) {
   if (vence === null) return { omitido: "no tiene día de vencimiento" }
 
   const regla = reglaDelGasto(nombre)
-  const reparto = renglon.reparto ?? regla.reparto
+  // "reparto" en el renglón gana aunque sea null (así se puede sacar el de la regla)
+  const reparto = "reparto" in renglon ? renglon.reparto : regla.reparto
+  const categoria = renglon.categoria ?? regla.categoria
   return {
     item: {
       origen: "manual",
       nombre: nombreDelGasto(nombre, leerCuota(renglon.cuota)),
-      categoria: regla.categoria,
+      categoria,
       moneda: "ARS", // la planilla tiene lo que se cobró en pesos, también para los dólares
       montoEstimado: monto,
       montoReal: monto,
@@ -127,6 +133,7 @@ export function convertirRenglon(renglon, diasResumen = {}) {
       medioPago,
       pagado: true,
       ...(regla.casa ? { casa: regla.casa } : {}),
+      ...(renglon.pagaQuien ? { pagaQuien: renglon.pagaQuien } : {}),
       ...(reparto ? { reparto } : {}),
     },
   }

@@ -27,3 +27,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Datos de la planilla para importar (Etapa 8): tienen montos personales, no se suben
+importacion/

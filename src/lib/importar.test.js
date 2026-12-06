@@ -115,6 +115,27 @@ describe("convertirRenglon", () => {
     expect(convertirRenglon(renglon).item.reparto).toEqual({ persona: "ina", monto: 1200000 })
   })
 
+  it("un renglón puede sacar el reparto de la regla, cambiar la categoría y decir quién pagó", () => {
+    const aguinaldo = { nombre: "aguinaldo aldana", monto: " $  130.500,00 ", vence: "10-jun", medio: "mp", reparto: null }
+    expect(convertirRenglon(aguinaldo).item.reparto).toBeUndefined()
+    expect(convertirRenglon(aguinaldo).item.categoria).toBe("Casa")
+
+    const credito = {
+      nombre: "credito",
+      monto: " $  356.200,00 ",
+      vence: "10-jun",
+      medio: "mp",
+      categoria: "Casa",
+      pagaQuien: "ina",
+      reparto: { persona: "ina", porcentaje: 50 },
+    }
+    expect(convertirRenglon(credito).item).toMatchObject({ categoria: "Casa", pagaQuien: "ina", reparto: { persona: "ina", porcentaje: 50 } })
+  })
+
+  it("el resumen de una tarjeta va a la categoría Tarjetas", () => {
+    expect(reglaDelGasto("Resumen tarjeta Mercado Pago")).toEqual({ categoria: "Tarjetas" })
+  })
+
   it("avisa por qué no se puede guardar un renglón", () => {
     const base = { nombre: "gym", monto: " $  57.000,00 ", vence: "10-nov", medio: "mp" }
     expect(convertirRenglon({ ...base, monto: " $  -   " })).toEqual({ omitido: "el monto es cero" })
