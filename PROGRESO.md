@@ -17,15 +17,22 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | Paso | Qué | Estado |
 |---|---|---|
 | A | Cálculos con tests (`src/lib/anual.js`): por categoría y por mes, en pesos con el dólar de cada mes | ✅ |
-| B | Leer el año: los 12 meses y sus gastos (los que no existen, vacíos) | ⏭️ **siguiente** |
-| C | Pantalla "Anual" en el menú, con flechas de año y gráfico de barras apiladas por categoría (hecho a mano, sin librería) | |
-| D | Tabla por categoría y mes (lista en el celular); tocar un mes lo abre | |
+| B | Leer el año: los 12 meses y sus gastos (los que no existen, vacíos) | ✅ |
+| C | Pantalla "Anual" en el menú, con flechas de año y gráfico de barras apiladas por categoría (hecho a mano, sin librería) | ✅ probado en computadora y celular |
+| D | Tabla por categoría y mes (lista en el celular); tocar un mes lo abre | ⏭️ **siguiente** |
 
 **Decisiones de la Etapa 7:**
 - "Gasto" = **lo que salió de mi bolsillo**: todo lo que pagué yo, con el monto completo aunque se reparta.
   Lo que pagan Ina o Mauri no cuenta (igual que en "Falta pagar"). Monto real si está; si no, el estimado.
 - Los dólares se pasan con el dólar de **cada mes**; si un mes no tiene, van aparte (`sinConvertir`).
 - Categorías en el orden de `CATEGORIAS` (así cada una tiene siempre el mismo color).
+- **Lectura (paso B):** `useAnio` lee una sola vez (no en tiempo real): una consulta por rango de id
+  ("2027-01" a "2027-12") y una por cada mes que existe.
+- **Gráfico (paso C):** barras apiladas hechas con divs (sin librería). Colores en `src/lib/coloresCategorias.js`:
+  paleta **sin azul**, en un orden validado para daltonismo con el validador de la skill de gráficos
+  (verde, aqua, naranja, violeta, rosa, amarillo, rojo). Cuatro colores tienen poco contraste con el blanco:
+  por eso hay leyenda, detalle con nombres y (paso D) tabla. Pasar el mouse o tocar una columna muestra el
+  detalle del mes abajo. `marcasDelEje` y `formatearCompacto` ("$ 1,5 M") en `anual.js`.
 
 ### Etapa 6: pasos (plan aprobado el 2026-12-05)
 
@@ -251,7 +258,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 220) y `npm run dev`.
+4. `npm test` (tienen que pasar 225) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante

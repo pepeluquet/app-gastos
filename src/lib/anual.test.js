@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { mayorTotalMensual, mesesDelAnio, resumenAnual, totalesDelMes } from "./anual"
+import { formatearCompacto, marcasDelEje, mayorTotalMensual, mesesDelAnio, resumenAnual, totalesDelMes } from "./anual"
 
 const DOLAR = 152500 // $ 1.525
 
@@ -100,5 +100,43 @@ describe("resumenAnual", () => {
   it("mayorTotalMensual da el mes más caro (0 si no hay nada)", () => {
     expect(mayorTotalMensual(resumen)).toBe(4000000)
     expect(mayorTotalMensual(resumenAnual([{ mesId: "2027-01", mes: null, items: [] }]))).toBe(0)
+  })
+})
+
+describe("formatearCompacto", () => {
+  it("millones con una coma decimal, miles redondos", () => {
+    expect(formatearCompacto(150000000)).toBe("$ 1,5 M")
+    expect(formatearCompacto(100000000)).toBe("$ 1 M")
+    expect(formatearCompacto(85000000)).toBe("$ 850 mil")
+    expect(formatearCompacto(50000)).toBe("$ 500")
+    expect(formatearCompacto(0)).toBe("$ 0")
+  })
+})
+
+describe("marcasDelEje", () => {
+  it("números redondos desde 0 hasta pasar el mayor", () => {
+    expect(marcasDelEje(130000000)).toEqual([0, 50000000, 100000000, 150000000]) // $ 1,3 M → 0, 500 mil, 1 M, 1,5 M
+    expect(marcasDelEje(40000000)).toEqual([0, 10000000, 20000000, 30000000, 40000000]) // justo $ 400 mil
+  })
+
+  it("sin gastos, solo el 0", () => {
+    expect(marcasDelEje(0)).toEqual([0])
+  })
+
+  it("la última marca siempre alcanza al mayor", () => {
+    for (const mayor of [1, 99, 12345678, 987654321]) {
+      const marcas = marcasDelEje(mayor)
+      expect(marcas.at(-1)).toBeGreaterThanOrEqual(mayor)
+    }
+  })
+})
+
+describe("colorDeCategoria", () => {
+  it("cada categoría tiene su color, distinto de las demás", async () => {
+    const { colorDeCategoria } = await import("./coloresCategorias")
+    const { CATEGORIAS } = await import("./gastoFijo")
+    const colores = CATEGORIAS.map(colorDeCategoria)
+    expect(new Set(colores).size).toBe(CATEGORIAS.length)
+    expect(colores.every((color) => /^#[0-9a-f]{6}$/.test(color))).toBe(true)
   })
 })

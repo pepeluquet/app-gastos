@@ -69,3 +69,33 @@ export function resumenAnual(meses) {
 export function mayorTotalMensual(resumen) {
   return Math.max(0, ...resumen.meses.map((mes) => mes.total))
 }
+
+// Nombres cortos para el eje del gráfico
+export const MESES_CORTOS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+
+const NUMERO_COMPACTO = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 })
+
+// Montos cortos para el eje: "$ 1,5 M", "$ 850 mil", "$ 0"
+export function formatearCompacto(centavos) {
+  const pesos = centavos / 100
+  if (Math.abs(pesos) >= 1_000_000) return `$ ${NUMERO_COMPACTO.format(pesos / 1_000_000)} M`
+  if (Math.abs(pesos) >= 1_000) return `$ ${NUMERO_COMPACTO.format(Math.round(pesos / 1_000))} mil`
+  return `$ ${NUMERO_COMPACTO.format(pesos)}`
+}
+
+// Las marcas del eje vertical: números redondos (1, 2, 2,5 o 5 × 10^n pesos), unas 4,
+// desde 0 hasta la primera que alcanza al mayor. Devuelve centavos.
+export function marcasDelEje(mayor, cantidadBuscada = 4) {
+  if (mayor <= 0) return [0]
+  const pesos = mayor / 100
+  const crudo = pesos / cantidadBuscada
+  const potencia = 10 ** Math.floor(Math.log10(crudo))
+  const paso = [1, 2, 2.5, 5, 10].map((m) => m * potencia).find((p) => p >= crudo)
+  const marcas = []
+  // i × paso (y no sumar paso cada vez): sumar decimales muchas veces acumula errores
+  for (let i = 0; ; i++) {
+    const valor = i * paso
+    marcas.push(Math.round(valor * 100))
+    if (valor >= pesos) return marcas
+  }
+}
