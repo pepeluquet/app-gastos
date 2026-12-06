@@ -14,7 +14,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 9 (PWA y publicación en Firebase Hosting): terminada.** Publicada el 2026-12-06 en https://app-gastos-pepe.web.app, instalada en el Android de Pepe (login OK). Unida a `main` el 2026-12-06.
 - **Extra: gastos sueltos en el mes ("Agregar gasto")**: terminado: unido a `main` y publicado el 2026-12-06. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
-- **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos): en curso**, rama `etapa-10-extras`.
+- **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos): terminada.** Unida a `main` y publicada el 2026-12-06. **Falta que Pepe corra `npm run publicar:reglas`** (reglas de `inversiones`).
 
 ### Etapa 10: pasos (plan aprobado el 2026-12-06)
 
@@ -30,7 +30,7 @@ del mejor mes del semestre contando solo montos reales. Inversiones: cada carga 
   cargas de prueba (borradas). **Falta publicar las reglas nuevas** (`npm run publicar:reglas`, lo corre Pepe): mientras
   tanto funciona porque la regla general deja escribir `inversiones` sin revisar los campos.
 - [x] **D. Gráfico de evolución:** `src/components/GraficoFondo.jsx` en cada fondo (con 2 cargas o más): saldo (verde) y aportado (gris punteado), rectas de carga a carga, así la distancia es la ganancia. Eje sin arrancar en 0 (`marcasDelRango`). Mouse o dedo: línea vertical y cartel con los números. Probado en compu y celular con cargas de prueba (borradas).
-- [ ] **E. Probar, unir a `main` y publicar.**
+- [x] **E. Probar, unir a `main` y publicar.** Hecho el 2026-12-06 (las reglas de Firestore quedan para Pepe).
 
 ### Extra: gastos sueltos ("Agregar gasto")
 
