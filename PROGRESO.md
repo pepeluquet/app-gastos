@@ -9,7 +9,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 3 (Vista del mes): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 4 (Preparar mes siguiente): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 6 (Casas y repartos): terminada** en la rama `etapa-6-casas-y-repartos` (falta unirla a `main`).
+- **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
+- **Etapa 7 (Resumen anual): siguiente.** Falta planificarla.
 
 ### Etapa 6: pasos (plan aprobado el 2026-12-05)
 
