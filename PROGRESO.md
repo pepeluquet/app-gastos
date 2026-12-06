@@ -11,7 +11,19 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 8 (Importar el historial de Google Sheets): siguiente.** Falta planificarla.
+- **Etapa 8 (Importar el historial de Google Sheets): en curso**, rama `etapa-8-importar-historial`. Paso A terminado; sigue el paso B.
+
+### Etapa 8: pasos (plan aprobado el 2026-12-05)
+
+La planilla tiene 25 meses (Dic 24 a Dic 26), pero el armado cambió con el tiempo y tiene repetidos y subtotales.
+Decisiones: traer **de Mayo 26 a Noviembre 26** (armado parejo), **cada gasto por separado**, todo como Pagado.
+Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses de 2025, quizás más adelante.
+
+- [x] **A. Convertir:** `src/lib/importar.js` pasa "renglones" elegidos de la planilla a gastos de la app
+  (origen manual, en pesos, pagados, cuotas en el nombre, categoría/casa/reparto por reglas de nombre). Con tests.
+- [ ] **B. Extraer:** leer cada pestaña, elegir los renglones sin repetidos y mostrarle a Pepe el total de cada mes.
+- [ ] **C. Guardar:** botón de importar que crea los meses que no existen (no toca los ya armados).
+- [ ] **D. Revisar:** resumen anual y resúmenes de Mauri e Ina contra la planilla.
 
 ### Etapa 7: pasos (plan aprobado el 2026-12-05)
 
