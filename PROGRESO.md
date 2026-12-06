@@ -9,7 +9,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 3 (Vista del mes): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 4 (Preparar mes siguiente): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 6 (Casas y repartos): en curso**, en la rama `etapa-6-casas-y-repartos`.
+- **Etapa 6 (Casas y repartos): terminada** en la rama `etapa-6-casas-y-repartos` (falta unirla a `main`).
 
 ### Etapa 6: pasos (plan aprobado el 2026-12-05)
 
@@ -19,7 +19,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 | B | Reglas de Firestore: casa, pagaQuien y reparto en plantilla, compras e items; alquiler de Mauri como cobro fijo. Publicar y probar | ✅ publicadas y probadas (21 casos) |
 | C | Formulario de gasto fijo (y compra): casa, quién paga y reparto, con sugerencia según la casa | ✅ probado en computadora y celular |
 | D | Preparar mes: copiar casa, pagaQuien y reparto a los items y sumar el alquiler de Mauri | ✅ probado en computadora |
-| E | Pantalla "Resúmenes": servicios por casa, a cobrarle a Mauri (marcar cobrado), compartidos con Ina y saldo | ⏭️ **siguiente** |
+| E | Pantalla "Resúmenes": servicios por casa, a cobrarle a Mauri (marcar cobrado), compartidos con Ina y saldo | ✅ probado en computadora y celular |
 
 **Decisiones de la Etapa 6:**
 - `reparto` dice **cuánto le toca a la otra persona**: `{ persona, porcentaje }` o `{ persona, monto }`
@@ -47,6 +47,11 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - `calcularTotalesMes` saltea lo que paga otra persona (`loPagoYo` en mes.js).
 - **Cobros fijos:** tarjeta "Cobros fijos" al final de Gastos fijos (`TarjetaCobros`, `useCobrosFijos`,
   `src/lib/cobroFijo.js`). `cobrosDelMes(mes)` descarta los cobros mal armados de un mes al leerlo.
+- **Pantalla Resúmenes (paso E):** `/resumenes` y `/resumenes/2027-01`, cuarto ítem del menú. Muestra servicios
+  por casa, "A cobrarle a Mauri" (cobros del mes + lo que me debe − lo que pagó él; botón "Marcar como cobrado" que
+  guarda `cobradoMauri`) y "Compartidos con Ina" (dos columnas y saldo). Avisa si hay montos Estimado o dólares
+  sin cotización. `EncabezadoMes` (flechas de mes) pasó a su archivo y recibe a qué dirección llevan;
+  las direcciones están en `src/lib/direcciones.js`.
 - **Datos reales en Firestore:** cobro fijo "Alquiler Sauco", Mauri, $ 500.000 (cargado al probar el paso D).
 
 ### Etapa 5: pasos (plan aprobado el 2026-12-05)

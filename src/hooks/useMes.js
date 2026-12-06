@@ -158,3 +158,8 @@ export function useMesExiste(uid, mesId) {
 
   return datos.mesId === mesId ? datos.existe : null
 }
+
+// "Marcar como cobrado" en el resumen de Mauri (o deshacerlo)
+export function guardarCobradoMauri(uid, mesId, cobrado) {
+  return updateDoc(referenciaMes(uid, mesId), { cobradoMauri: cobrado })
+}
