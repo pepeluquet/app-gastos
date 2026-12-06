@@ -16,7 +16,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Extra: gastos sueltos en el mes ("Agregar gasto")**: terminado: unido a `main` y publicado el 2026-12-06. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
 - **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos): terminada.** Unida a `main` y publicada el 2026-12-06. Reglas de `inversiones` publicadas el 2026-12-06.
 
-### Extra: mes más ordenado (rama `mes-agrupado`, 2026-12-06)
+### Extra: mes más ordenado (unido a `main` y publicado el 2026-12-06)
 
 Pedido de Pepe al cargar diciembre (los fijos de tarjeta se veían mezclados y repetidos):
 - **Datos:** netflix, prime y spotify de Cuenta BBVA eran los mismos de la Tarjeta MP repetidos a la vista: desactivados
