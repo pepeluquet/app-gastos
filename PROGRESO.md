@@ -41,9 +41,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
    super, Ecomarket, Chamgo) y Tarjetas ("fijo", "cuotas"). Anual 2026: $ 15.899.191,41 (igual que antes).
    Santa Cecilia SRL, Clemente Junior, Seven Sport y On City termo (mayo) → Personal (súper y un termo).
    Quedan en Otros: CARVIL y Centro de Elear.
-4. [x] **Patio de noviembre:** "patio y enchufes" ($ 155.143,38, Tarjeta MP, Casa) ahora va 50 % Ina (arreglo del patio de
-   la casa de los dos). Saldo con Ina de noviembre: le debo $ 17.027,32. La planilla tenía un patio de $ 570.000
-   ($ 285.000 a Ina): la diferencia serían otras compras del patio (¿matercon?), sin confirmar.
+4. [x] **Patio de noviembre: resuelto, sin cambios.** El arreglo costó $ 570.000 en total; Ina le pagó a Pepe su mitad
+   ($ 285.000) aparte. "patio y enchufes" ($ 155.143,38, Tarjeta MP, Casa) es solo una parte y queda **sin reparto**
+   (ya está saldado). Saldo con Ina de noviembre en la app: le debo $ 94.599,01 (la planilla además contaba el patio).
 5. [ ] Meses de 2025.
 
 ### Etapa 10: pasos (plan aprobado el 2026-12-06)
