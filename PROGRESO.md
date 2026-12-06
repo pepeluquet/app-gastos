@@ -375,6 +375,9 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 - **Próximo (Pepe dijo que sí, después de armar diciembre):** botón "Actualizar" junto al dólar de tarjeta que traiga la
   cotización de internet. La planilla usaba `US$ × GOOGLEFINANCE("CURRENCY:USDARS")` (el dólar del día, sin impuestos):
   el 2026-12-06 daba $ 1.621,95. Cada mes de la app guarda la suya, así el historial no cambia.
+- **Junto con eso:** en cada resumen de tarjeta mostrar siempre cuántos **US$** tiene (ej. "incluye US$ 38,12"). Pepe paga lo
+  de dólares con dólares en cuenta (sin impuestos) y quiere saber cuántos comprar antes de pagar la tarjeta. Hoy los
+  US$ solo se ven aparte si el mes no tiene cotización.
 
 - Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
 - Si el login falla en el celular o en la PWA, cambiar `signInWithPopup` por `signInWithRedirect`.
