@@ -16,6 +16,23 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Extra: gastos sueltos en el mes ("Agregar gasto")**: terminado: unido a `main` y publicado el 2026-12-06. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
 - **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos): terminada.** Unida a `main` y publicada el 2026-12-06. Reglas de `inversiones` publicadas el 2026-12-06.
 
+### Extra: saldo con Ina (rama `saldo-con-ina`, 2026-12-06; falta unir, publicar la app y las reglas)
+
+Pedido de Pepe: lo que paga Ina no tiene que sumarse a sus gastos, y el saldo con Ina se arrastra mes a mes hasta saldarse.
+- **Pantalla del mes:** lo que paga Ina sale de Vencimientos y va en su bloque **"Lo paga Ina"** con su total
+  (`loPagaIna` y `vencimientosDeIna` en `src/lib/mes.js`). En los totales ya no sumaba.
+- **Resúmenes → Cuenta con Ina:** viene de antes + saldo de este mes + pagos entre ustedes = **saldo acumulado**.
+  Botón "Registrar pago" (quién pagó, monto, nota) y "Borrar" para un pago mal cargado.
+- **Datos:** colección `usuarios/{uid}/cuentaIna`: `{ mes, tipo: "inicial" | "pago" | "ajuste", monto (centavos con signo:
+  + Ina debe más, − Pepe debe más), nota }`. Cálculo en `src/lib/cuentaIna.js` (+ tests); lectura en `src/hooks/useCuentaIna.js`
+  (lee una vez los meses desde el inicio hasta el anterior y les calcula el saldo del mes con `resumenConPersona`).
+- Cargados: saldo inicial **− $ 1.713,58** en mayo 2026 (lo que traía la planilla hasta abril) y el **pago de $ 80.000**
+  de Pepe a Ina en septiembre. Hasta septiembre da igual que la planilla (− $ 102.381,38).
+- **Patio:** Pepe confirmó que vale la planilla: ajuste (tipo `"ajuste"`, se muestra con su nota) de **+ $ 285.000** en
+  noviembre. Noviembre queda en − $ 4.325,37 (planilla − $ 4.325,54) y diciembre, por ahora, Ina debe $ 49.496,79.
+- `firestore.rules`: regla nueva `esMovimientoInaValido` para `cuentaIna` (+ test). Hasta publicarla, la regla general
+  ya deja leer y escribir esa colección, así que la app funciona igual.
+
 ### Extra: dólar del día (unido a `main` y publicado el 2026-12-06)
 
 - En Gastos fijos, junto al dólar de tarjeta, botón **"Traer el de hoy"**: trae el **dólar oficial de venta** de

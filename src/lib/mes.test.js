@@ -8,9 +8,11 @@ import {
   esItemMostrable,
   esServicioDeCasa,
   estadoDelItem,
+  loPagaIna,
   montoDelItem,
   montoEnPesos,
   proponerGastosDelMes,
+  vencimientosDeIna,
 } from "./mes"
 
 const DOLAR = 152500 // $ 1.525
@@ -486,5 +488,27 @@ describe("esServicioDeCasa", () => {
   it("un resumen de tarjeta nunca lo es", () => {
     const [resumen] = armarVencimientos([item({ medioPago: "tarjeta-mp", casa: "sauco", vence: null })])
     expect(esServicioDeCasa(resumen)).toBe(false)
+  })
+})
+
+describe("lo que paga Ina", () => {
+  const seguro = { id: "s", nombre: "seguro Kicks", vence: 20, pagaQuien: "ina" }
+  const patente = { id: "p", nombre: "patente Kicks", vence: 5, pagaQuien: "ina" }
+  const cuota = { id: "c", nombre: "cuota", vence: null, pagaQuien: "ina" }
+  const mio = { id: "m", nombre: "luz", vence: 1, pagaQuien: "yo" }
+  const viejo = { id: "v", nombre: "gas", vence: 1 } // sin pagaQuien: lo pagaba yo
+
+  it("loPagaIna solo es verdadero si pagaQuien es ina", () => {
+    expect(loPagaIna(seguro)).toBe(true)
+    expect(loPagaIna(mio)).toBe(false)
+    expect(loPagaIna(viejo)).toBe(false)
+    expect(loPagaIna({ pagaQuien: "mauri" })).toBe(false)
+  })
+
+  it("vencimientosDeIna los ordena por día, los sin día al final", () => {
+    const resultado = vencimientosDeIna([mio, cuota, seguro, viejo, patente])
+    expect(resultado.map((v) => v.id)).toEqual(["p", "s", "c"])
+    expect(resultado[0]).toEqual({ tipo: "gasto", id: "p", nombre: "patente Kicks", dia: 5, item: patente })
+    expect(resultado[2].dia).toBe(null)
   })
 })

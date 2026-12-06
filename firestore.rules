@@ -143,6 +143,19 @@ service cloud.firestore {
         && inversion.saldo is int && inversion.saldo >= 0;
     }
 
+    // ---- Cuenta con Ina (src/lib/cuentaIna.js) ----
+    // Un movimiento que no sale de los gastos: el saldo inicial, un pago entre Pepe e Ina o un ajuste.
+    // El monto lleva signo (positivo: Ina debe más; negativo: Pepe debe más), nunca 0.
+    function esMovimientoInaValido(movimiento) {
+      let campos = ['mes', 'tipo', 'monto', 'nota'];
+      return movimiento.keys().hasOnly(campos)
+        && movimiento.keys().hasAll(campos)
+        && movimiento.mes is string && movimiento.mes.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && movimiento.tipo in ['inicial', 'pago', 'ajuste']
+        && movimiento.monto is int && movimiento.monto != 0
+        && movimiento.nota is string && movimiento.nota.size() <= 80;
+    }
+
     function esConfigValida(config) {
       return config.keys().hasOnly(['dolarTarjeta'])
         && esCentavosPositivos(config.dolarTarjeta);
@@ -257,12 +270,18 @@ service cloud.firestore {
         allow create, update: if esElDueno() && esInversionValida(request.resource.data);
       }
 
+      // Cuenta con Ina: el saldo inicial y los pagos entre ustedes. Un pago mal cargado se borra.
+      match /cuentaIna/{movimientoId} {
+        allow read, delete: if esElDueno();
+        allow create, update: if esElDueno() && esMovimientoInaValido(request.resource.data);
+      }
+
       // Las demás colecciones todavía sin validar: se ajustan en su etapa.
       // Ojo: si dos reglas coinciden con un documento, alcanza con que UNA lo permita.
       // Por eso se excluyen las ya validadas: si no, esta regla saltearía sus validaciones.
       match /{coleccion}/{documento=**} {
         allow read, write: if esElDueno()
-          && !(coleccion in ['plantilla', 'config', 'meses', 'compras', 'cobrosFijos', 'inversiones']);
+          && !(coleccion in ['plantilla', 'config', 'meses', 'compras', 'cobrosFijos', 'inversiones', 'cuentaIna']);
       }
     }
   }

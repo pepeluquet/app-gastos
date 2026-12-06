@@ -1,6 +1,7 @@
 import { Check } from "lucide-react"
 import { useState } from "react"
 import { Link, Navigate, useParams } from "react-router"
+import { CuentaIna } from "@/components/CuentaIna"
 import { EncabezadoMes } from "@/components/EncabezadoMes"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { guardarCobradoMauri, useMes } from "@/hooks/useMes"
@@ -195,10 +196,9 @@ function ColumnaIna({ titulo, filas }) {
   )
 }
 
-function CompartidosConIna({ mes, items }) {
+// Las dos columnas del mes y, abajo, la cuenta con Ina que se arrastra de mes a mes
+function CompartidosConIna({ uid, mesId, mes, items }) {
   const resumen = resumenConPersona({ items, persona: "ina", dolarDelMes: mes.dolarTarjeta })
-  const { saldo } = resumen
-  const textoSaldo = saldo > 0 ? "Ina te debe" : saldo < 0 ? "Le debés a Ina" : "Están a mano"
 
   return (
     <Seccion titulo="Compartidos con Ina" descripcion="Lo de Duraznillo y lo demás que se reparte con Ina.">
@@ -206,11 +206,8 @@ function CompartidosConIna({ mes, items }) {
         <ColumnaIna titulo="Pagué yo, le toca a Ina" filas={resumen.meDebe} />
         <ColumnaIna titulo="Pagó Ina, me toca a mí" filas={resumen.leDebo} />
       </div>
-      <div className="mt-4 flex justify-between gap-3 rounded-lg border bg-primary/5 p-4 font-semibold text-primary">
-        <p>Saldo del mes: {textoSaldo}</p>
-        {saldo !== 0 && <p className="shrink-0 whitespace-nowrap tabular-nums">{formatearPesos(Math.abs(saldo))}</p>}
-      </div>
       <AvisoSinDolar items={resumen.sinDolar} />
+      <CuentaIna key={mesId} uid={uid} mesId={mesId} saldoDelMes={resumen.saldo} />
     </Seccion>
   )
 }
@@ -253,7 +250,7 @@ export function PantallaResumenes({ usuario }) {
         )}
         <ServiciosPorCasa items={items} dolarDelMes={mes.dolarTarjeta} />
         <ACobrarleAMauri uid={usuario.uid} mesId={mesId} mes={mes} items={items} />
-        <CompartidosConIna mes={mes} items={items} />
+        <CompartidosConIna uid={usuario.uid} mesId={mesId} mes={mes} items={items} />
       </>
     )
   }
