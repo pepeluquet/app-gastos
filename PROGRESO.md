@@ -16,6 +16,17 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Extra: gastos sueltos en el mes ("Agregar gasto")**: terminado: unido a `main` y publicado el 2026-12-06. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
 - **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos): terminada.** Unida a `main` y publicada el 2026-12-06. Reglas de `inversiones` publicadas el 2026-12-06.
 
+### Extra: mes más ordenado (rama `mes-agrupado`, 2026-12-06)
+
+Pedido de Pepe al cargar diciembre (los fijos de tarjeta se veían mezclados y repetidos):
+- **Datos:** netflix, prime y spotify de Cuenta BBVA eran los mismos de la Tarjeta MP repetidos a la vista: desactivados
+  en la plantilla y borrados de octubre, noviembre y diciembre (mayo–septiembre quedan: ahí la tarjeta MP era un solo renglón).
+  El 50 % de Mauri pasó al Netflix y Prime de Tarjeta MP (plantilla y esos 3 meses). Dólar de diciembre y general: $ 1.621,95.
+- **Cada resumen de tarjeta** separa sus gastos en **Fijos** (de la plantilla), **Cuotas** (compras, o "(cuota x de y)" en el
+  nombre) y **Otros consumos**, y dice **"Incluye US$ X"**: los dólares a comprar (Pepe paga con dólares en cuenta, sin impuestos).
+- **Servicios de las casas:** Camuzzi y Servicoop (gastos de cuenta con casa) van en su propio bloque con el total, abajo de Vencimientos.
+- Funciones nuevas con tests en `src/lib/mes.js`: `agruparGastosDelResumen`, `dolaresDelResumen`, `esServicioDeCasa`.
+
 ### Pendientes: carga de datos (2026-12-06)
 
 1. [x] **Gastos fijos en la plantilla** (cargados desde la consola con `prepararGastoFijo`, igual que el formulario):
@@ -375,10 +386,6 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 - **Próximo (Pepe dijo que sí, después de armar diciembre):** botón "Actualizar" junto al dólar de tarjeta que traiga la
   cotización de internet. La planilla usaba `US$ × GOOGLEFINANCE("CURRENCY:USDARS")` (el dólar del día, sin impuestos):
   el 2026-12-06 daba $ 1.621,95. Cada mes de la app guarda la suya, así el historial no cambia.
-- **Junto con eso:** en cada resumen de tarjeta mostrar siempre cuántos **US$** tiene (ej. "incluye US$ 38,12"). Pepe paga lo
-  de dólares con dólares en cuenta (sin impuestos) y quiere saber cuántos comprar antes de pagar la tarjeta. Hoy los
-  US$ solo se ven aparte si el mes no tiene cotización.
-
 - Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
 - Si el login falla en el celular o en la PWA, cambiar `signInWithPopup` por `signInWithRedirect`.
 - Tests automáticos de las reglas con el emulador de Firebase (requiere Java y Firebase CLI).
