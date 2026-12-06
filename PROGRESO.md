@@ -14,7 +14,19 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 9 (PWA y publicación en Firebase Hosting): terminada.** Publicada el 2026-12-06 en https://app-gastos-pepe.web.app, instalada en el Android de Pepe (login OK). Unida a `main` el 2026-12-06.
 - **Extra: gastos sueltos en el mes ("Agregar gasto")**: terminado: unido a `main` y publicado el 2026-12-06. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
-- **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos):** después.
+- **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos): en curso**, rama `etapa-10-extras`.
+
+### Etapa 10: pasos (plan aprobado el 2026-12-06)
+
+Decisiones: Aldana se reconoce por el nombre ("aldana", también en los meses importados); el aguinaldo es la mitad
+del mejor mes del semestre contando solo montos reales. Inversiones: cada carga tiene fondo (FIMA | Cocos), fecha,
+**aporte** de ese día y **saldo total** ese día (lo aportado más lo que ganó); la ganancia sale de saldo − aportes sumados.
+
+- [x] **A. Cálculo del aguinaldo:** `src/lib/aguinaldo.js` (+ tests): meses del semestre, pagos a Aldana, mitad del mejor mes.
+- [ ] **B. Aguinaldo en el mes:** en junio y diciembre, aviso con el monto sugerido y botón "Agregarlo" (gasto suelto, 50 % Ina).
+- [ ] **C. Inversiones:** pantalla en el menú para cargar fondo, fecha, aporte y saldo; lista por fondo; reglas de Firestore.
+- [ ] **D. Gráfico de evolución:** saldo y aportes de cada fondo en el tiempo.
+- [ ] **E. Probar, unir a `main` y publicar.**
 
 ### Extra: gastos sueltos ("Agregar gasto")
 
