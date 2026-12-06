@@ -2,6 +2,7 @@ import { addDoc, collection, doc, onSnapshot, updateDoc } from "firebase/firesto
 import { useEffect, useState } from "react"
 import { esCobroMostrable } from "@/lib/cobroFijo"
 import { db } from "@/lib/firebase"
+import { guardarSinTrabar } from "@/lib/conexion"
 
 function referenciaCobros(uid) {
   return collection(db, "usuarios", uid, "cobrosFijos")
@@ -36,14 +37,14 @@ export function useCobrosFijos(uid) {
 
 // "cobro" es lo que devuelve prepararCobroFijo, ya validado. Uno nuevo arranca activo.
 export function crearCobroFijo(uid, cobro) {
-  return addDoc(referenciaCobros(uid), { ...cobro, activo: true })
+  return guardarSinTrabar(addDoc(referenciaCobros(uid), { ...cobro, activo: true }))
 }
 
 export function editarCobroFijo(uid, id, cobro) {
-  return updateDoc(doc(referenciaCobros(uid), id), cobro)
+  return guardarSinTrabar(updateDoc(doc(referenciaCobros(uid), id), cobro))
 }
 
 // En vez de borrar, se desactiva: deja de copiarse a los meses nuevos
 export function cambiarActivoCobroFijo(uid, id, activo) {
-  return updateDoc(doc(referenciaCobros(uid), id), { activo })
+  return guardarSinTrabar(updateDoc(doc(referenciaCobros(uid), id), { activo }))
 }

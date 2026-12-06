@@ -8,6 +8,7 @@ import { formatearPesos } from "@/lib/dinero"
 import { nombreMes } from "@/lib/fechas"
 import { prepararImportacion } from "@/lib/importar"
 import { cn } from "@/lib/utils"
+import { MENSAJE_SIN_CONEXION } from "@/lib/conexion"
 
 // Importar el historial de la planilla (Etapa 8). Muestra los meses que hay en importacion/,
 // cuáles ya están en la app y guarda los que faltan. Un mes que ya existe no se toca.
@@ -84,6 +85,11 @@ export function PantallaImportar({ usuario }) {
 
   // Se guardan de a uno: si uno falla, los demás siguen y se ve cuál quedó sin guardar
   async function importar() {
+    if (!navigator.onLine) {
+      setErrorLectura(MENSAJE_SIN_CONEXION)
+      return
+    }
+    setErrorLectura(null)
     setImportando(true)
     for (const mes of pendientes) {
       setEstados((anteriores) => ({ ...anteriores, [mes.mesId]: "guardando" }))

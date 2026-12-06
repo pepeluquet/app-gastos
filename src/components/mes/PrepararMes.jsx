@@ -12,6 +12,7 @@ import { mesAnterior, nombreMes } from "@/lib/fechas"
 import { nombreMedioPago } from "@/lib/gastoFijo"
 import { armarMes, calcularTotalesMes, proponerGastosDelMes } from "@/lib/mes"
 import { describirReparto, nombrePersona } from "@/lib/repartoFormulario"
+import { MENSAJE_SIN_CONEXION } from "@/lib/conexion"
 
 // Por día de vencimiento y, con el mismo día, por nombre (igual que la lista de gastos fijos)
 function porDiaYNombre(a, b) {
@@ -105,6 +106,11 @@ export function PrepararMes({ uid, mesId }) {
   const nombreMesAnterior = nombreMes(mesAnterior(mesId)).split(" ")[0].toLowerCase()
 
   async function crear() {
+    // Armar el mes revisa en el servidor que no exista (una transacción): necesita conexión
+    if (!navigator.onLine) {
+      setError(MENSAJE_SIN_CONEXION)
+      return
+    }
     setCreando(true)
     setError(null)
     try {

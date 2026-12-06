@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router"
+import { AvisoSinConexion } from "@/components/AvisoSinConexion"
 import { BarraSuperior } from "@/components/BarraSuperior"
 import { FormularioCompra } from "@/components/FormularioCompra"
 import { FormularioGastoFijo } from "@/components/FormularioGastoFijo"
@@ -33,6 +34,7 @@ function App() {
     // min-h-svh + flex-1: la zona de abajo ocupa todo el alto, así el menú lateral llega hasta el final
     <div className="flex min-h-svh flex-col">
       <BarraSuperior usuario={usuario} />
+      <AvisoSinConexion />
       <div className="mx-auto flex w-full max-w-5xl flex-1">
         <Navegacion />
         {/* En el celular, pb-24 deja lugar para que la barra de abajo no tape el contenido */}

@@ -2,6 +2,7 @@ import { addDoc, collection, deleteField, doc, onSnapshot, updateDoc } from "fir
 import { useEffect, useState } from "react"
 import { esCompraMostrable } from "@/lib/compra"
 import { db } from "@/lib/firebase"
+import { guardarSinTrabar } from "@/lib/conexion"
 
 function referenciaCompras(uid) {
   return collection(db, "usuarios", uid, "compras")
@@ -42,16 +43,16 @@ export function useCompras(uid) {
 
 // Una compra nueva siempre arranca activa
 export function crearCompra(uid, compra) {
-  return addDoc(referenciaCompras(uid), { ...compra, activo: true })
+  return guardarSinTrabar(addDoc(referenciaCompras(uid), { ...compra, activo: true }))
 }
 
 // updateDoc no toca "activo": editar una compra desactivada no la reactiva
 // Si se sacó el reparto, se borra a propósito (igual que en editarGastoFijo)
 export function editarCompra(uid, id, compra) {
-  return updateDoc(doc(referenciaCompras(uid), id), { reparto: deleteField(), ...compra })
+  return guardarSinTrabar(updateDoc(doc(referenciaCompras(uid), id), { reparto: deleteField(), ...compra }))
 }
 
 // En vez de borrar, se desactiva: deja de sumarse a los meses nuevos y a la proyección
 export function cambiarActivoCompra(uid, id, activo) {
-  return updateDoc(doc(referenciaCompras(uid), id), { activo })
+  return guardarSinTrabar(updateDoc(doc(referenciaCompras(uid), id), { activo }))
 }

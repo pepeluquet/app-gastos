@@ -1,6 +1,7 @@
 import { doc, onSnapshot, setDoc } from "firebase/firestore"
 import { useCallback, useEffect, useState } from "react"
 import { db } from "@/lib/firebase"
+import { guardarSinTrabar } from "@/lib/conexion"
 
 // La configuración vive en un único documento: usuarios/{uid}/config/general.
 function referenciaConfig(uid) {
@@ -36,7 +37,7 @@ export function useConfig(uid) {
   // así cuando la configuración tenga más datos, guardar el dólar no los borra.
   // Si falla (sin conexión o rechazado por las reglas), el error lo maneja quien llama.
   const guardarDolarTarjeta = useCallback(
-    (centavos) => setDoc(referenciaConfig(uid), { dolarTarjeta: centavos }, { merge: true }),
+    (centavos) => guardarSinTrabar(setDoc(referenciaConfig(uid), { dolarTarjeta: centavos }, { merge: true })),
     [uid]
   )
 

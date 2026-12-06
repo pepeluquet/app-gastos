@@ -2,6 +2,7 @@ import { addDoc, collection, deleteField, doc, onSnapshot, updateDoc } from "fir
 import { useEffect, useState } from "react"
 import { db } from "@/lib/firebase"
 import { esGastoFijoMostrable } from "@/lib/gastoFijo"
+import { guardarSinTrabar } from "@/lib/conexion"
 
 function referenciaPlantilla(uid) {
   return collection(db, "usuarios", uid, "plantilla")
@@ -45,7 +46,7 @@ export function useGastosFijos(uid) {
 
 // Un gasto nuevo siempre arranca activo
 export function crearGastoFijo(uid, gasto) {
-  return addDoc(referenciaPlantilla(uid), { ...gasto, activo: true })
+  return guardarSinTrabar(addDoc(referenciaPlantilla(uid), { ...gasto, activo: true }))
 }
 
 // updateDoc cambia solo los campos que mandamos: "activo" queda como estaba,
@@ -53,15 +54,17 @@ export function crearGastoFijo(uid, gasto) {
 // Por lo mismo, si se sacó la casa o el reparto hay que borrarlos a propósito (deleteField):
 // si no, quedarían los de antes.
 export function editarGastoFijo(uid, id, gasto) {
-  return updateDoc(doc(referenciaPlantilla(uid), id), {
-    casa: deleteField(),
-    reparto: deleteField(),
-    ...gasto,
-  })
+  return guardarSinTrabar(
+    updateDoc(doc(referenciaPlantilla(uid), id), {
+      casa: deleteField(),
+      reparto: deleteField(),
+      ...gasto,
+    })
+  )
 }
 
 // En vez de borrar, se desactiva: deja de copiarse a los meses nuevos
 // pero no se pierde, y se puede volver a activar
 export function cambiarActivoGastoFijo(uid, id, activo) {
-  return updateDoc(doc(referenciaPlantilla(uid), id), { activo })
+  return guardarSinTrabar(updateDoc(doc(referenciaPlantilla(uid), id), { activo }))
 }
