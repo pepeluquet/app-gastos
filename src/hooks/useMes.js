@@ -1,4 +1,4 @@
-import { collection, doc, FieldPath, getDoc, onSnapshot, runTransaction, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore"
+import { addDoc, collection, deleteDoc, deleteField, doc, FieldPath, getDoc, onSnapshot, runTransaction, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore"
 import { useEffect, useState } from "react"
 import { db } from "@/lib/firebase"
 import { mesAnterior } from "@/lib/fechas"
@@ -143,6 +143,28 @@ export async function mesesQueExisten(uid, mesIds) {
 // Cambia campos de un gasto del mes (monto real, pagado)
 export function actualizarItem(uid, mesId, itemId, cambios) {
   return guardarSinTrabar(updateDoc(doc(referenciaItems(uid, mesId), itemId), cambios))
+}
+
+// Gastos sueltos (agregados a mano al mes, ver gastoSuelto.js): agregar, editar y borrar.
+// Al editar se borran casa, quién paga y reparto antes de poner los nuevos: si se sacaron
+// en el formulario, no tienen que quedar los de antes.
+export function agregarItem(uid, mesId, item) {
+  return guardarSinTrabar(addDoc(referenciaItems(uid, mesId), item))
+}
+
+export function editarItem(uid, mesId, itemId, item) {
+  return guardarSinTrabar(
+    updateDoc(doc(referenciaItems(uid, mesId), itemId), {
+      casa: deleteField(),
+      pagaQuien: deleteField(),
+      reparto: deleteField(),
+      ...item,
+    })
+  )
+}
+
+export function borrarItem(uid, mesId, itemId) {
+  return guardarSinTrabar(deleteDoc(doc(referenciaItems(uid, mesId), itemId)))
 }
 
 // Cambia varios gastos juntos (pagar un resumen entero): o se guardan todos, o ninguno

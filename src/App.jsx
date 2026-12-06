@@ -20,6 +20,7 @@ const PantallaCuotas = cargarPantalla(() => import("@/components/PantallaCuotas"
 const FormularioCompra = cargarPantalla(() => import("@/components/FormularioCompra"), "FormularioCompra")
 const PantallaResumenes = cargarPantalla(() => import("@/components/PantallaResumenes"), "PantallaResumenes")
 const PantallaAnual = cargarPantalla(() => import("@/components/PantallaAnual"), "PantallaAnual")
+const FormularioGastoSuelto = cargarPantalla(() => import("@/components/FormularioGastoSuelto"), "FormularioGastoSuelto")
 const PantallaImportar = cargarPantalla(() => import("@/components/PantallaImportar"), "PantallaImportar")
 
 function MensajeCentrado({ children, esError = false }) {
@@ -53,6 +54,8 @@ function App() {
             <Routes>
               <Route path="/" element={<PantallaMes usuario={usuario} />} />
               <Route path="/mes/:mesId" element={<PantallaMes usuario={usuario} />} />
+              <Route path="/mes/:mesId/gasto/nuevo" element={<FormularioGastoSuelto usuario={usuario} />} />
+              <Route path="/mes/:mesId/gasto/:itemId" element={<FormularioGastoSuelto usuario={usuario} />} />
               <Route path="/fijos" element={<PantallaFijos usuario={usuario} />} />
               <Route path="/fijos/nuevo" element={<FormularioGastoFijo usuario={usuario} />} />
               <Route path="/fijos/:id" element={<FormularioGastoFijo usuario={usuario} />} />

@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react"
+import { ChevronRight, Plus } from "lucide-react"
 import { Link, Navigate, useParams } from "react-router"
 import { EncabezadoMes } from "@/components/EncabezadoMes"
 import { ListaVencimientos } from "@/components/mes/ListaVencimientos"
@@ -21,6 +21,18 @@ function BotonPrepararSiguiente({ uid, mesId }) {
       <Link to={direccionDelMes(siguiente)} className={buttonVariants()}>
         Preparar {nombreMes(siguiente)}
         <ChevronRight aria-hidden="true" />
+      </Link>
+    </div>
+  )
+}
+
+// Agregar un gasto suelto al mes (ej. un regalo compartido): abre su formulario
+function BotonAgregarGasto({ mesId }) {
+  return (
+    <div className="mt-4">
+      <Link to={`/mes/${mesId}/gasto/nuevo`} className={buttonVariants({ variant: "outline" })}>
+        <Plus aria-hidden="true" />
+        Agregar gasto
       </Link>
     </div>
   )
@@ -51,6 +63,7 @@ export function PantallaMes({ usuario }) {
     contenido = (
       <>
         <p className="mt-6 text-sm text-muted-foreground">Este mes no tiene gastos.</p>
+        <BotonAgregarGasto mesId={mesId} />
         <BotonPrepararSiguiente uid={usuario.uid} mesId={mesId} />
       </>
     )
@@ -59,6 +72,7 @@ export function PantallaMes({ usuario }) {
       <>
         <TotalesMes items={items} dolarDelMes={mes.dolarTarjeta} />
         <ListaVencimientos uid={usuario.uid} mesId={mesId} items={items} mes={mes} />
+        <BotonAgregarGasto mesId={mesId} />
         <BotonPrepararSiguiente uid={usuario.uid} mesId={mesId} />
       </>
     )

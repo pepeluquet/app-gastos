@@ -13,8 +13,19 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 9 (PWA y publicación en Firebase Hosting): terminada.** Publicada el 2026-12-06 en https://app-gastos-pepe.web.app, instalada en el Android de Pepe (login OK). Unida a `main` el 2026-12-06.
-- **Extra: gastos sueltos en el mes ("Agregar gasto")**: en curso, rama `gastos-sueltos`. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
+- **Extra: gastos sueltos en el mes ("Agregar gasto")**: hecho y probado el 2026-12-06 en la rama `gastos-sueltos` (falta unirlo a `main` y publicarlo). Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
 - **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos):** después.
+
+### Extra: gastos sueltos ("Agregar gasto")
+
+- Botón "Agregar gasto" abajo de los vencimientos del mes → formulario en `/mes/AAAA-MM/gasto/nuevo`
+  (nombre, categoría, medio de pago, moneda, monto, día, "Ya está pagado", casa y reparto).
+- Se guarda como un item más del mes con origen `manual` y el monto ya como real (`src/lib/gastoSuelto.js`, con tests).
+  Con tarjeta no queda pagado: se suma al resumen.
+- Cada gasto `manual` tiene "Editar o borrar este gasto" (`/mes/AAAA-MM/gasto/:id`); borrar pide confirmar.
+  Los importados de la planilla también son `manual`, así que se pueden corregir igual (ej. los que quedaron en "Otros").
+- Probado en noviembre 2026: regalo de $ 110.000 a medias con Mauri → +$ 55.000 en "A cobrarle a Mauri";
+  pagado por Mauri → − $ 55.000. Se borró después y noviembre quedó como estaba.
 
 ### Etapa 9: pasos (plan aprobado el 2026-12-05)
 
