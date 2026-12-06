@@ -36,7 +36,10 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
    Días de resumen: diciembre los copia de noviembre (BBVA 11, MP 10), que coincide con lo que dijo Pepe.
    - Historial: en noviembre se borraron "claro" ($ 20.000) y "gym" ($ 57.000) de Cuenta MP, que repetían "claro y actitud"
      de la Tarjeta MP (Pepe lo pidió). Noviembre pasó de $ 2.605.554,15 a $ 2.528.554,15.
-3. [ ] Recategorizar lo que quedó en "Otros".
+3. [x] **Recategorizar "Otros"** (76 gastos de mayo a noviembre): Personal (BHN vida, Notebook, Grimoldi, Asics,
+   zapas, Sox, parlantito, cine, Prevención), Auto (SMYRA, "seguro" = el de la Kicks), Casa (Sancor seg casa, Faena,
+   super, Ecomarket, Chamgo) y Tarjetas ("fijo", "cuotas"). Anual 2026: $ 15.899.191,41 (igual que antes).
+   Quedan en Otros (Pepe no los describió): CARVIL, Centro de Elear, Santa Cecilia SRL, Clemente Junior, Seven Sport, On City termo.
 4. [ ] El patio de Ina de noviembre.
 5. [ ] Meses de 2025.
 
@@ -367,7 +370,6 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 ## Pendientes anotados para más adelante
 
 - Historial: el "patio" de Ina de noviembre 2026 ($ 570.000, le tocan $ 285.000) no se sabe con qué gasto va; la app da $ 285.000 menos a favor de Pepe ese mes.
-- Historial: varias compras importadas quedaron en "Otros" (Sancor casa, Prevención, Centro de Elear, etc.); se pueden recategorizar.
 - Historial: los meses de 2025 no se importaron (la planilla tenía otro armado).
 
 - Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
