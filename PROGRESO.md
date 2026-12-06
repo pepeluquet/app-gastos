@@ -16,7 +16,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Extra: gastos sueltos en el mes ("Agregar gasto")**: terminado: unido a `main` y publicado el 2026-12-06. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
 - **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos): terminada.** Unida a `main` y publicada el 2026-12-06. Reglas de `inversiones` publicadas el 2026-12-06.
 
-### Extra: dólar del día (rama `dolar-del-dia`, 2026-12-06)
+### Extra: dólar del día (unido a `main` y publicado el 2026-12-06)
 
 - En Gastos fijos, junto al dólar de tarjeta, botón **"Traer el de hoy"**: trae el **dólar oficial de venta** de
   dolarapi.com (gratis, sin clave; Pepe eligió el oficial de venta: lo que cuesta comprar los dólares) y lo deja en el
