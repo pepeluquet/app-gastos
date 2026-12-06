@@ -12,7 +12,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 9 (PWA y publicación en Firebase Hosting): en curso**, rama `etapa-9-pwa-y-publicacion`. Publicada el 2026-12-06 en https://app-gastos-pepe.web.app. Falta que Pepe la instale en el Android y pruebe login y modo avión.
+- **Etapa 9 (PWA y publicación en Firebase Hosting): terminada.** Publicada el 2026-12-06 en https://app-gastos-pepe.web.app, instalada en el Android de Pepe (login OK). Unida a `main` el 2026-12-06.
+- **Extra: gastos sueltos en el mes ("Agregar gasto")**: en curso, rama `gastos-sueltos`. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
+- **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos):** después.
 
 ### Etapa 9: pasos (plan aprobado el 2026-12-05)
 
