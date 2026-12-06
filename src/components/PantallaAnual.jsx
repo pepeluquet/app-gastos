@@ -207,6 +207,104 @@ function DetalleDelMes({ resumen, mesId }) {
   )
 }
 
+// Desde pantallas medianas: la tabla completa, categorías × meses, con los montos exactos.
+// Si no entra a lo ancho, se desliza de costado y la columna de categorías queda fija.
+// Cada mes armado del encabezado es un enlace a ese mes.
+// Columnas: desde el primer mes armado hasta el último (los de antes y después estarían vacíos).
+function TablaAnual({ resumen }) {
+  const primero = resumen.meses.findIndex((mes) => mes.existe)
+  const ultimo = resumen.meses.findLastIndex((mes) => mes.existe)
+  const meses = resumen.meses.map((mes, indice) => ({ ...mes, corto: MESES_CORTOS[indice] })).slice(primero, ultimo + 1)
+  const celda = "px-3 py-2 text-right whitespace-nowrap tabular-nums"
+  const primeraColumna = "sticky left-0 bg-card px-3 py-2 text-left whitespace-nowrap"
+  return (
+    <div className="hidden overflow-x-auto md:block">
+      <table className="w-full text-sm">
+        <caption className="sr-only">Gasto por categoría y por mes, en pesos</caption>
+        <thead className="text-muted-foreground">
+          <tr className="border-b">
+            <th scope="col" className={cn(primeraColumna, "font-medium")}>
+              Categoría
+            </th>
+            {meses.map((mes) => (
+              <th key={mes.mesId} scope="col" className={cn(celda, "font-medium")}>
+                {mes.existe ? (
+                  <Link to={direccionDelMes(mes.mesId)} className="hover:text-foreground hover:underline">
+                    {mes.corto}
+                  </Link>
+                ) : (
+                  mes.corto
+                )}
+              </th>
+            ))}
+            <th scope="col" className={cn(celda, "font-medium text-foreground")}>
+              Año
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {resumen.categorias.map((categoria) => (
+            <tr key={categoria}>
+              <th scope="row" className={cn(primeraColumna, "font-normal")}>
+                <span className="flex items-center gap-1.5">
+                  <Muestra categoria={categoria} />
+                  {categoria}
+                </span>
+              </th>
+              {meses.map((mes) => (
+                <td key={mes.mesId} className={cn(celda, !mes.porCategoria[categoria] && "text-muted-foreground")}>
+                  {/* Un mes sin armar dice "—"; uno armado sin gastos de esa categoría, "0" */}
+                  {!mes.existe ? "—" : mes.porCategoria[categoria] ? formatearPesos(mes.porCategoria[categoria]) : "0"}
+                </td>
+              ))}
+              <td className={cn(celda, "font-medium")}>{formatearPesos(resumen.porCategoria[categoria])}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="border-t-2 font-semibold">
+            <th scope="row" className={primeraColumna}>
+              Total
+            </th>
+            {meses.map((mes) => (
+              <td key={mes.mesId} className={celda}>
+                {mes.existe ? formatearPesos(mes.total) : "—"}
+              </td>
+            ))}
+            <td className={celda}>{formatearPesos(resumen.total)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  )
+}
+
+// En el celular la tabla no entra: una lista con el total del año de cada categoría y qué parte
+// del año es. El detalle de cada mes está en el gráfico (tocando una columna).
+function ListaAnual({ resumen }) {
+  return (
+    <ul className="divide-y md:hidden">
+      {resumen.categorias
+        .map((categoria) => [categoria, resumen.porCategoria[categoria]])
+        .sort(([, a], [, b]) => b - a)
+        .map(([categoria, monto]) => (
+          <li key={categoria} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <span className="flex items-center gap-1.5">
+              <Muestra categoria={categoria} />
+              {categoria}
+            </span>
+            <span className="text-right">
+              <span className="block tabular-nums">{formatearPesos(monto)}</span>
+              <span className="block text-xs text-muted-foreground">
+                {Math.round((monto / resumen.total) * 100)} % del año
+              </span>
+            </span>
+          </li>
+        ))}
+    </ul>
+  )
+}
+
 function Contenido({ meses, anio }) {
   const resumen = resumenAnual(meses)
   const armados = resumen.meses.filter((mes) => mes.existe)
@@ -250,6 +348,12 @@ function Contenido({ meses, anio }) {
           <Grafico resumen={resumen} seleccionado={seleccionado} onElegir={setSeleccionado} />
         </div>
         <DetalleDelMes resumen={resumen} mesId={seleccionado} />
+      </section>
+
+      <section className="mt-4 rounded-lg border bg-card p-4">
+        <h2 className="mb-2 font-semibold">Por categoría</h2>
+        <TablaAnual resumen={resumen} />
+        <ListaAnual resumen={resumen} />
       </section>
     </>
   )
