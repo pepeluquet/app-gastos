@@ -2,7 +2,7 @@
 
 Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al cerrar cada paso.
 
-## Dónde estamos (2026-12-05)
+## Dónde estamos (2026-12-06)
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
@@ -13,7 +13,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 9 (PWA y publicación en Firebase Hosting): terminada.** Publicada el 2026-12-06 en https://app-gastos-pepe.web.app, instalada en el Android de Pepe (login OK). Unida a `main` el 2026-12-06.
-- **Extra: gastos sueltos en el mes ("Agregar gasto")**: hecho y probado el 2026-12-06 en la rama `gastos-sueltos` (falta unirlo a `main` y publicarlo). Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
+- **Extra: gastos sueltos en el mes ("Agregar gasto")**: terminado: unido a `main` y publicado el 2026-12-06. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
 - **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos):** después.
 
 ### Extra: gastos sueltos ("Agregar gasto")
