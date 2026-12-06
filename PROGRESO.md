@@ -24,7 +24,11 @@ del mejor mes del semestre contando solo montos reales. Inversiones: cada carga 
 
 - [x] **A. Cálculo del aguinaldo:** `src/lib/aguinaldo.js` (+ tests): meses del semestre, pagos a Aldana, mitad del mejor mes.
 - [x] **B. Aguinaldo en el mes:** en junio y diciembre, aviso con el monto sugerido y botón "Agregarlo" (gasto suelto, 50 % Ina, copia medio de pago y día del pago a Aldana del mes). Lee los 5 meses anteriores con `useSemestre` (usa `leerMeses` de `useAnio.js`). Probado en junio 2026: sugiere $ 130.000 (la planilla tenía $ 130.500); con julio–noviembre, diciembre 2026 sugiere $ 162.500.
-- [ ] **C. Inversiones:** pantalla en el menú para cargar fondo, fecha, aporte y saldo; lista por fondo; reglas de Firestore.
+- [x] **C. Inversiones:** `/inversiones` en el menú (en el celular dice "Fondos", y "Gastos fijos" dice "Fijos": 6 secciones
+  no entraban). `src/lib/inversiones.js` (+ tests): ganancia = saldo − aportes sumados, y lo que rindió cada carga desde la
+  anterior. Formulario en `/inversiones/nueva` (`?fondo=Cocos`) y `/inversiones/:id` (editar y borrar). Probado con
+  cargas de prueba (borradas). **Falta publicar las reglas nuevas** (`npm run publicar:reglas`, lo corre Pepe): mientras
+  tanto funciona porque la regla general deja escribir `inversiones` sin revisar los campos.
 - [ ] **D. Gráfico de evolución:** saldo y aportes de cada fondo en el tiempo.
 - [ ] **E. Probar, unir a `main` y publicar.**
 

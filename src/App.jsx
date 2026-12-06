@@ -21,6 +21,8 @@ const FormularioCompra = cargarPantalla(() => import("@/components/FormularioCom
 const PantallaResumenes = cargarPantalla(() => import("@/components/PantallaResumenes"), "PantallaResumenes")
 const PantallaAnual = cargarPantalla(() => import("@/components/PantallaAnual"), "PantallaAnual")
 const FormularioGastoSuelto = cargarPantalla(() => import("@/components/FormularioGastoSuelto"), "FormularioGastoSuelto")
+const PantallaInversiones = cargarPantalla(() => import("@/components/PantallaInversiones"), "PantallaInversiones")
+const FormularioInversion = cargarPantalla(() => import("@/components/FormularioInversion"), "FormularioInversion")
 const PantallaImportar = cargarPantalla(() => import("@/components/PantallaImportar"), "PantallaImportar")
 
 function MensajeCentrado({ children, esError = false }) {
@@ -66,6 +68,9 @@ function App() {
               <Route path="/resumenes/:mesId" element={<PantallaResumenes usuario={usuario} />} />
               <Route path="/anual" element={<PantallaAnual usuario={usuario} />} />
               <Route path="/anual/:anio" element={<PantallaAnual usuario={usuario} />} />
+              <Route path="/inversiones" element={<PantallaInversiones usuario={usuario} />} />
+              <Route path="/inversiones/nueva" element={<FormularioInversion usuario={usuario} />} />
+              <Route path="/inversiones/:id" element={<FormularioInversion usuario={usuario} />} />
               <Route path="/importar" element={<PantallaImportar usuario={usuario} />} />
               {/* Cualquier dirección que no existe vuelve al mes */}
               <Route path="*" element={<Navigate to="/" replace />} />

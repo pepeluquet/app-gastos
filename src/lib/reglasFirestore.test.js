@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { CATEGORIAS, MEDIOS_DE_PAGO, MONEDAS } from "./gastoFijo"
 import { CASAS, PERSONAS } from "./repartos"
+import { FONDOS } from "./inversiones"
 
 // firestore.rules repite las listas de gastoFijo.js (las reglas no pueden importar código).
 // Si alguien cambia una lista en un solo lugar, la app dejaría de poder guardar: este test lo avisa.
@@ -70,5 +71,11 @@ describe("firestore.rules está bien armado", () => {
 
   it("las llaves que abren y cierran están parejas", () => {
     expect(reglas.split("{").length).toBe(reglas.split("}").length)
+  })
+})
+
+describe("firestore.rules coincide con inversiones.js", () => {
+  it("tiene los mismos fondos", () => {
+    expect(listaDeLaFuncion("esFondo")).toEqual(FONDOS)
   })
 })

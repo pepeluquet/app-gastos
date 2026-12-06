@@ -122,6 +122,27 @@ service cloud.firestore {
         && cobro.activo is bool;
     }
 
+    // ---- Inversiones (lista de src/lib/inversiones.js) ----
+    function esFondo(valor) {
+      return valor in ['FIMA', 'Cocos'];
+    }
+
+    // "AAAA-MM-DD" (la app revisa además que la fecha exista, ej. que no sea 30 de febrero)
+    function esFecha(valor) {
+      return valor is string && valor.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    // Una carga de un fondo: el aporte de ese día (0 si no se puso nada) y el saldo total ese día
+    function esInversionValida(inversion) {
+      let campos = ['fondo', 'fecha', 'aporte', 'saldo'];
+      return inversion.keys().hasOnly(campos)
+        && inversion.keys().hasAll(campos)
+        && esFondo(inversion.fondo)
+        && esFecha(inversion.fecha)
+        && inversion.aporte is int && inversion.aporte >= 0
+        && inversion.saldo is int && inversion.saldo >= 0;
+    }
+
     function esConfigValida(config) {
       return config.keys().hasOnly(['dolarTarjeta'])
         && esCentavosPositivos(config.dolarTarjeta);
@@ -230,12 +251,18 @@ service cloud.firestore {
         allow create, update: if esElDueno() && esCobroFijoValido(request.resource.data);
       }
 
-      // Las demás colecciones (inversiones, etc.) todavía sin validar: se ajustan en su etapa.
+      // Inversiones (FIMA y Cocos): una carga mal hecha se puede borrar
+      match /inversiones/{inversionId} {
+        allow read, delete: if esElDueno();
+        allow create, update: if esElDueno() && esInversionValida(request.resource.data);
+      }
+
+      // Las demás colecciones todavía sin validar: se ajustan en su etapa.
       // Ojo: si dos reglas coinciden con un documento, alcanza con que UNA lo permita.
       // Por eso se excluyen las ya validadas: si no, esta regla saltearía sus validaciones.
       match /{coleccion}/{documento=**} {
         allow read, write: if esElDueno()
-          && !(coleccion in ['plantilla', 'config', 'meses', 'compras', 'cobrosFijos']);
+          && !(coleccion in ['plantilla', 'config', 'meses', 'compras', 'cobrosFijos', 'inversiones']);
       }
     }
   }
