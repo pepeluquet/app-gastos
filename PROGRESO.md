@@ -11,7 +11,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 8 (Importar el historial de Google Sheets): en curso**, rama `etapa-8-importar-historial`. Pasos A, B y C hechos; falta que Pepe toque "Importar 7 meses" en /importar y revisar (paso D).
+- **Etapa 8 (Importar el historial de Google Sheets): en curso**, rama `etapa-8-importar-historial`. Pasos A a D hechos: los 7 meses ya están en la app. Falta unir la rama a main.
 
 ### Etapa 8: pasos (plan aprobado el 2026-12-05)
 
@@ -29,7 +29,9 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
   transacción y no toca los que ya existen. Al publicar, `vite.config.js` cambia los datos por una lista vacía
   (`datosImportacionVacio.js`), así los montos de la planilla nunca quedan dentro de la app publicada.
   Probado guardando los 7 meses como meses de prueba (2020) y borrándolos.
-- [ ] **D. Revisar:** resumen anual y resúmenes de Mauri e Ina contra la planilla.
+- [x] **D. Revisar:** importados el 2026-12-05. Anual 2026: $ 15.976.191,41 (mayo a noviembre), mes a mes igual
+  a la tabla del paso B. Junio: Mauri $ 589.091,72 y saldo con Ina $ 2.899,35, igual que la planilla (centavos de redondeo).
+  Quedan anotados en "Pendientes": el patio de Ina de noviembre y las compras que cayeron en "Otros".
 
 ### Etapa 7: pasos (plan aprobado el 2026-12-05)
 
@@ -284,6 +286,10 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante
+
+- Historial: el "patio" de Ina de noviembre 2026 ($ 570.000, le tocan $ 285.000) no se sabe con qué gasto va; la app da $ 285.000 menos a favor de Pepe ese mes.
+- Historial: varias compras importadas quedaron en "Otros" (Sancor casa, Prevención, Centro de Elear, etc.); se pueden recategorizar.
+- Historial: los meses de 2025 no se importaron (la planilla tenía otro armado).
 
 - Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
 - El JavaScript pesa ~760 kB por Firebase: revisar en la Etapa 9 (PWA).
