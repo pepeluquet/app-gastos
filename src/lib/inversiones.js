@@ -114,3 +114,45 @@ export function resumenInversiones(inversiones) {
   const ganancia = saldo - aportado
   return { fondos, total: { saldo, aportado, ganancia, porcentaje: porcentajeDeGanancia(ganancia, aportado) } }
 }
+
+// ---- Gráfico de evolución ----
+
+// Días desde 1970 (en UTC, así no molestan los cambios de horario): sirve para ubicar cada
+// carga en el eje del tiempo, con la distancia real entre fechas
+export function diaDeLaFecha(fecha) {
+  const [anio, mes, dia] = fecha.split("-").map(Number)
+  return Date.UTC(anio, mes - 1, dia) / 86_400_000
+}
+
+// Los puntos del gráfico de un fondo, de la carga más vieja a la más nueva:
+// [{ id, fecha, dia, saldo, aportado, ganancia }]. Recibe las cargas de resumenDelFondo.
+export function puntosDelGrafico(cargasConCuentas) {
+  return [...cargasConCuentas]
+    .sort((a, b) => a.fecha.localeCompare(b.fecha))
+    .map(({ id, fecha, saldo, aportado, ganancia }) => ({ id, fecha, dia: diaDeLaFecha(fecha), saldo, aportado, ganancia }))
+}
+
+// Las marcas del eje vertical para montos entre "menor" y "mayor" (centavos): números redondos
+// (1, 2, 2,5 o 5 × 10^n pesos), unas 4. No arranca en 0: en una línea importa ver cómo cambia,
+// y desde 0 la diferencia entre saldo y aportado (la ganancia) casi no se vería.
+export function marcasDelRango(menor, mayor, cantidadBuscada = 4) {
+  const desde = menor / 100
+  const hasta = mayor / 100
+  // Si todo vale lo mismo, se abre un poco el rango para que la línea quede al medio
+  const ancho = hasta > desde ? hasta - desde : Math.max(Math.abs(hasta), 1)
+  const crudo = ancho / cantidadBuscada
+  const potencia = 10 ** Math.floor(Math.log10(crudo))
+  const paso = [1, 2, 2.5, 5, 10].map((m) => m * potencia).find((p) => p >= crudo)
+  const primero = Math.floor((hasta > desde ? desde : desde - ancho / 2) / paso)
+  const marcas = []
+  for (let i = primero; ; i++) {
+    marcas.push(Math.round(i * paso * 100))
+    if (i * paso >= (hasta > desde ? hasta : hasta + ancho / 2)) return marcas
+  }
+}
+
+// "2026-10-01" → "01/10/26": corto, para el eje del tiempo
+export function formatearFechaCorta(fecha) {
+  const [anio, mes, dia] = fecha.split("-")
+  return `${dia}/${mes}/${anio.slice(2)}`
+}

@@ -29,7 +29,7 @@ del mejor mes del semestre contando solo montos reales. Inversiones: cada carga 
   anterior. Formulario en `/inversiones/nueva` (`?fondo=Cocos`) y `/inversiones/:id` (editar y borrar). Probado con
   cargas de prueba (borradas). **Falta publicar las reglas nuevas** (`npm run publicar:reglas`, lo corre Pepe): mientras
   tanto funciona porque la regla general deja escribir `inversiones` sin revisar los campos.
-- [ ] **D. Gráfico de evolución:** saldo y aportes de cada fondo en el tiempo.
+- [x] **D. Gráfico de evolución:** `src/components/GraficoFondo.jsx` en cada fondo (con 2 cargas o más): saldo (verde) y aportado (gris punteado), rectas de carga a carga, así la distancia es la ganancia. Eje sin arrancar en 0 (`marcasDelRango`). Mouse o dedo: línea vertical y cartel con los números. Probado en compu y celular con cargas de prueba (borradas).
 - [ ] **E. Probar, unir a `main` y publicar.**
 
 ### Extra: gastos sueltos ("Agregar gasto")

@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest"
 import {
+  diaDeLaFecha,
   esFechaValida,
   esInversionMostrable,
   formatearFecha,
+  formatearFechaCorta,
+  marcasDelRango,
   hoy,
   inversionAFormulario,
   porcentajeDeGanancia,
   prepararInversion,
+  puntosDelGrafico,
   resumenDelFondo,
   resumenInversiones,
 } from "./inversiones"
@@ -116,5 +120,38 @@ describe("resumenInversiones", () => {
       ["Cocos", 100000],
     ])
     expect(resumen.total).toEqual({ saldo: 12500000, aportado: 12000000, ganancia: 500000, porcentaje: 4.2 })
+  })
+})
+
+describe("gráfico de evolución", () => {
+  it("los días entre fechas son los reales", () => {
+    expect(diaDeLaFecha("2026-11-01") - diaDeLaFecha("2026-10-01")).toBe(31)
+    expect(diaDeLaFecha("2027-01-01") - diaDeLaFecha("2026-12-31")).toBe(1)
+  })
+
+  it("los puntos van de la carga más vieja a la más nueva", () => {
+    const { cargas } = resumenDelFondo([
+      { id: "b", fondo: "FIMA", fecha: "2026-11-01", aporte: 5000000, saldo: 15300000 },
+      { id: "a", fondo: "FIMA", fecha: "2026-10-01", aporte: 10000000, saldo: 10000000 },
+    ])
+    expect(puntosDelGrafico(cargas)).toEqual([
+      { id: "a", fecha: "2026-10-01", dia: diaDeLaFecha("2026-10-01"), saldo: 10000000, aportado: 10000000, ganancia: 0 },
+      { id: "b", fecha: "2026-11-01", dia: diaDeLaFecha("2026-11-01"), saldo: 15300000, aportado: 15000000, ganancia: 300000 },
+    ])
+  })
+
+  it("el eje cubre del menor al mayor con números redondos, sin arrancar en 0", () => {
+    // de $ 100.000 a $ 153.000 → marcas cada $ 20.000, de 100.000 a 160.000
+    expect(marcasDelRango(10000000, 15300000)).toEqual([10000000, 12000000, 14000000, 16000000])
+  })
+
+  it("si todo vale lo mismo, igual arma un rango alrededor", () => {
+    const marcas = marcasDelRango(10000000, 10000000)
+    expect(marcas[0]).toBeLessThan(10000000)
+    expect(marcas.at(-1)).toBeGreaterThan(10000000)
+  })
+
+  it("fecha corta para el eje", () => {
+    expect(formatearFechaCorta("2026-10-01")).toBe("01/10/26")
   })
 })

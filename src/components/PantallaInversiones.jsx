@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react"
 import { Link } from "react-router"
+import { GraficoFondo } from "@/components/GraficoFondo"
 import { buttonVariants } from "@/components/ui/button"
 import { useInversiones } from "@/hooks/useInversiones"
 import { formatearPesos } from "@/lib/dinero"
@@ -90,6 +91,7 @@ function TarjetaFondo({ fondo }) {
         <>
           <div className="border-t p-4">
             <Datos {...fondo} />
+            <GraficoFondo fondo={fondo.fondo} cargas={fondo.cargas} />
           </div>
           <ul className="divide-y border-t">
             {fondo.cargas.map((carga) => (
