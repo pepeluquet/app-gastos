@@ -12,7 +12,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 7 (Resumen anual): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 8 (Importar el historial de Google Sheets): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 9 (PWA y publicación en Firebase Hosting): en curso**, rama `etapa-9-pwa-y-publicacion`. Pasos A, B y C terminados; sigue el D.
+- **Etapa 9 (PWA y publicación en Firebase Hosting): en curso**, rama `etapa-9-pwa-y-publicacion`. Pasos A a D terminados; sigue el E (publicar, cuando Pepe lo pida).
 
 ### Etapa 9: pasos (plan aprobado el 2026-12-05)
 
@@ -31,8 +31,10 @@ Publicar (`firebase deploy`) solo cuando Pepe lo pida.
   Firebase y React van en archivos aparte (`codeSplitting` en `vite.config.js`). Nuestro código: ~50 kB; React
   ~257 kB; Firebase ~650 kB (no se puede achicar). La primera descarga pesa casi lo mismo, pero al publicar una
   versión nueva el celular solo baja lo que cambió.
-- [ ] **D. Preparar Firebase Hosting:** `firebase-tools`, `firebase.json` (dist, toda ruta → index.html, sin caché
-  para sw.js e index.html) y reglas de Firestore por terminal. Pepe hace `firebase login`.
+- [x] **D. Preparar Firebase Hosting:** `firebase-tools` en el proyecto; `firebase.json` (publica `dist`, toda ruta →
+  index.html, sin caché para index.html/sw.js/manifest, `assets/` con caché de un año) y `.firebaserc`
+  (proyecto `app-gastos-pepe`). Scripts: `npm run publicar` (tests + build + hosting) y `npm run publicar:reglas`.
+  Firebase ya tenía la sesión de Pepe iniciada. Prueba sin publicar (`--dry-run`) OK. Dirección: https://app-gastos-pepe.web.app
 - [ ] **E. Publicar** (cuando Pepe lo pida) e instalar en el Android; si el login falla, pasar a `signInWithRedirect`.
 
 ### Etapa 8: pasos (plan aprobado el 2026-12-05)
@@ -314,7 +316,6 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 - Historial: los meses de 2025 no se importaron (la planilla tenía otro armado).
 
 - Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
-- Etapa 9: configurar en Firebase Hosting que toda ruta cargue `index.html` (si no, recargar en `/fijos` da 404).
 - Si el login falla en el celular o en la PWA, cambiar `signInWithPopup` por `signInWithRedirect`.
 - Tests automáticos de las reglas con el emulador de Firebase (requiere Java y Firebase CLI).
 - El aviso del linter en `src/components/ui/button.jsx` (only-export-components) es normal de shadcn: se deja.
