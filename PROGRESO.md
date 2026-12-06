@@ -16,6 +16,22 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Extra: gastos sueltos en el mes ("Agregar gasto")**: terminado: unido a `main` y publicado el 2026-12-06. Pedido de Pepe: regalos compartidos con Mauri (si los paga él se restan de lo que se le cobra).
 - **Etapa 10 (Extras: aguinaldo de Aldana, inversiones FIMA y Cocos): terminada.** Unida a `main` y publicada el 2026-12-06. Reglas de `inversiones` publicadas el 2026-12-06.
 
+### Pendientes: carga de datos (2026-12-06)
+
+1. [x] **Gastos fijos en la plantilla** (cargados desde la consola con `prepararGastoFijo`, igual que el formulario):
+   29 nuevos con el monto de noviembre (o el que pasó Pepe), así "Preparar Diciembre 2026" muestra 30 fijos + el alquiler.
+   - Dólares (Tarjeta MP): Netflix US$ 12,35, Spotify US$ 2,81, Microsoft US$ 2,96, Claude US$ 20.
+   - Avalian $ 198.045,76, vence el 18. UTN y Prevención con Tarjeta BBVA; autocrédito con Tarjeta MP.
+   - "seguro" pasó a llamarse **seguro Kicks** (lo paga Ina, 50 %) y "sancor seguro autocred" **sancor seguro Suran** (solo Pepe).
+   - Sancor seg casa 50 % Ina; Prevención es el seguro de retiro de Pepe (Personal). Patente Kicks 50 % Ina.
+   - **circo** quedó **desactivado** (terminó; quizás vuelve en febrero o marzo). La Huella no se cargó (ya no entrenan).
+   - "patentes en cuotas (hasta enero)" (Ina, Cuenta MP): desactivarlo después de enero (cuota 6 de 6).
+   - Internet ahora lleva el reparto de $ 15.000 a Ina.
+2. [ ] Cuotas en curso a "Cuotas": Notebook (10/12), Grimoldi (6/9), Sox (2/3), Coderhouse (11/12).
+3. [ ] Recategorizar lo que quedó en "Otros".
+4. [ ] El patio de Ina de noviembre.
+5. [ ] Meses de 2025.
+
 ### Etapa 10: pasos (plan aprobado el 2026-12-06)
 
 Decisiones: Aldana se reconoce por el nombre ("aldana", también en los meses importados); el aguinaldo es la mitad
