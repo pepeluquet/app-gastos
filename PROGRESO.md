@@ -34,6 +34,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
    Tarjeta MP (vence el 10), cuota de diciembre: aspiradora 1/6 (Casa), matercon 2/3 (Casa), the mind 2/4 (Personal),
    vasos térmicos 2/3 (Casa). "Preparar Diciembre 2026" muestra 37 gastos (29 fijos + 8 cuotas): $ 2.201.679,71 estimado.
    Días de resumen: diciembre los copia de noviembre (BBVA 11, MP 10), que coincide con lo que dijo Pepe.
+   - Historial: en noviembre se borraron "claro" ($ 20.000) y "gym" ($ 57.000) de Cuenta MP, que repetían "claro y actitud"
+     de la Tarjeta MP (Pepe lo pidió). Noviembre pasó de $ 2.605.554,15 a $ 2.528.554,15.
 3. [ ] Recategorizar lo que quedó en "Otros".
 4. [ ] El patio de Ina de noviembre.
 5. [ ] Meses de 2025.
