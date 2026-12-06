@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
+import { useCobrosFijos } from "@/hooks/useCobrosFijos"
 import { useCompras } from "@/hooks/useCompras"
 import { useConfig } from "@/hooks/useConfig"
 import { useGastosFijos } from "@/hooks/useGastosFijos"
@@ -10,6 +11,7 @@ import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/
 import { mesAnterior, nombreMes } from "@/lib/fechas"
 import { nombreMedioPago } from "@/lib/gastoFijo"
 import { armarMes, calcularTotalesMes, proponerGastosDelMes } from "@/lib/mes"
+import { describirReparto, nombrePersona } from "@/lib/repartoFormulario"
 
 // Por día de vencimiento y, con el mismo día, por nombre (igual que la lista de gastos fijos)
 function porDiaYNombre(a, b) {
@@ -60,15 +62,17 @@ function cambiarEnSet(setEstado) {
 export function PrepararMes({ uid, mesId }) {
   const { gastos, cargando: cargandoFijos } = useGastosFijos(uid)
   const { compras, cargando: cargandoCompras } = useCompras(uid)
+  const { cobros: cobrosFijos, cargando: cargandoCobros } = useCobrosFijos(uid)
   const { config, cargando: cargandoConfig } = useConfig(uid)
   const anterior = useMes(uid, mesAnterior(mesId))
   // Guardamos los destildados (no los tildados): así todo arranca tildado
   const [excluidos, setExcluidos] = useState(() => new Set())
   const [cuotasExcluidas, setCuotasExcluidas] = useState(() => new Set())
+  const [cobrosExcluidos, setCobrosExcluidos] = useState(() => new Set())
   const [creando, setCreando] = useState(false)
   const [error, setError] = useState(null)
 
-  if (cargandoFijos || cargandoCompras || cargandoConfig || anterior.cargando) {
+  if (cargandoFijos || cargandoCompras || cargandoCobros || cargandoConfig || anterior.cargando) {
     return <p className="mt-6 text-sm text-muted-foreground">Cargando…</p>
   }
 
@@ -78,6 +82,7 @@ export function PrepararMes({ uid, mesId }) {
     (a, b) => a.compra.tarjeta.localeCompare(b.compra.tarjeta) || a.compra.descripcion.localeCompare(b.compra.descripcion, "es")
   )
   const terminan = cuotas.filter((cuota) => cuota.esLaUltima)
+  const cobros = cobrosFijos.filter((cobro) => cobro.activo).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
 
   // Lo mismo que se va a guardar: así el total de acá y el del mes creado nunca dan distinto
   const datosDelMes = {
@@ -88,8 +93,12 @@ export function PrepararMes({ uid, mesId }) {
     excluidos: [...excluidos],
     compras,
     cuotasExcluidas: [...cuotasExcluidas],
+    cobrosFijos,
+    cobrosExcluidos: [...cobrosExcluidos],
   }
-  const { items: aCrear } = armarMes({ ...datosDelMes, mesAnterior: anterior.mes })
+  const { items: aCrear, mes: mesACrear } = armarMes({ ...datosDelMes, mesAnterior: anterior.mes })
+  const totalCobros = mesACrear.cobros.reduce((total, cobro) => total + cobro.monto, 0)
+  const hayDeOtros = aCrear.some((item) => (item.pagaQuien ?? "yo") !== "yo")
   const totales = calcularTotalesMes(aCrear, dolarTarjeta)
   const hayDolares = aCrear.some((item) => item.moneda === "USD")
   // "Diciembre 2026" → "diciembre"
@@ -154,7 +163,13 @@ export function PrepararMes({ uid, mesId }) {
                 tildado={!excluidos.has(gastoFijo.id)}
                 onCambiar={(tildado) => cambiarEnSet(setExcluidos)(gastoFijo.id, tildado)}
                 titulo={gastoFijo.nombre}
-                detalle={`Vence el ${gastoFijo.diaVencimiento} · ${nombreMedioPago(gastoFijo.medioPago)}`}
+                detalle={[
+                  `Vence el ${gastoFijo.diaVencimiento}`,
+                  nombreMedioPago(gastoFijo.medioPago),
+                  describirReparto(gastoFijo, gastoFijo.moneda === "USD" ? formatearDolares : formatearPesos),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
                 moneda={gastoFijo.moneda}
                 monto={montoEstimado}
                 nota={origenMonto === "mes-anterior" ? `real de ${nombreMesAnterior}` : "de la plantilla"}
@@ -184,6 +199,26 @@ export function PrepararMes({ uid, mesId }) {
         </>
       )}
 
+      {cobros.length > 0 && (
+        <>
+          <h3 className="mt-4 mb-2 font-medium">Cobros del mes</h3>
+          <ul className="divide-y rounded-lg border bg-card">
+            {cobros.map((cobro) => (
+              <RenglonConCasilla
+                key={cobro.id}
+                tildado={!cobrosExcluidos.has(cobro.id)}
+                onCambiar={(tildado) => cambiarEnSet(setCobrosExcluidos)(cobro.id, tildado)}
+                titulo={cobro.nombre}
+                detalle={`Lo paga ${nombrePersona(cobro.persona)}`}
+                moneda="ARS"
+                monto={cobro.monto}
+                nota="a cobrar"
+              />
+            ))}
+          </ul>
+        </>
+      )}
+
       <div className="mt-4 rounded-lg border bg-card p-4">
         <p className="text-sm text-muted-foreground">
           {aCrear.length === 1 ? "1 gasto" : `${aCrear.length} gastos`}, total estimado
@@ -191,6 +226,14 @@ export function PrepararMes({ uid, mesId }) {
         <p className="text-xl font-semibold tabular-nums">
           {formatearPesosYDolares(totales.total, totales.sinConvertir.total)}
         </p>
+        {hayDeOtros && (
+          <p className="text-xs text-muted-foreground">Sin contar lo que pagan Ina o Mauri.</p>
+        )}
+        {totalCobros > 0 && (
+          <p className="mt-1 text-sm">
+            A cobrar: <span className="font-medium tabular-nums">{formatearPesos(totalCobros)}</span>
+          </p>
+        )}
         <p className="mt-1 text-xs text-muted-foreground">
           {dolarTarjeta !== null
             ? `Dólar de tarjeta para este mes: ${formatearPesos(dolarTarjeta)}`

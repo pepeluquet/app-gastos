@@ -9,7 +9,50 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 3 (Vista del mes): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 4 (Preparar mes siguiente): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 6 (Casas y repartos): siguiente.** Falta planificarla.
+- **Etapa 6 (Casas y repartos): terminada** en la rama `etapa-6-casas-y-repartos` (falta unirla a `main`).
+
+### Etapa 6: pasos (plan aprobado el 2026-12-05)
+
+| Paso | Qué | Estado |
+|---|---|---|
+| A | Cálculos con tests (`src/lib/repartos.js`): parte de cada uno, resumen con Ina y con Mauri, gastos por casa | ✅ |
+| B | Reglas de Firestore: casa, pagaQuien y reparto en plantilla, compras e items; alquiler de Mauri como cobro fijo. Publicar y probar | ✅ publicadas y probadas (21 casos) |
+| C | Formulario de gasto fijo (y compra): casa, quién paga y reparto, con sugerencia según la casa | ✅ probado en computadora y celular |
+| D | Preparar mes: copiar casa, pagaQuien y reparto a los items y sumar el alquiler de Mauri | ✅ probado en computadora |
+| E | Pantalla "Resúmenes": servicios por casa, a cobrarle a Mauri (marcar cobrado), compartidos con Ina y saldo | ✅ probado en computadora y celular |
+
+**Decisiones de la Etapa 6:**
+- `reparto` dice **cuánto le toca a la otra persona**: `{ persona, porcentaje }` o `{ persona, monto }`
+  (monto fijo en centavos, en la moneda del gasto, y nunca más que el total).
+- Si pagué yo, la persona me debe su parte; si pagó ella, le debo la mía (total − su parte).
+- `pagaQuien` que falta cuenta como "yo". Un gasto que paga una persona y se reparte con otra no entra en las cuentas.
+- Sugerencias al elegir casa: Sauco → 100 % Mauri; Duraznillo → 50 % Ina.
+- Los gastos que paga Ina o Mauri se ven en el mes con su etiqueta, pero **no suman en "Falta pagar"**.
+- Montos en dólares sin cotización: no se suman y quedan en `sinDolar` para avisar.
+- **Reglas** (publicadas el 2026-12-05): `casa`, `pagaQuien` y `reparto` son opcionales en gastos fijos e items;
+  las compras aceptan solo `reparto`. `reparto` = persona (ina | mauri) y porcentaje (entero 1 a 100) **o** monto.
+  `cobrosFijos`: nombre, persona (ina | mauri), monto en pesos y activo. El mes acepta `cobros` (lista de hasta 10:
+  las reglas no pueden revisar cada elemento, lo hace la app al leer) y `cobradoMauri` (bool).
+- **Formularios (paso C):** `src/lib/repartoFormulario.js` tiene PERSONAS, CASAS, la sugerencia y
+  `prepararReparto` / `repartoAFormulario` / `describirReparto`. Está aparte de `repartos.js` para no armar un
+  círculo de imports (gastoFijo → repartos → mes → gastoFijo); `repartos.js` los reexporta.
+- El gasto fijo guarda siempre `pagaQuien` ("yo" si no se cambia); `casa` y `reparto` solo si tienen valor.
+  Al editar, si se sacan, se borran con `deleteField()` (updateDoc solo cambia lo que se manda).
+- Validación extra: si lo paga Ina o Mauri, el reparto tiene que ser con esa misma persona.
+- Componente `CamposReparto`: lo usan el formulario de gasto fijo y el de compras (`soloReparto`).
+  Las listas de gastos fijos y cuotas muestran "Sauco · 100 % a Mauri".
+- **Preparar mes (paso D):** `armarMes` copia casa, pagaQuien y reparto del gasto fijo (de la compra, solo el reparto),
+  solo si los tiene. Copia los cobros fijos activos a `mes.cobros` (sin id ni activo) y pone `cobradoMauri: false`.
+  El preparador muestra "Cobros del mes" con casillas y "A cobrar".
+- `calcularTotalesMes` saltea lo que paga otra persona (`loPagoYo` en mes.js).
+- **Cobros fijos:** tarjeta "Cobros fijos" al final de Gastos fijos (`TarjetaCobros`, `useCobrosFijos`,
+  `src/lib/cobroFijo.js`). `cobrosDelMes(mes)` descarta los cobros mal armados de un mes al leerlo.
+- **Pantalla Resúmenes (paso E):** `/resumenes` y `/resumenes/2027-01`, cuarto ítem del menú. Muestra servicios
+  por casa, "A cobrarle a Mauri" (cobros del mes + lo que me debe − lo que pagó él; botón "Marcar como cobrado" que
+  guarda `cobradoMauri`) y "Compartidos con Ina" (dos columnas y saldo). Avisa si hay montos Estimado o dólares
+  sin cotización. `EncabezadoMes` (flechas de mes) pasó a su archivo y recibe a qué dirección llevan;
+  las direcciones están en `src/lib/direcciones.js`.
+- **Datos reales en Firestore:** cobro fijo "Alquiler Sauco", Mauri, $ 500.000 (cargado al probar el paso D).
 
 ### Etapa 5: pasos (plan aprobado el 2026-12-05)
 
@@ -192,7 +235,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 160) y `npm run dev`.
+4. `npm test` (tienen que pasar 210) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante

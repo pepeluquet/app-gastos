@@ -4,6 +4,7 @@ import { EstadoChip } from "@/components/mes/EstadoChip"
 import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
 import { nombreMedioPago } from "@/lib/gastoFijo"
 import { armarVencimientos, calcularTotalesMes, estadoDelItem, montoDelItem, montoEnPesos } from "@/lib/mes"
+import { describirReparto } from "@/lib/repartoFormulario"
 import { cn } from "@/lib/utils"
 
 // Clases del renglón que se toca para desplegar (<summary>): sin el triángulo del navegador
@@ -50,6 +51,14 @@ function MontoDelItem({ item, dolarDelMes }) {
 }
 
 // Al cambiar el monto real o el pago (acá o desde otro dispositivo), el formulario arranca de nuevo
+// "Sauco · 100 % a Mauri" o "Paga Ina · $ 15.000 a Ina" (vacío si no tiene casa ni reparto).
+// Si lo paga otra persona, se aclara: ese gasto no suma en mis totales.
+function TextoReparto({ item, className }) {
+  const texto = describirReparto(item, item.moneda === "USD" ? formatearDolares : formatearPesos)
+  if (!texto) return null
+  return <p className={cn("text-primary", className)}>{texto}</p>
+}
+
 function claveAcciones(item) {
   return `${item.id}-${item.montoReal}-${item.pagado}`
 }
@@ -68,6 +77,7 @@ function FilaGasto({ uid, mesId, vencimiento, dolarDelMes }) {
               {item.nombre} <Flechita />
             </p>
             <p className="text-sm text-muted-foreground">{nombreMedioPago(item.medioPago)}</p>
+            <TextoReparto item={item} className="text-sm" />
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1 text-right">
             <MontoDelItem item={item} dolarDelMes={dolarDelMes} />
@@ -99,6 +109,7 @@ function GastoDelResumen({ uid, mesId, item, dolarDelMes }) {
                 {item.cuota === item.cuotas && <span className="text-primary"> · la última</span>}
               </p>
             )}
+            <TextoReparto item={item} className="text-xs" />
             <EstadoChip estado={estadoDelItem(item)} className="mt-1" />
           </div>
           <div className="shrink-0 text-right text-sm">

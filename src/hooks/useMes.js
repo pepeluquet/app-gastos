@@ -72,7 +72,7 @@ export class MesYaArmadoError extends Error {}
 // se tocó el botón dos veces, o se armó desde el celular) no guarda nada y avisa con
 // MesYaArmadoError, así nunca se duplican los gastos.
 //
-// itemsMesAnterior, excluidos, compras y cuotasExcluidas vienen de la pantalla del preparador:
+// itemsMesAnterior, excluidos, compras, cuotasExcluidas, cobrosFijos y cobrosExcluidos vienen de la pantalla del preparador:
 // los gastos del mes anterior que se usaron para proponer los estimados, los gastos fijos que se
 // destildaron, las compras en cuotas y las cuotas que se destildaron (ids de compras).
 // Se reciben de la pantalla (en vez de leerlos acá) para guardar exactamente lo que se vio
@@ -80,7 +80,16 @@ export class MesYaArmadoError extends Error {}
 export function armarYGuardarMes(
   uid,
   mesId,
-  { gastosFijos, dolarTarjeta, itemsMesAnterior = [], excluidos = [], compras = [], cuotasExcluidas = [] }
+  {
+    gastosFijos,
+    dolarTarjeta,
+    itemsMesAnterior = [],
+    excluidos = [],
+    compras = [],
+    cuotasExcluidas = [],
+    cobrosFijos = [],
+    cobrosExcluidos = [],
+  }
 ) {
   return runTransaction(db, async (transaccion) => {
     const existente = await transaccion.get(referenciaMes(uid, mesId))
@@ -97,6 +106,8 @@ export function armarYGuardarMes(
       excluidos,
       compras,
       cuotasExcluidas,
+      cobrosFijos,
+      cobrosExcluidos,
     })
 
     transaccion.set(referenciaMes(uid, mesId), { ...mes, creadoEl: serverTimestamp() })
@@ -146,4 +157,9 @@ export function useMesExiste(uid, mesId) {
   )
 
   return datos.mesId === mesId ? datos.existe : null
+}
+
+// "Marcar como cobrado" en el resumen de Mauri (o deshacerlo)
+export function guardarCobradoMauri(uid, mesId, cobrado) {
+  return updateDoc(referenciaMes(uid, mesId), { cobradoMauri: cobrado })
 }

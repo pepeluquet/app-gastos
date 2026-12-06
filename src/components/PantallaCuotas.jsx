@@ -8,6 +8,7 @@ import { proyeccionCuotas, totalDeLaProyeccion } from "@/lib/cuotas"
 import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
 import { mesActual, nombreMes } from "@/lib/fechas"
 import { nombreMedioPago } from "@/lib/gastoFijo"
+import { describirReparto } from "@/lib/repartoFormulario"
 import { cn } from "@/lib/utils"
 
 // "Cuota 9 de 12 · termina en Marzo 2027", "Empieza en Enero 2027" o "Terminó en Junio 2026"
@@ -46,6 +47,12 @@ function FilaCompra({ compra, mesHoy }) {
           </p>
           <p className="text-sm text-muted-foreground">
             {nombreMedioPago(compra.tarjeta)} · {compra.categoria}
+            {compra.reparto && (
+              <span className="text-primary">
+                {" · "}
+                {describirReparto(compra, compra.moneda === "USD" ? formatearDolares : formatearPesos)}
+              </span>
+            )}
           </p>
           <p className="text-sm">
             <TextoEstado compra={compra} mesHoy={mesHoy} />

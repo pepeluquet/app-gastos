@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, onSnapshot, updateDoc } from "firebase/firestore"
+import { addDoc, collection, deleteField, doc, onSnapshot, updateDoc } from "firebase/firestore"
 import { useEffect, useState } from "react"
 import { db } from "@/lib/firebase"
 import { esGastoFijoMostrable } from "@/lib/gastoFijo"
@@ -49,9 +49,15 @@ export function crearGastoFijo(uid, gasto) {
 }
 
 // updateDoc cambia solo los campos que mandamos: "activo" queda como estaba,
-// así editar un gasto desactivado no lo reactiva por accidente
+// así editar un gasto desactivado no lo reactiva por accidente.
+// Por lo mismo, si se sacó la casa o el reparto hay que borrarlos a propósito (deleteField):
+// si no, quedarían los de antes.
 export function editarGastoFijo(uid, id, gasto) {
-  return updateDoc(doc(referenciaPlantilla(uid), id), gasto)
+  return updateDoc(doc(referenciaPlantilla(uid), id), {
+    casa: deleteField(),
+    reparto: deleteField(),
+    ...gasto,
+  })
 }
 
 // En vez de borrar, se desactiva: deja de copiarse a los meses nuevos

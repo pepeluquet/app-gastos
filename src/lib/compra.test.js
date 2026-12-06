@@ -20,6 +20,11 @@ function formulario(cambios = {}) {
     monto: "50.000",
     cuotas: "12",
     cuotaActual: "9",
+    casa: "",
+    pagaQuien: "yo",
+    repartoPersona: "",
+    repartoTipo: "porcentaje",
+    repartoValor: "",
     ...cambios,
   }
 }
@@ -86,6 +91,24 @@ describe("prepararCompra", () => {
 
   it("la cuota actual no puede pasarse de la cantidad de cuotas", () => {
     expect(prepararCompra(formulario({ cuotaActual: "13" }), HOY).errores.cuotaActual).toBeTruthy()
+  })
+})
+
+describe("prepararCompra con reparto", () => {
+  it("guarda solo el reparto (ni casa ni quién paga)", () => {
+    const { compra: resultado } = prepararCompra(
+      formulario({ casa: "sauco", pagaQuien: "ina", repartoPersona: "ina", repartoValor: "50" }),
+      HOY
+    )
+    expect(resultado.reparto).toEqual({ persona: "ina", porcentaje: 50 })
+    expect(resultado).not.toHaveProperty("casa")
+    expect(resultado).not.toHaveProperty("pagaQuien")
+  })
+
+  it("ida y vuelta con reparto", () => {
+    const conReparto = compra({ reparto: { persona: "mauri", porcentaje: 50 } })
+    const { id: _id, activo: _activo, ...guardada } = conReparto
+    expect(prepararCompra(compraAFormulario(conReparto, HOY), HOY).compra).toEqual(guardada)
   })
 })
 

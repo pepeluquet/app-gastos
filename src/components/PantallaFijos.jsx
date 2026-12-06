@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react"
 import { Link } from "react-router"
 import { ListaGastosFijos } from "@/components/ListaGastosFijos"
+import { TarjetaCobros } from "@/components/TarjetaCobros"
 import { TarjetaDolar } from "@/components/TarjetaDolar"
 import { buttonVariants } from "@/components/ui/button"
 
@@ -17,6 +18,7 @@ export function PantallaFijos({ usuario }) {
       </div>
       <TarjetaDolar uid={usuario.uid} />
       <ListaGastosFijos uid={usuario.uid} />
+      <TarjetaCobros uid={usuario.uid} />
     </div>
   )
 }

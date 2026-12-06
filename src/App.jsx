@@ -7,6 +7,7 @@ import { PantallaCuotas } from "@/components/PantallaCuotas"
 import { PantallaFijos } from "@/components/PantallaFijos"
 import { PantallaLogin } from "@/components/PantallaLogin"
 import { PantallaMes } from "@/components/PantallaMes"
+import { PantallaResumenes } from "@/components/PantallaResumenes"
 import { useUsuario } from "@/hooks/useUsuario"
 
 function MensajeCentrado({ children, esError = false }) {
@@ -43,6 +44,8 @@ function App() {
             <Route path="/cuotas" element={<PantallaCuotas usuario={usuario} />} />
             <Route path="/cuotas/nueva" element={<FormularioCompra usuario={usuario} />} />
             <Route path="/cuotas/:id" element={<FormularioCompra usuario={usuario} />} />
+            <Route path="/resumenes" element={<PantallaResumenes usuario={usuario} />} />
+            <Route path="/resumenes/:mesId" element={<PantallaResumenes usuario={usuario} />} />
             {/* Cualquier dirección que no existe vuelve al mes */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
