@@ -27,7 +27,10 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
    - **circo** quedó **desactivado** (terminó; quizás vuelve en febrero o marzo). La Huella no se cargó (ya no entrenan).
    - "patentes en cuotas (hasta enero)" (Ina, Cuenta MP): desactivarlo después de enero (cuota 6 de 6).
    - Internet ahora lleva el reparto de $ 15.000 a Ina.
-2. [ ] Cuotas en curso a "Cuotas": Notebook (10/12), Grimoldi (6/9), Sox (2/3), Coderhouse (11/12).
+   - "claro y actitud" (Tarjeta MP) se separó en **actitud (gym)** $ 61.000 (Personal) y **claro** $ 18.856.
+2. [x] **Cuotas en curso en "Cuotas"** (con `prepararCompra`, cuota de noviembre como "cuota actual"), todas Tarjeta BBVA y Personal:
+   Notebook 11/12 en diciembre ($ 41.666,67 a Ina), Grimoldi 7/9, Sox 3/3 y Coderhouse 12/12 (terminan en diciembre).
+   "Preparar Diciembre 2026" muestra 31 fijos + 4 cuotas: $ 2.086.561,62 estimado.
 3. [ ] Recategorizar lo que quedó en "Otros".
 4. [ ] El patio de Ina de noviembre.
 5. [ ] Meses de 2025.
