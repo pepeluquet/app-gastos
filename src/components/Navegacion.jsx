@@ -1,4 +1,4 @@
-import { CalendarDays, CreditCard, Repeat, Users } from "lucide-react"
+import { CalendarDays, ChartColumnStacked, CreditCard, Repeat, Users } from "lucide-react"
 import { NavLink, useLocation } from "react-router"
 import { cn } from "@/lib/utils"
 
@@ -9,6 +9,7 @@ const SECCIONES = [
   { ruta: "/fijos", nombre: "Gastos fijos", Icono: Repeat },
   { ruta: "/cuotas", nombre: "Cuotas", Icono: CreditCard },
   { ruta: "/resumenes", nombre: "Resúmenes", Icono: Users },
+  { ruta: "/anual", nombre: "Anual", Icono: ChartColumnStacked },
 ]
 
 function claseDelEnlace(estaActiva) {

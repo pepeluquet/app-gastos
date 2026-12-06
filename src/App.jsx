@@ -6,6 +6,7 @@ import { Navegacion } from "@/components/Navegacion"
 import { PantallaCuotas } from "@/components/PantallaCuotas"
 import { PantallaFijos } from "@/components/PantallaFijos"
 import { PantallaLogin } from "@/components/PantallaLogin"
+import { PantallaAnual } from "@/components/PantallaAnual"
 import { PantallaMes } from "@/components/PantallaMes"
 import { PantallaResumenes } from "@/components/PantallaResumenes"
 import { useUsuario } from "@/hooks/useUsuario"
@@ -46,6 +47,8 @@ function App() {
             <Route path="/cuotas/:id" element={<FormularioCompra usuario={usuario} />} />
             <Route path="/resumenes" element={<PantallaResumenes usuario={usuario} />} />
             <Route path="/resumenes/:mesId" element={<PantallaResumenes usuario={usuario} />} />
+            <Route path="/anual" element={<PantallaAnual usuario={usuario} />} />
+            <Route path="/anual/:anio" element={<PantallaAnual usuario={usuario} />} />
             {/* Cualquier dirección que no existe vuelve al mes */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

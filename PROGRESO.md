@@ -10,7 +10,32 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 - **Etapa 4 (Preparar mes siguiente): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 5 (Compras en cuotas): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
 - **Etapa 6 (Casas y repartos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
-- **Etapa 7 (Resumen anual): siguiente.** Falta planificarla.
+- **Etapa 7 (Resumen anual): terminada** en la rama `etapa-7-resumen-anual` (falta unirla a `main`).
+
+### Etapa 7: pasos (plan aprobado el 2026-12-05)
+
+| Paso | Qué | Estado |
+|---|---|---|
+| A | Cálculos con tests (`src/lib/anual.js`): por categoría y por mes, en pesos con el dólar de cada mes | ✅ |
+| B | Leer el año: los 12 meses y sus gastos (los que no existen, vacíos) | ✅ |
+| C | Pantalla "Anual" en el menú, con flechas de año y gráfico de barras apiladas por categoría (hecho a mano, sin librería) | ✅ probado en computadora y celular |
+| D | Tabla por categoría y mes (lista en el celular); tocar un mes lo abre | ✅ probado en computadora y celular |
+
+**Decisiones de la Etapa 7:**
+- "Gasto" = **lo que salió de mi bolsillo**: todo lo que pagué yo, con el monto completo aunque se reparta.
+  Lo que pagan Ina o Mauri no cuenta (igual que en "Falta pagar"). Monto real si está; si no, el estimado.
+- Los dólares se pasan con el dólar de **cada mes**; si un mes no tiene, van aparte (`sinConvertir`).
+- Categorías en el orden de `CATEGORIAS` (así cada una tiene siempre el mismo color).
+- **Lectura (paso B):** `useAnio` lee una sola vez (no en tiempo real): una consulta por rango de id
+  ("2027-01" a "2027-12") y una por cada mes que existe.
+- **Gráfico (paso C):** barras apiladas hechas con divs (sin librería). Colores en `src/lib/coloresCategorias.js`:
+  paleta **sin azul**, en un orden validado para daltonismo con el validador de la skill de gráficos
+  (verde, aqua, naranja, violeta, rosa, amarillo, rojo). Cuatro colores tienen poco contraste con el blanco:
+  por eso hay leyenda, detalle con nombres y (paso D) tabla. Pasar el mouse o tocar una columna muestra el
+  detalle del mes abajo. `marcasDelEje` y `formatearCompacto` ("$ 1,5 M") en `anual.js`.
+- **Tabla (paso D):** desde pantallas medianas, categorías × meses con montos exactos, columnas desde el primer
+  hasta el último mes armado, primera columna fija al deslizar, el nombre de cada mes armado lleva a ese mes.
+  En el celular, lista por categoría con el total del año y el % del año.
 
 ### Etapa 6: pasos (plan aprobado el 2026-12-05)
 
@@ -236,7 +261,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 210) y `npm run dev`.
+4. `npm test` (tienen que pasar 225) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
 
 ## Pendientes anotados para más adelante
