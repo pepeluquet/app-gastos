@@ -4,7 +4,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
-- **Medio de pago del mes y "Guardar monto" (rama `medio-de-pago-del-mes`, 2026-12-07; falta unir y publicar):**
+- **Medio de pago del mes y "Guardar monto" (unido a `main` y publicado el 2026-12-07):**
   - **Bug:** el campo "Monto real" arrancaba vacío con el estimado en gris (placeholder); al tocar "Guardar monto"
     se guardaba vacío y el gasto seguía en Estimado. Ahora arranca escrito (`textoInicialDelMonto` en `accionesMes.js`).
   - **Medio de pago de este mes:** selector en las acciones de cada gasto (no en cuotas ni gastos sueltos, que tienen su
