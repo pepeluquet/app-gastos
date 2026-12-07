@@ -4,7 +4,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
-- **Pagar con tarjeta un gasto de cuenta (rama `pagar-con-tarjeta`, 2026-12-07; reglas publicadas, falta unir y publicar la app):**
+- **Pagar con tarjeta un gasto de cuenta (unido a `main` y publicado, app y reglas, el 2026-12-07):**
   - Cómo lo lleva Pepe: el resumen de una tarjeta trae compras del mes ANTERIOR, ya hechas. Ej.: "pague camuzzi con tarjeta"
     en el resumen MP de diciembre es el camuzzi de noviembre; el de diciembre es otro, todavía sin pagar.
   - Corrección de datos: se devolvieron como estaban camuzzi Duraznillo/Sauco y utn (Estimado, su medio de siempre) y se
