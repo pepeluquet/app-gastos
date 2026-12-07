@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { FORMULARIO_VACIO, gastoAFormulario, nombreMedioPago, prepararGastoFijo } from "./gastoFijo"
+import { colorDeTarjeta, FORMULARIO_VACIO, gastoAFormulario, nombreCortoMedioPago, nombreMedioPago, prepararGastoFijo } from"./gastoFijo"
 
 // Lo que llega del formulario: todo es texto, tal como lo escribió el usuario
 const formularioValido = {
@@ -145,5 +145,57 @@ describe("nombreMedioPago", () => {
     expect(nombreMedioPago("tarjeta-bbva")).toBe("Tarjeta BBVA")
     expect(nombreMedioPago("cuenta-bbva")).toBe("Cuenta BBVA")
     expect(nombreMedioPago("cuenta-mp")).toBe("Cuenta Mercado Pago")
+  })
+})
+
+describe("nombreCortoMedioPago", () => {
+  it("abrevia Mercado Pago como MP, para los renglones chicos", () => {
+    expect(nombreCortoMedioPago("tarjeta-bbva")).toBe("Tarjeta BBVA")
+    expect(nombreCortoMedioPago("tarjeta-mp")).toBe("Tarjeta MP")
+    expect(nombreCortoMedioPago("cuenta-mp")).toBe("Cuenta MP")
+    expect(nombreCortoMedioPago("cuenta-bbva")).toBe("Cuenta BBVA")
+  })
+
+  it("si el medio no existe, muestra el id tal cual", () => {
+    expect(nombreCortoMedioPago("efectivo")).toBe("efectivo")
+  })
+})
+
+// Contraste entre dos colores según WCAG (pautas de accesibilidad web): de 1 (iguales) a 21 (negro y blanco).
+// Para letra chica se pide 4.5 o más.
+function luminancia(hex) {
+  const [r, g, b] = [1, 3, 5].map((inicio) => {
+    const canal = parseInt(hex.slice(inicio, inicio + 2), 16) / 255
+    return canal <= 0.03928 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function contraste(hex1, hex2) {
+  const [clara, oscura] = [luminancia(hex1), luminancia(hex2)].sort((a, b) => b - a)
+  return (clara + 0.05) / (oscura + 0.05)
+}
+
+describe("colorDeTarjeta", () => {
+  it("da los colores de cada tarjeta, con su etiqueta", () => {
+    expect(colorDeTarjeta("tarjeta-bbva")).toMatchObject({ fondo: "#001391", etiqueta: "BBVA" })
+    expect(colorDeTarjeta("tarjeta-mp")).toMatchObject({ fondo: "#FFE600", etiqueta: "MP" })
+  })
+
+  it("las cuentas no tienen color: así se distingue qué va por tarjeta", () => {
+    expect(colorDeTarjeta("cuenta-bbva")).toBeNull()
+    expect(colorDeTarjeta("cuenta-mp")).toBeNull()
+    expect(colorDeTarjeta("efectivo")).toBeNull()
+  })
+
+  it("la letra de cada etiqueta se lee bien sobre su fondo (contraste de 4.5 o más)", () => {
+    for (const id of ["tarjeta-bbva", "tarjeta-mp"]) {
+      const { fondo, texto } = colorDeTarjeta(id)
+      expect(contraste(fondo, texto), id).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it("el amarillo sobre blanco NO se lee: por eso se usa de fondo y no como color de letra", () => {
+    expect(contraste("#FFE600", "#FFFFFF")).toBeLessThan(1.5)
   })
 })

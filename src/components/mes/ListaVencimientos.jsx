@@ -1,8 +1,9 @@
 import { ChevronDown } from "lucide-react"
+import { Fragment } from "react"
 import { AccionesGasto, AccionesResumen } from "@/components/mes/AccionesMes"
 import { EstadoChip } from "@/components/mes/EstadoChip"
 import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
-import { nombreMedioPago } from "@/lib/gastoFijo"
+import { colorDeTarjeta, nombreCortoMedioPago } from "@/lib/gastoFijo"
 import {
   agruparGastosDelResumen,
   armarVencimientos,
@@ -21,12 +22,16 @@ import { cn } from "@/lib/utils"
 // Clases del renglón que se toca para desplegar (<summary>): sin el triángulo del navegador
 const RENGLON_DESPLEGABLE = "flex cursor-pointer list-none items-center gap-3 hover:bg-muted/50 [&::-webkit-details-marker]:hidden"
 
+// Lo que se despliega abajo de un gasto o resumen arranca alineado con el nombre:
+// px-3 (12 px) + el cuadradito del día (32 px) + gap-3 (12 px) = 56 px = pl-14
+const SANGRIA = "pl-14"
+
 // El día en un cuadradito a la izquierda; "?" si al resumen todavía le falta el día
 function Dia({ dia }) {
   return (
     <div
       className={cn(
-        "flex size-10 shrink-0 flex-col items-center justify-center rounded-lg text-sm font-semibold tabular-nums",
+        "flex size-8 shrink-0 items-center justify-center rounded-md text-sm font-semibold tabular-nums",
         dia === null ? "bg-amber-100 text-amber-800" : "bg-muted"
       )}
       aria-label={dia === null ? "Sin día de vencimiento" : `Vence el ${dia}`}
@@ -36,40 +41,74 @@ function Dia({ dia }) {
   )
 }
 
-// La flechita que gira al desplegar; va pegada a la última palabra del nombre
-function Flechita() {
+// La flechita que gira al desplegar. Cada <details> tiene su grupo (group / group/resumen),
+// por eso la clase que la hace girar viene de afuera.
+function Flechita({ girar = "group-open:rotate-180" }) {
   return (
-    <ChevronDown
-      className="inline size-4 align-[-2px] text-muted-foreground transition-transform group-open:rotate-180"
-      aria-hidden="true"
-    />
+    <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", girar)} aria-hidden="true" />
   )
 }
 
-// El monto que cuenta de un gasto: en pesos, o en dólares con su equivalente en pesos abajo
-function MontoDelItem({ item, dolarDelMes }) {
-  const monto = montoDelItem(item)
-  if (item.moneda !== "USD") {
-    return <p className="font-medium whitespace-nowrap tabular-nums">{formatearPesos(monto)}</p>
-  }
-  const enPesos = montoEnPesos(item, dolarDelMes)
+// Un renglón compacto de dos líneas: nombre y monto arriba; detalle y estado abajo, en letra chica.
+// El nombre puede ocupar hasta 2 líneas (line-clamp-2): cortarlo escondía cuál gasto era
+// ("Resumen Merca…"). El detalle sí se corta con "…" (truncate): es información de apoyo.
+function Renglon({ nombre, flechita, monto, detalle, derechaAbajo }) {
   return (
-    <>
-      <p className="font-medium whitespace-nowrap tabular-nums">{formatearDolares(monto)}</p>
-      {enPesos !== null && <p className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">{formatearPesos(enPesos)}</p>}
-    </>
+    <div className="min-w-0 flex-1">
+      <div className="flex items-center gap-2">
+        <p className="flex min-w-0 flex-1 items-center gap-1 font-medium leading-tight">
+          <span className="line-clamp-2 break-words">{nombre}</span>
+          {flechita}
+        </p>
+        <p className="shrink-0 font-medium whitespace-nowrap tabular-nums">{monto}</p>
+      </div>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <p className="min-w-0 flex-1 truncate">{detalle}</p>
+        <div className="flex shrink-0 items-center gap-1.5">{derechaAbajo}</div>
+      </div>
+    </div>
   )
+}
+
+// Arriba va el monto en su moneda; si es en dólares, el equivalente en pesos va abajo, junto al estado
+function montoPrincipal(item) {
+  const monto = montoDelItem(item)
+  return item.moneda === "USD" ? formatearDolares(monto) : formatearPesos(monto)
+}
+
+function PesosDeLosDolares({ item, dolarDelMes }) {
+  if (item.moneda !== "USD") return null
+  const enPesos = montoEnPesos(item, dolarDelMes)
+  if (enPesos === null) return null
+  return <span className="whitespace-nowrap tabular-nums">{formatearPesos(enPesos)}</span>
+}
+
+// "Sauco · 100 % a Mauri" o "Paga Ina · $ 15.000 a Ina" (null si no tiene casa ni reparto).
+// Si lo paga otra persona, se aclara: ese gasto no suma en mis totales.
+// Es una función y no un componente: un componente que no dibuja nada igual cuenta como "algo"
+// para JuntarConPuntos, y dejaba un " ·" suelto al final.
+function reparto(item) {
+  const texto = describirReparto(item, item.moneda === "USD" ? formatearDolares : formatearPesos)
+  if (!texto) return null
+  return (
+    <span key="reparto" className="text-primary">
+      {texto}
+    </span>
+  )
+}
+
+// Junta los pedazos del detalle con " · ", salteando los vacíos
+function JuntarConPuntos({ partes }) {
+  const presentes = partes.filter(Boolean)
+  return presentes.map((parte, indice) => (
+    <Fragment key={indice}>
+      {indice > 0 && " · "}
+      {parte}
+    </Fragment>
+  ))
 }
 
 // Al cambiar el monto real o el pago (acá o desde otro dispositivo), el formulario arranca de nuevo
-// "Sauco · 100 % a Mauri" o "Paga Ina · $ 15.000 a Ina" (vacío si no tiene casa ni reparto).
-// Si lo paga otra persona, se aclara: ese gasto no suma en mis totales.
-function TextoReparto({ item, className }) {
-  const texto = describirReparto(item, item.moneda === "USD" ? formatearDolares : formatearPesos)
-  if (!texto) return null
-  return <p className={cn("text-primary", className)}>{texto}</p>
-}
-
 function claveAcciones(item) {
   return `${item.id}-${item.montoReal}-${item.pagado}`
 }
@@ -81,19 +120,20 @@ function FilaGasto({ uid, mesId, vencimiento, dolarDelMes }) {
   return (
     <li>
       <details className="group">
-        <summary className={cn(RENGLON_DESPLEGABLE, "p-4")}>
+        <summary className={cn(RENGLON_DESPLEGABLE, "px-3 py-2")}>
           <Dia dia={vencimiento.dia} />
-          <div className="min-w-0 flex-1">
-            <p className="font-medium">
-              {item.nombre} <Flechita />
-            </p>
-            <p className="text-sm text-muted-foreground">{nombreMedioPago(item.medioPago)}</p>
-            <TextoReparto item={item} className="text-sm" />
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-            <MontoDelItem item={item} dolarDelMes={dolarDelMes} />
-            <EstadoChip estado={estadoDelItem(item)} />
-          </div>
+          <Renglon
+            nombre={item.nombre}
+            flechita={<Flechita />}
+            monto={montoPrincipal(item)}
+            detalle={<JuntarConPuntos partes={[nombreCortoMedioPago(item.medioPago), reparto(item)]} />}
+            derechaAbajo={
+              <>
+                <PesosDeLosDolares item={item} dolarDelMes={dolarDelMes} />
+                <EstadoChip estado={estadoDelItem(item)} chico />
+              </>
+            }
+          />
         </summary>
         <div className="border-t bg-muted/30 px-4 py-3">
           <AccionesGasto key={claveAcciones(item)} uid={uid} mesId={mesId} item={item} />
@@ -103,31 +143,37 @@ function FilaGasto({ uid, mesId, vencimiento, dolarDelMes }) {
   )
 }
 
+// "Cuota 9 de 12" (y "· la última" si termina este mes); null si no es una cuota
+function textoCuota(item) {
+  if (item.origen !== "compra") return null
+  return (
+    <span key="cuota">
+      Cuota {item.cuota} de {item.cuotas}
+      {item.cuota === item.cuotas && <span className="text-primary"> · la última</span>}
+    </span>
+  )
+}
+
 // Un gasto dentro de un resumen: se despliega para cargar su monto real (se paga con el resumen)
 function GastoDelResumen({ uid, mesId, item, dolarDelMes }) {
   return (
     <li>
       <details className="group">
-        <summary className={cn(RENGLON_DESPLEGABLE, "py-3 pr-4 pl-17")}>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">
-              {item.nombre} <Flechita />
-            </p>
-            {/* Las cuotas de una compra dicen cuál es: "cuota 9 de 12" */}
-            {item.origen === "compra" && (
-              <p className="text-xs text-muted-foreground">
-                Cuota {item.cuota} de {item.cuotas}
-                {item.cuota === item.cuotas && <span className="text-primary"> · la última</span>}
-              </p>
-            )}
-            <TextoReparto item={item} className="text-xs" />
-            <EstadoChip estado={estadoDelItem(item)} className="mt-1" />
-          </div>
-          <div className="shrink-0 text-right text-sm">
-            <MontoDelItem item={item} dolarDelMes={dolarDelMes} />
-          </div>
+        <summary className={cn(RENGLON_DESPLEGABLE, "py-2 pr-3 text-sm", SANGRIA)}>
+          <Renglon
+            nombre={item.nombre}
+            flechita={<Flechita />}
+            monto={montoPrincipal(item)}
+            detalle={<JuntarConPuntos partes={[textoCuota(item), reparto(item)]} />}
+            derechaAbajo={
+              <>
+                <PesosDeLosDolares item={item} dolarDelMes={dolarDelMes} />
+                <EstadoChip estado={estadoDelItem(item)} chico />
+              </>
+            }
+          />
         </summary>
-        <div className="pr-4 pb-3 pl-17">
+        <div className={cn("pr-4 pb-3", SANGRIA)}>
           <AccionesGasto key={claveAcciones(item)} uid={uid} mesId={mesId} item={item} conPago={false} />
         </div>
       </details>
@@ -135,43 +181,72 @@ function GastoDelResumen({ uid, mesId, item, dolarDelMes }) {
   )
 }
 
+// "17 gastos · Incluye US$ 38,12 · falta el día de vencimiento"
+function DetalleResumen({ vencimiento }) {
+  const cantidad = vencimiento.items.length
+  const dolares = dolaresDelResumen(vencimiento.items)
+  return (
+    <JuntarConPuntos
+      partes={[
+        cantidad === 1 ? "1 gasto" : `${cantidad} gastos`,
+        // Lo que hay que comprar en dólares (con dólares en cuenta no hay impuestos)
+        dolares > 0 && (
+          <span key="dolares">
+            Incluye <span className="font-medium text-foreground tabular-nums">{formatearDolares(dolares)}</span>
+          </span>
+        ),
+        vencimiento.dia === null && (
+          <span key="dia" className="text-amber-700">
+            falta el día de vencimiento
+          </span>
+        ),
+      ]}
+    />
+  )
+}
+
+// La etiqueta de la tarjeta con su color de marca ("BBVA" azul, "MP" amarillo).
+// El color va siempre con el nombre escrito: se entiende igual si no se distingue bien el color.
+function EtiquetaTarjeta({ color }) {
+  return (
+    <span
+      className="mr-1.5 inline-block rounded px-1 text-[10px] leading-4 font-bold tracking-wide"
+      style={{ backgroundColor: color.fondo, color: color.texto }}
+    >
+      {color.etiqueta}
+    </span>
+  )
+}
+
+// La franja de color a la izquierda del resumen. Es una sombra hacia adentro (inset) y no un borde:
+// un borde correría el contenido 4 px y dejaría de estar alineado con los demás renglones.
+function estiloFranja(color) {
+  return color ? { boxShadow: `inset 4px 0 0 ${color.fondo}` } : undefined
+}
+
 // Un resumen de tarjeta: un solo vencimiento que junta varios gastos.
 // Usa <details> del navegador: se despliega tocándolo, sin código extra.
 function FilaResumen({ uid, mesId, vencimiento, dolarDelMes }) {
   const totales = calcularTotalesMes(vencimiento.items, dolarDelMes)
-  const cantidad = vencimiento.items.length
-  const dolares = dolaresDelResumen(vencimiento.items)
+  const color = colorDeTarjeta(vencimiento.medioPago)
 
   return (
     <li>
       <details className="group/resumen">
-        <summary className={cn(RENGLON_DESPLEGABLE, "p-4")}>
+        <summary className={cn(RENGLON_DESPLEGABLE, "px-3 py-2")} style={estiloFranja(color)}>
           <Dia dia={vencimiento.dia} />
-          <div className="min-w-0 flex-1">
-            <p className="font-medium">
-              {vencimiento.nombre}{" "}
-              <ChevronDown
-                className="inline size-4 align-[-2px] text-muted-foreground transition-transform group-open/resumen:rotate-180"
-                aria-hidden="true"
-              />
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {cantidad === 1 ? "1 gasto" : `${cantidad} gastos`}
-              {vencimiento.dia === null && <span className="text-amber-700"> · falta el día de vencimiento</span>}
-            </p>
-            {/* Lo que hay que comprar en dólares (con dólares en cuenta no hay impuestos) */}
-            {dolares > 0 && (
-              <p className="text-sm text-muted-foreground">
-                Incluye <span className="font-medium whitespace-nowrap text-foreground tabular-nums">{formatearDolares(dolares)}</span>
-              </p>
-            )}
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-            <p className="font-medium whitespace-nowrap tabular-nums">
-              {formatearPesosYDolares(totales.total, totales.sinConvertir.total)}
-            </p>
-            <EstadoChip estado={vencimiento.estado} />
-          </div>
+          <Renglon
+            nombre={vencimiento.nombre}
+            flechita={<Flechita girar="group-open/resumen:rotate-180" />}
+            monto={formatearPesosYDolares(totales.total, totales.sinConvertir.total)}
+            detalle={
+              <>
+                {color && <EtiquetaTarjeta color={color} />}
+                <DetalleResumen vencimiento={vencimiento} />
+              </>
+            }
+            derechaAbajo={<EstadoChip estado={vencimiento.estado} chico />}
+          />
         </summary>
 
         <div className="border-t bg-muted/30 px-4 py-3">
@@ -186,7 +261,7 @@ function FilaResumen({ uid, mesId, vencimiento, dolarDelMes }) {
         {/* Separados en Fijos, Cuotas y Otros consumos, cada grupo con su título */}
         {agruparGastosDelResumen(vencimiento.items).map((grupo) => (
           <section key={grupo.id} aria-label={grupo.titulo} className="border-t bg-muted/30">
-            <h3 className="pt-3 pr-4 pb-1 pl-17 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <h3 className={cn("pt-2 pr-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase", SANGRIA)}>
               {grupo.titulo}
             </h3>
             <ul className="divide-y">
