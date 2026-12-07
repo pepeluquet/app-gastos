@@ -16,6 +16,10 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
     "Deshacer pago" (`deshacerPagoConTarjeta`) lo saca de los dos lados.
   - "Medio de pago de este mes" en un gasto de cuenta ofrece solo cuentas.
   - Probado: camuzzi Sauco (y deshecho), y con meses de prueba 2030-01/02 el caso con el mes siguiente ya creado (borrados).
+  - Datos (2026-12-07, pedido de Pepe): **claro, autocredito y utn** pasaron a Cuenta MP en Gastos fijos (no se debitan solos
+    de la tarjeta: Pepe elige cada mes cómo pagarlos). En diciembre, los claro y autocredito del Resumen MP (los de noviembre)
+    pasaron a gastos sueltos "claro (de noviembre)" y "autocredito (de noviembre)"; se agregaron claro y autocredito de
+    diciembre en Cuenta MP (Estimado) y la utn de diciembre pasó a Cuenta MP. La "UTN" del Resumen MP es la de noviembre.
 - **Medio de pago del mes y "Guardar monto" (unido a `main` y publicado el 2026-12-07):**
   - **Bug:** el campo "Monto real" arrancaba vacío con el estimado en gris (placeholder); al tocar "Guardar monto"
     se guardaba vacío y el gasto seguía en Estimado. Ahora arranca escrito (`textoInicialDelMonto` en `accionesMes.js`).
