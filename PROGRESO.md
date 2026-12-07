@@ -5,8 +5,9 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 ## Dónde estamos (2026-12-07)
 
 - **Limpieza (rama `limpieza-reglas-y-progreso`, 2026-12-07):** se sacó de `firestore.rules` la regla general con
-  comodín (+ 2 tests) y se actualizó este archivo. **Falta:** publicar las reglas (`npm run publicar:reglas`, cuando
-  Pepe lo pida), probar que la app sigue leyendo y guardando, y unir a `main`.
+  comodín (+ 2 tests) y se actualizó este archivo. Reglas **publicadas** el 2026-12-07 (Pepe lo pidió). Probado:
+  Mes, Fijos, Cuotas, Resúmenes, Anual e Inversiones leen sin errores de permisos. Las reglas de escritura de
+  las 7 colecciones no cambiaron. **Falta:** unir a `main` y subir a GitHub.
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
