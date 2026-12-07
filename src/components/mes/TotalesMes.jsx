@@ -1,6 +1,19 @@
 import { Fragment } from "react"
+import { EtiquetaTarjeta } from "@/components/MedioDePago"
 import { formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
+import { colorDeTarjeta } from "@/lib/gastoFijo"
 import { calcularTotalesMes, nombreDelResumen } from "@/lib/mes"
+
+// La sigla con el color de la tarjeta, igual que en la lista de vencimientos
+function MarcaTarjeta({ medioPago }) {
+  const color = colorDeTarjeta(medioPago)
+  if (!color) return null
+  return (
+    <span className="mr-1.5">
+      <EtiquetaTarjeta color={color} />
+    </span>
+  )
+}
 
 // Un total: en pesos y, si el mes no tiene cotización, con los dólares sueltos al lado
 function Dato({ titulo, pesos, dolares, destacado = false }) {
@@ -43,6 +56,7 @@ export function TotalesMes({ items, dolarDelMes }) {
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 border-t pt-3 text-sm">
           {tarjetas.map(([medioPago, total]) => (
             <p key={medioPago}>
+              <MarcaTarjeta medioPago={medioPago} />
               <span className="text-muted-foreground">{nombreDelResumen(medioPago)}:</span>{" "}
               <span className="font-medium tabular-nums">{formatearPesos(total)}</span>
             </p>

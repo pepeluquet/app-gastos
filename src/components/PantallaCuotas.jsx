@@ -7,7 +7,7 @@ import { estadoDeCompra, ordenarCompras } from "@/lib/compra"
 import { proyeccionCuotas, totalDeLaProyeccion } from "@/lib/cuotas"
 import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
 import { mesActual, nombreMes } from "@/lib/fechas"
-import { nombreMedioPago } from "@/lib/gastoFijo"
+import { MedioDePago } from "@/components/MedioDePago"
 import { describirReparto } from "@/lib/repartoFormulario"
 import { cn } from "@/lib/utils"
 
@@ -46,7 +46,7 @@ function FilaCompra({ compra, mesHoy }) {
             )}
           </p>
           <p className="text-sm text-muted-foreground">
-            {nombreMedioPago(compra.tarjeta)} · {compra.categoria}
+            <MedioDePago id={compra.tarjeta} /> · {compra.categoria}
             {compra.reparto && (
               <span className="text-primary">
                 {" · "}
@@ -101,8 +101,8 @@ function Proyeccion({ compras, dolarTarjeta, mesHoy }) {
                 {tarjetas.length === 0 && <p className="text-sm text-muted-foreground">Sin cuotas</p>}
                 {/* Cada tarjeta en su renglón: en el celular no se corta "Mercado Pago" por la mitad */}
                 {tarjetas.map(([tarjeta, { pesos, dolares }]) => (
-                  <p key={tarjeta} className="text-sm text-muted-foreground">
-                    {nombreMedioPago(tarjeta).replace("Tarjeta ", "")}:{" "}
+                  <p key={tarjeta} className="mt-1 text-sm text-muted-foreground">
+                    <MedioDePago id={tarjeta} />{" "}
                     <span className="whitespace-nowrap tabular-nums">{formatearPesosYDolares(pesos, dolares)}</span>
                   </p>
                 ))}
