@@ -8,6 +8,16 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
   comodín (+ 2 tests) y se actualizó este archivo. Reglas **publicadas** el 2026-12-07 (Pepe lo pidió). Probado:
   Mes, Fijos, Cuotas, Resúmenes, Anual e Inversiones leen sin errores de permisos. Las reglas de escritura de
   las 7 colecciones no cambiaron. `main` coincide con lo publicado.
+- **Vencimientos compactos y colores de tarjetas (unido a `main` y publicado el 2026-12-07):** pedido de Pepe
+  (había que bajar mucho y costaba buscar un gasto).
+  - Cada renglón en 2 líneas (componente `Renglon` en `ListaVencimientos.jsx`): nombre y monto arriba;
+    "Cuenta MP · 50 % a Ina" y el estado (`EstadoChip chico`) abajo. Renglón de 80 → 56 px; lista principal
+    de diciembre 838 → 530 px en el celular. El nombre puede ocupar 2 líneas (cortarlo escondía "Resumen Merca…").
+  - `nombreCortoMedioPago` ("Cuenta MP") y `colorDeTarjeta` en `gastoFijo.js` (+ tests, con uno de contraste WCAG).
+  - Resúmenes de tarjeta: franja a la izquierda (`boxShadow inset`, no corre el contenido) y etiqueta
+    "BBVA" (blanco sobre `#001391`) o "MP" (negro sobre `#FFE600`). CLAUDE.md: "sin azul, salvo la Tarjeta BBVA".
+  - Ideas que quedaron: extender la franja a los gastos de adentro del resumen abierto; usar los colores en
+    Fijos, Cuotas y los totales de arriba; un buscador en Vencimientos.
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
