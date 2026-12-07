@@ -113,6 +113,7 @@ describe("firestore.rules acepta los pagos con tarjeta (pagoConTarjeta.js)", () 
   it("los gastos del mes pueden tener conTarjeta, revisado por tienePagoConTarjetaValido", () => {
     expect(reglas).toContain("'conTarjeta']))")
     expect(reglas).toContain("&& tienePagoConTarjetaValido(item)")
-    expect(reglas).toContain("esTarjeta(item.conTarjeta) && item.pagado == true && !esTarjeta(item.medioPago)")
+    expect(reglas).toContain("esTarjeta(item.conTarjeta) && item.pagado == true")
+    expect(reglas).toContain("(!esTarjeta(item.medioPago) || item.medioPago == item.conTarjeta)")
   })
 })

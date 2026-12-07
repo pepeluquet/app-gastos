@@ -7,8 +7,14 @@ import { esTarjeta } from "@/lib/mes"
 // Los campos son los mismos que los de un gasto fijo, así que se validan con prepararGastoFijo.
 // La diferencia: el monto ya es el real (es un gasto que ya pasó o ya se sabe cuánto es)
 // y se puede marcar como pagado al cargarlo (salvo con tarjeta: se paga con su resumen).
+//
+// Con tarjeta, "resumen" dice en qué resumen entra:
+//   "siguiente" (lo normal): una compra de hoy se paga con el resumen del mes que viene. Se guarda con
+//     conTarjeta (ver pagoConTarjeta.js): no suma en este mes y entra sola al resumen del siguiente;
+//   "este": entra al resumen de este mes (ej. algo que se cargó tarde y ya vino en el resumen).
+// Solo si lo pago yo: lo que paga otra persona no entra en mis resúmenes.
 
-export const FORMULARIO_SUELTO_VACIO = { ...FORMULARIO_VACIO, pagado: true }
+export const FORMULARIO_SUELTO_VACIO = { ...FORMULARIO_VACIO, pagado: true, resumen: "siguiente" }
 
 // Recibe los textos del formulario y devuelve { item, errores } (item null si hay errores)
 export function prepararGastoSuelto(formulario) {
@@ -16,17 +22,21 @@ export function prepararGastoSuelto(formulario) {
   if (!gasto) return { item: null, errores }
 
   const { diaVencimiento, montoEstimado, ...resto } = gasto
-  return {
-    item: {
-      origen: "manual",
-      ...resto,
-      montoEstimado,
-      montoReal: montoEstimado,
-      vence: diaVencimiento,
-      pagado: !esTarjeta(gasto.medioPago) && Boolean(formulario.pagado),
-    },
-    errores: {},
+  const base = { origen: "manual", ...resto, montoEstimado, montoReal: montoEstimado, vence: diaVencimiento }
+  const loPagoYo = (gasto.pagaQuien ?? "yo") === "yo"
+
+  if (esTarjeta(gasto.medioPago)) {
+    // Compra con tarjeta para el resumen del mes que viene: queda hecha (pagada) con conTarjeta
+    if (formulario.resumen !== "este" && loPagoYo) {
+      return { item: { ...base, pagado: true, conTarjeta: gasto.medioPago }, errores: {} }
+    }
+    return { item: { ...base, pagado: false }, errores: {} }
   }
+  // Un gasto de cuenta que ya se había pagado con tarjeta (botón "Pagué con…") lo sigue estando
+  if (formulario.conTarjeta && formulario.pagado && loPagoYo) {
+    return { item: { ...base, pagado: true, conTarjeta: formulario.conTarjeta }, errores: {} }
+  }
+  return { item: { ...base, pagado: Boolean(formulario.pagado) }, errores: {} }
 }
 
 // Lo inverso: un gasto suelto guardado → los textos del formulario, para editarlo.
@@ -36,6 +46,10 @@ export function itemAFormulario(item) {
     ...gastoAFormulario({ ...item, diaVencimiento: item.vence }),
     monto: centavosATexto(item.montoReal ?? item.montoEstimado),
     pagado: Boolean(item.pagado),
+    // Con tarjeta: si tiene conTarjeta, va al resumen siguiente; si no, al de este mes
+    resumen: esTarjeta(item.medioPago) && !item.conTarjeta ? "este" : "siguiente",
+    // Un gasto de cuenta pagado con tarjeta guarda con cuál, para no perderlo al editar
+    ...(item.conTarjeta && !esTarjeta(item.medioPago) ? { conTarjeta: item.conTarjeta } : {}),
   }
 }
 

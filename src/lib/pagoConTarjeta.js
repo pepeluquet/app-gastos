@@ -73,3 +73,21 @@ export function gastosConTarjetaDelMesAnterior(itemsMesAnterior, mesId) {
   if (pagados.length === 0) return []
   return pagados.map((item) => ({ id: idEnElResumen(item), ...gastoEnElResumenSiguiente(item, mesAnterior(mesId)) }))
 }
+
+// Lo que este mes se cargó a una tarjeta y entra en el resumen del mes que viene (todo lo que tiene
+// conTarjeta: compras con tarjeta y gastos de cuenta pagados con tarjeta), separado por tarjeta.
+// Devuelve [{ tarjeta, nombre, items, total, dolares }] en el orden de las tarjetas, sin las vacías.
+// total: los pesos (los dólares se pasan con el dólar del mes; si no hay, van aparte en dolares).
+export function comprasConTarjetaDelMes(items, dolarDelMes, montoEnPesos) {
+  return TARJETAS.map((tarjeta) => {
+    const deLaTarjeta = items.filter((item) => item.conTarjeta === tarjeta.id)
+    let total = 0
+    let dolares = 0
+    for (const item of deLaTarjeta) {
+      const pesos = montoEnPesos(item, dolarDelMes)
+      if (pesos === null) dolares += item.montoReal ?? item.montoEstimado
+      else total += pesos
+    }
+    return { tarjeta: tarjeta.id, nombre: tarjeta.nombre, items: deLaTarjeta, total, dolares }
+  }).filter((grupo) => grupo.items.length > 0)
+}
