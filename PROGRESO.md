@@ -4,6 +4,18 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
+- **Pagar con tarjeta un gasto de cuenta (rama `pagar-con-tarjeta`, 2026-12-07; reglas publicadas, falta unir y publicar la app):**
+  - Cómo lo lleva Pepe: el resumen de una tarjeta trae compras del mes ANTERIOR, ya hechas. Ej.: "pague camuzzi con tarjeta"
+    en el resumen MP de diciembre es el camuzzi de noviembre; el de diciembre es otro, todavía sin pagar.
+  - Corrección de datos: se devolvieron como estaban camuzzi Duraznillo/Sauco y utn (Estimado, su medio de siempre) y se
+    volvieron a crear "pague camuzzi con tarjeta" ($ 160.597,55) y "UTN" ($ 111.000) en el Resumen MP.
+  - Botones "Pagué con Tarjeta MP / BBVA" en los gastos de cuenta (`src/lib/pagoConTarjeta.js` + tests): el gasto queda
+    pagado con `conTarjeta`; no suma en mis totales del mes (`cuentaEnMisTotales` en `mes.js`, también en el anual) pero sí
+    para Mauri e Ina. El mes siguiente entra al resumen como "camuzzi sauco (de diciembre)", sin reparto, con id fijo
+    `con-tarjeta-{id}`: al momento si ese mes existe (transacción `pagarConTarjeta` en `useMes.js`), si no, al prepararlo.
+    "Deshacer pago" (`deshacerPagoConTarjeta`) lo saca de los dos lados.
+  - "Medio de pago de este mes" en un gasto de cuenta ofrece solo cuentas.
+  - Probado: camuzzi Sauco (y deshecho), y con meses de prueba 2030-01/02 el caso con el mes siguiente ya creado (borrados).
 - **Medio de pago del mes y "Guardar monto" (unido a `main` y publicado el 2026-12-07):**
   - **Bug:** el campo "Monto real" arrancaba vacío con el estimado en gris (placeholder); al tocar "Guardar monto"
     se guardaba vacío y el gasto seguía en Estimado. Ahora arranca escrito (`textoInicialDelMonto` en `accionesMes.js`).
