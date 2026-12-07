@@ -57,10 +57,16 @@ export function textoInicialDelMonto(item) {
   return centavosATexto(item.montoReal ?? item.montoEstimado)
 }
 
-// Los medios de pago a los que se puede pasar un gasto de este mes.
-// Las cuotas de una compra no: van siempre con la tarjeta de la compra.
+// Los medios de pago a los que se puede pasar un gasto de este mes:
+// - las cuotas de una compra, ninguno: van siempre con la tarjeta de la compra;
+// - un gasto de cuenta, solo otra cuenta: si se paga con tarjeta, pasa al resumen del mes siguiente
+//   (eso lo hacen los botones de pagoConTarjeta.js, no este cambio);
+// - un gasto que ya está en un resumen, cualquiera (ej. corregir la tarjeta, o que se pagó desde una cuenta);
+// - un gasto ya pagado con tarjeta, ninguno (primero hay que deshacer el pago).
 export function mediosPosibles(item) {
-  return item.origen === "compra" ? [] : MEDIOS_DE_PAGO
+  if (item.origen === "compra" || item.conTarjeta) return []
+  const esDeTarjeta = MEDIOS_DE_PAGO.some((medio) => medio.id === item.medioPago && medio.tipo === "tarjeta")
+  return esDeTarjeta ? MEDIOS_DE_PAGO : MEDIOS_DE_PAGO.filter((medio) => medio.tipo === "cuenta")
 }
 
 // Cambiar con qué se paga un gasto solo en este mes (ej. camuzzi con la Tarjeta MP en vez de la cuenta).

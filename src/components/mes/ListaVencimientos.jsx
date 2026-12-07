@@ -111,7 +111,7 @@ function JuntarConPuntos({ partes }) {
 
 // Al cambiar el monto real o el pago (acá o desde otro dispositivo), el formulario arranca de nuevo
 function claveAcciones(item) {
-  return `${item.id}-${item.montoReal}-${item.pagado}`
+  return `${item.id}-${item.montoReal}-${item.pagado}-${item.conTarjeta}`
 }
 
 // Un gasto que se paga desde una cuenta: es un vencimiento propio.
@@ -129,7 +129,15 @@ function FilaGasto({ uid, mesId, vencimiento, dolarDelMes, deIna = false }) {
             nombre={item.nombre}
             flechita={<Flechita />}
             monto={montoPrincipal(item)}
-            detalle={<JuntarConPuntos partes={[nombreCortoMedioPago(item.medioPago), reparto(item)]} />}
+            detalle={
+              <JuntarConPuntos
+                partes={[
+                  // Pagado con tarjeta: se aclara, porque ya no sale de la cuenta (va al resumen siguiente)
+                  item.conTarjeta ? `Con ${nombreCortoMedioPago(item.conTarjeta)} → resumen siguiente` : nombreCortoMedioPago(item.medioPago),
+                  reparto(item),
+                ]}
+              />
+            }
             derechaAbajo={
               <>
                 <PesosDeLosDolares item={item} dolarDelMes={dolarDelMes} />

@@ -4,7 +4,7 @@ import { Selector } from "@/components/CamposFormulario"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { actualizarItem, actualizarVariosItems, guardarDiaResumen } from "@/hooks/useMes"
+import { actualizarItem, actualizarVariosItems, deshacerPagoConTarjeta, guardarDiaResumen, pagarConTarjeta } from "@/hooks/useMes"
 import {
   cambiosAlDeshacerPago,
   cambiosAlCambiarMedio,
@@ -17,7 +17,10 @@ import {
   textoInicialDelMonto,
 } from "@/lib/accionesMes"
 import { centavosATexto, formatearDolares, formatearPesos } from "@/lib/dinero"
+import { nombreMes } from "@/lib/fechas"
+import { nombreCortoMedioPago } from "@/lib/gastoFijo"
 import { esGastoSuelto } from "@/lib/gastoSuelto"
+import { cambiosAlPagarConTarjeta, mesDelResumen, puedePagarseConTarjeta, tarjetasParaPagar } from "@/lib/pagoConTarjeta"
 
 const ERROR_AL_GUARDAR = "No se pudo guardar. Revisá tu conexión y probá de nuevo."
 
@@ -80,6 +83,29 @@ function AccionesDelMonto({ uid, mesId, item, conPago = true, ignorarPagado = fa
   const idCampo = `monto-real-${item.id}`
   const formatear = item.moneda === "USD" ? formatearDolares : formatearPesos
 
+  // Pagado con tarjeta: va al resumen del mes siguiente. Deshacer lo saca de ahí también.
+  if (item.pagado && item.conTarjeta && !ignorarPagado) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="text-sm text-muted-foreground">
+          Pagado con {nombreCortoMedioPago(item.conTarjeta)}: {formatear(item.montoReal ?? item.montoEstimado)}. Va al
+          resumen de {nombreMes(mesDelResumen(mesId))}.
+        </p>
+        {conPago && (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={guardando}
+            onClick={() => guardar(() => deshacerPagoConTarjeta(uid, mesId, item))}
+          >
+            {guardando ? "Guardando…" : "Deshacer pago"}
+          </Button>
+        )}
+        <MensajeError error={error} />
+      </div>
+    )
+  }
+
   if (item.pagado && !ignorarPagado) {
     return (
       <div className="flex flex-wrap items-center gap-3">
@@ -123,6 +149,14 @@ function AccionesDelMonto({ uid, mesId, item, conPago = true, ignorarPagado = fa
     guardar(() => actualizarItem(uid, mesId, item.id, cambiosAlPagar({ ...item, montoReal: centavos })))
   }
 
+  // Pagar con tarjeta usa lo escrito, igual que "Marcar pagado"
+  function pagarConLaTarjeta(tarjeta) {
+    const centavos = leerMonto()
+    if (centavos === undefined) return
+    const cambios = cambiosAlPagarConTarjeta(item, tarjeta, centavos)
+    if (cambios) guardar(() => pagarConTarjeta(uid, mesId, item, cambios))
+  }
+
   return (
     <form onSubmit={guardarMonto} noValidate>
       <Label htmlFor={idCampo}>Monto real</Label>
@@ -151,6 +185,25 @@ function AccionesDelMonto({ uid, mesId, item, conPago = true, ignorarPagado = fa
       <p className="mt-1 text-xs text-muted-foreground">
         Estimado: {formatear(item.montoEstimado)}. Si está bien, tocá Guardar. Borralo para volver a Estimado.
       </p>
+      {conPago && puedePagarseConTarjeta(item) && (
+        <div className="mt-3">
+          <p className="text-sm">¿Lo pagaste con tarjeta? Pasa al resumen de {nombreMes(mesDelResumen(mesId))}:</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {tarjetasParaPagar().map((tarjeta) => (
+              <Button
+                key={tarjeta.id}
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={guardando}
+                onClick={() => pagarConLaTarjeta(tarjeta.id)}
+              >
+                Pagué con {tarjeta.corto}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
       <MensajeError id={`${idCampo}-error`} error={error} />
     </form>
   )

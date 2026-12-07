@@ -4,6 +4,7 @@ import {
   armarMes,
   armarVencimientos,
   calcularTotalesMes,
+  cuentaEnMisTotales,
   dolaresDelResumen,
   esItemMostrable,
   esServicioDeCasa,
@@ -510,5 +511,42 @@ describe("lo que paga Ina", () => {
     expect(resultado.map((v) => v.id)).toEqual(["p", "s", "c"])
     expect(resultado[0]).toEqual({ tipo: "gasto", id: "p", nombre: "patente Kicks", dia: 5, item: patente })
     expect(resultado[2].dia).toBe(null)
+  })
+})
+
+describe("gastos pagados con tarjeta (conTarjeta)", () => {
+  const camuzzi = {
+    id: "abc",
+    origen: "plantilla",
+    gastoFijoId: "f1",
+    nombre: "camuzzi sauco",
+    categoria: "Servicios",
+    moneda: "ARS",
+    montoEstimado: 7829930,
+    montoReal: 8000000,
+    vence: 12,
+    medioPago: "cuenta-bbva",
+    pagado: true,
+    conTarjeta: "tarjeta-mp",
+  }
+
+  it("no suman en mis totales del mes", () => {
+    expect(cuentaEnMisTotales(camuzzi)).toBe(false)
+    expect(cuentaEnMisTotales({ ...camuzzi, conTarjeta: undefined })).toBe(true)
+    expect(calcularTotalesMes([camuzzi], 152500).total).toBe(0)
+  })
+
+  it("el mes siguiente entran al resumen de esa tarjeta, con id fijo", () => {
+    const { items } = armarMes({ mesId: "2027-01", gastosFijos: [], dolarTarjeta: null, itemsMesAnterior: [camuzzi] })
+    expect(items).toEqual([
+      expect.objectContaining({
+        id: "con-tarjeta-abc",
+        origen: "manual",
+        nombre: "camuzzi sauco (de diciembre)",
+        medioPago: "tarjeta-mp",
+        montoReal: 8000000,
+      }),
+    ])
+    expect(calcularTotalesMes(items, 152500).total).toBe(8000000)
   })
 })

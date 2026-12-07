@@ -1,6 +1,7 @@
 import { cuotasDelMes } from "@/lib/cuotas"
 import { dolaresAPesos } from "@/lib/dinero"
 import { MEDIOS_DE_PAGO, MONEDAS } from "@/lib/gastoFijo"
+import { gastosConTarjetaDelMesAnterior } from "@/lib/pagoConTarjeta"
 
 // Cálculos de un mes. Cada gasto del mes ("item") guarda dos datos de su avance:
 //   montoReal: null mientras no se sabe el monto real, o los centavos cuando ya llegó la factura;
@@ -42,6 +43,7 @@ export function montoEnPesos(item, dolarDelMes) {
 // Así la pantalla puede mostrar "$ 40.000 + US$ 13,26" en vez de esconder los dólares.
 // Los gastos que paga otra persona (pagaQuien Ina o Mauri) no salen de mi bolsillo:
 // no se suman acá. Cuentan en el resumen con esa persona (ver repartos.js).
+// Los pagados con tarjeta (conTarjeta) tampoco: se suman el mes siguiente, en el resumen.
 export function calcularTotalesMes(items, dolarDelMes) {
   const totales = {
     total: 0,
@@ -53,7 +55,7 @@ export function calcularTotalesMes(items, dolarDelMes) {
   }
 
   for (const item of items) {
-    if (!loPagoYo(item)) continue
+    if (!cuentaEnMisTotales(item)) continue
     const pesos = montoEnPesos(item, dolarDelMes)
     if (pesos === null) {
       const dolares = montoDelItem(item)
@@ -77,6 +79,12 @@ export function calcularTotalesMes(items, dolarDelMes) {
 // Si pagaQuien falta, es un gasto de antes de la Etapa 6: lo pagaba yo
 export function loPagoYo(item) {
   return (item.pagaQuien ?? "yo") === "yo"
+}
+
+// Lo que suma en mis totales del mes (y en el anual): lo que pago yo, salvo lo que pagué con
+// tarjeta un gasto de cuenta (conTarjeta): esa plata sale el mes siguiente, con el resumen.
+export function cuentaEnMisTotales(item) {
+  return loPagoYo(item) && !item.conTarjeta
 }
 
 // Los gastos que paga Ina van aparte en la pantalla del mes: no salen de mi bolsillo,
@@ -242,7 +250,9 @@ function soloLosQueTienen(origen, campos) {
 // - los cobros fijos activos que no se destildaron (cobrosExcluidos = ids) se copian al mes,
 //   así el historial no cambia si después se actualiza el alquiler; cobradoMauri arranca en false;
 // - el dólar de tarjeta de hoy queda guardado como el del mes (null si todavía no se cargó);
-// - los días de vencimiento de los resúmenes se copian del mes anterior, si existe.
+// - los días de vencimiento de los resúmenes se copian del mes anterior, si existe;
+// - los gastos de cuenta que el mes anterior se pagaron con tarjeta entran al resumen de esa tarjeta
+//   (ver pagoConTarjeta.js). Vienen con un id fijo: "id" no es un campo, es el id del documento.
 // Devuelve los datos listos para guardar; la fecha de creación la pone Firestore al guardar.
 export function armarMes({
   mesId,
@@ -290,7 +300,8 @@ export function armarMes({
       ...soloLosQueTienen(compra, ["reparto"]),
     }))
 
-  const items = [...deLaPlantilla, ...cuotas]
+  const conTarjeta = gastosConTarjetaDelMesAnterior(itemsMesAnterior, mesId)
+  const items = [...deLaPlantilla, ...cuotas, ...conTarjeta]
 
   return {
     mes: {

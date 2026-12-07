@@ -108,3 +108,11 @@ describe("firestore.rules coincide con cuentaIna.js", () => {
     expect(reglas).toContain(`movimiento.nota.size() <= ${LARGO_MAXIMO_NOTA}`)
   })
 })
+
+describe("firestore.rules acepta los pagos con tarjeta (pagoConTarjeta.js)", () => {
+  it("los gastos del mes pueden tener conTarjeta, revisado por tienePagoConTarjetaValido", () => {
+    expect(reglas).toContain("'conTarjeta']))")
+    expect(reglas).toContain("&& tienePagoConTarjetaValido(item)")
+    expect(reglas).toContain("esTarjeta(item.conTarjeta) && item.pagado == true && !esTarjeta(item.medioPago)")
+  })
+})

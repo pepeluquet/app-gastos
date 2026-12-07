@@ -1,4 +1,5 @@
-import { addDoc, collection, deleteDoc, deleteField, doc, FieldPath, getDoc, onSnapshot, runTransaction, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore"
+import { addDoc, collection, deleteDoc, deleteField, doc, FieldPath, getDoc, onSnapshot, runTransaction, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore"
+import { gastoEnElResumenSiguiente, idEnElResumen, mesDelResumen } from "@/lib/pagoConTarjeta"
 import { useEffect, useState } from "react"
 import { db } from "@/lib/firebase"
 import { mesAnterior } from "@/lib/fechas"
@@ -112,9 +113,10 @@ export function armarYGuardarMes(
     })
 
     transaccion.set(referenciaMes(uid, mesId), { ...mes, creadoEl: serverTimestamp() })
-    for (const item of items) {
-      // doc() sin id le pide a Firestore un id nuevo para cada gasto
-      transaccion.set(doc(referenciaItems(uid, mesId)), item)
+    for (const { id, ...item } of items) {
+      // doc() sin id le pide a Firestore un id nuevo para cada gasto. Los que pasan con tarjeta
+      // del mes anterior traen id fijo (ver pagoConTarjeta.js).
+      transaccion.set(id ? doc(referenciaItems(uid, mesId), id) : doc(referenciaItems(uid, mesId)), item)
     }
   })
 }
@@ -139,6 +141,29 @@ export async function mesesQueExisten(uid, mesIds) {
 
 // ── Acciones sobre el mes ──────────────────────────────────────────────
 // Reciben los cambios ya preparados por las funciones de src/lib/accionesMes.js.
+
+// Pagar con tarjeta un gasto de cuenta (ver pagoConTarjeta.js), todo junto en una transacción:
+// el gasto de este mes queda pagado con la tarjeta y, si el mes siguiente ya existe, el gasto
+// entra a su resumen. Si el mes siguiente todavía no existe, lo agrega "Preparar mes siguiente".
+export function pagarConTarjeta(uid, mesId, item, cambios) {
+  const mesDelResumenId = mesDelResumen(mesId)
+  return runTransaction(db, async (transaccion) => {
+    const siguiente = await transaccion.get(referenciaMes(uid, mesDelResumenId))
+    transaccion.update(doc(referenciaItems(uid, mesId), item.id), cambios)
+    if (siguiente.exists()) {
+      const gasto = gastoEnElResumenSiguiente({ ...item, ...cambios }, mesId)
+      transaccion.set(doc(referenciaItems(uid, mesDelResumenId), idEnElResumen(item)), gasto)
+    }
+  })
+}
+
+// Deshacer el pago con tarjeta: el gasto vuelve a sin pagar (con su monto) y sale del resumen siguiente
+export function deshacerPagoConTarjeta(uid, mesId, item) {
+  return runTransaction(db, async (transaccion) => {
+    transaccion.update(doc(referenciaItems(uid, mesId), item.id), { pagado: false, conTarjeta: deleteField() })
+    transaccion.delete(doc(referenciaItems(uid, mesDelResumen(mesId)), idEnElResumen(item)))
+  })
+}
 
 // Cambia campos de un gasto del mes (monto real, pagado)
 export function actualizarItem(uid, mesId, itemId, cambios) {
