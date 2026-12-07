@@ -16,8 +16,14 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
   - `nombreCortoMedioPago` ("Cuenta MP") y `colorDeTarjeta` en `gastoFijo.js` (+ tests, con uno de contraste WCAG).
   - Resúmenes de tarjeta: franja a la izquierda (`boxShadow inset`, no corre el contenido) y etiqueta
     "BBVA" (blanco sobre `#001391`) o "MP" (negro sobre `#FFE600`). CLAUDE.md: "sin azul, salvo la Tarjeta BBVA".
-  - Ideas que quedaron: extender la franja a los gastos de adentro del resumen abierto; usar los colores en
-    Fijos, Cuotas y los totales de arriba; un buscador en Vencimientos.
+  - Ideas que quedaron: extender la franja a los gastos de adentro del resumen abierto; un buscador en Vencimientos.
+- **Colores en toda la app (unido a `main` y publicado el 2026-12-07):** pedido de Pepe.
+  - Paso 1: `src/components/MedioDePago.jsx` con `EtiquetaTarjeta` (sacada de `ListaVencimientos`) y `MedioDePago`
+    (tarjetas con color, cuentas como texto). Usado en Fijos (lista y tabla), Cuotas (lista y proyección),
+    totales del mes y Preparar mes. Los formularios no: el desplegable del navegador no admite colores.
+  - Paso 2: `src/lib/colores.js` (+ tests de contraste): `PastillaCategoria` en Fijos y Cuotas; "Falta pagar"
+    ámbar suave y "Pagado" verde suave; en Resúmenes, Mauri violeta e Ina frambuesa, y cada casa con el color
+    de su persona. Decisiones anotadas en CLAUDE.md (Diseño).
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.

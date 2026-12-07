@@ -6,6 +6,7 @@ import { EncabezadoMes } from "@/components/EncabezadoMes"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { guardarCobradoMauri, useMes } from "@/hooks/useMes"
 import { cobrosDelMes } from "@/lib/cobroFijo"
+import { colorDeCasa, colorDePersona } from "@/lib/colores"
 import { direccionDelMes, direccionDeResumenes } from "@/lib/direcciones"
 import { formatearPesos } from "@/lib/dinero"
 import { esMesValido, mesActual } from "@/lib/fechas"
@@ -38,6 +39,24 @@ function Renglon({ nombre, detalle, monto, signo = "" }) {
         {formatearPesos(monto)}
       </p>
     </li>
+  )
+}
+
+// Una tarjeta con el color de la persona (o de la casa): franja al costado y título con fondo suave.
+// La franja es un borde: acá todas las tarjetas lo llevan, así que quedan alineadas entre sí.
+function TarjetaConColor({ color, titulo, children }) {
+  return (
+    <div
+      className={cn("overflow-hidden rounded-lg border bg-card", color && "border-l-4")}
+      style={color ? { borderLeftColor: color.fuerte } : undefined}
+    >
+      {titulo && (
+        <p className="px-4 py-2 font-medium" style={color ? { backgroundColor: color.suave } : undefined}>
+          {titulo}
+        </p>
+      )}
+      {children}
+    </div>
   )
 }
 
@@ -80,8 +99,7 @@ function ServiciosPorCasa({ items, dolarDelMes }) {
     <Seccion titulo="Servicios por casa">
       <div className="grid gap-4 md:grid-cols-2">
         {casas.map((casa) => (
-          <div key={casa.casa} className="rounded-lg border bg-card">
-            <p className="px-4 pt-3 font-medium">{casa.nombre}</p>
+          <TarjetaConColor key={casa.casa} color={colorDeCasa(casa.casa)} titulo={casa.nombre}>
             {casa.items.length === 0 ? (
               <p className="px-4 py-3 text-sm text-muted-foreground">Sin gastos este mes.</p>
             ) : (
@@ -95,7 +113,7 @@ function ServiciosPorCasa({ items, dolarDelMes }) {
             <div className="px-4 empty:hidden">
               <AvisoSinDolar items={casa.sinDolar} />
             </div>
-          </div>
+          </TarjetaConColor>
         ))}
       </div>
     </Seccion>
@@ -126,7 +144,7 @@ function ACobrarleAMauri({ uid, mesId, mes, items }) {
       {!hayAlgo ? (
         <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">Este mes no hay nada para cobrarle a Mauri.</p>
       ) : (
-        <div className="rounded-lg border bg-card">
+        <TarjetaConColor color={colorDePersona("mauri")}>
           <ul className="divide-y">
             {resumen.cobros.map((cobro) => (
               <Renglon key={cobro.nombre} nombre={cobro.nombre} monto={cobro.monto} />
@@ -170,7 +188,7 @@ function ACobrarleAMauri({ uid, mesId, mes, items }) {
           <div className="px-4 pb-3 empty:hidden">
             <AvisoSinDolar items={resumen.sinDolar} />
           </div>
-        </div>
+        </TarjetaConColor>
       )}
     </Seccion>
   )
@@ -180,8 +198,7 @@ function ACobrarleAMauri({ uid, mesId, mes, items }) {
 function ColumnaIna({ titulo, filas }) {
   const total = filas.reduce((suma, { monto }) => suma + monto, 0)
   return (
-    <div className="rounded-lg border bg-card">
-      <p className="px-4 pt-3 font-medium">{titulo}</p>
+    <TarjetaConColor color={colorDePersona("ina")} titulo={titulo}>
       {filas.length === 0 ? (
         <p className="px-4 py-3 text-sm text-muted-foreground">Nada este mes.</p>
       ) : (
@@ -192,7 +209,7 @@ function ColumnaIna({ titulo, filas }) {
         </ul>
       )}
       <RenglonTotal texto="Total" monto={total} />
-    </div>
+    </TarjetaConColor>
   )
 }
 

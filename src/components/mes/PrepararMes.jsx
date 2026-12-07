@@ -9,7 +9,7 @@ import { armarYGuardarMes, MesYaArmadoError, useMes } from "@/hooks/useMes"
 import { cuotasDelMes } from "@/lib/cuotas"
 import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
 import { mesAnterior, nombreMes } from "@/lib/fechas"
-import { nombreMedioPago } from "@/lib/gastoFijo"
+import { MedioDePago } from "@/components/MedioDePago"
 import { armarMes, calcularTotalesMes, proponerGastosDelMes } from "@/lib/mes"
 import { describirReparto, nombrePersona } from "@/lib/repartoFormulario"
 import { MENSAJE_SIN_CONEXION } from "@/lib/conexion"
@@ -42,6 +42,17 @@ function RenglonConCasilla({ tildado, onCambiar, titulo, detalle, moneda, monto,
         </div>
       </label>
     </li>
+  )
+}
+
+// "Vence el 10 · [Tarjeta BBVA] · 50 % Ina": con nodos y no un texto unido, para que la tarjeta lleve su color
+function DetalleGastoFijo({ gastoFijo }) {
+  const reparto = describirReparto(gastoFijo, gastoFijo.moneda === "USD" ? formatearDolares : formatearPesos)
+  return (
+    <>
+      Vence el {gastoFijo.diaVencimiento} · <MedioDePago id={gastoFijo.medioPago} />
+      {reparto && ` · ${reparto}`}
+    </>
   )
 }
 
@@ -169,13 +180,7 @@ export function PrepararMes({ uid, mesId }) {
                 tildado={!excluidos.has(gastoFijo.id)}
                 onCambiar={(tildado) => cambiarEnSet(setExcluidos)(gastoFijo.id, tildado)}
                 titulo={gastoFijo.nombre}
-                detalle={[
-                  `Vence el ${gastoFijo.diaVencimiento}`,
-                  nombreMedioPago(gastoFijo.medioPago),
-                  describirReparto(gastoFijo, gastoFijo.moneda === "USD" ? formatearDolares : formatearPesos),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                detalle={<DetalleGastoFijo gastoFijo={gastoFijo} />}
                 moneda={gastoFijo.moneda}
                 monto={montoEstimado}
                 nota={origenMonto === "mes-anterior" ? `real de ${nombreMesAnterior}` : "de la plantilla"}
@@ -195,7 +200,12 @@ export function PrepararMes({ uid, mesId }) {
                 tildado={!cuotasExcluidas.has(compra.id)}
                 onCambiar={(tildado) => cambiarEnSet(setCuotasExcluidas)(compra.id, tildado)}
                 titulo={compra.descripcion}
-                detalle={`Cuota ${numero} de ${compra.cuotas}${esLaUltima ? " (la última)" : ""} · ${nombreMedioPago(compra.tarjeta)}`}
+                detalle={
+                  <>
+                    Cuota {numero} de {compra.cuotas}
+                    {esLaUltima && " (la última)"} · <MedioDePago id={compra.tarjeta} />
+                  </>
+                }
                 moneda={compra.moneda}
                 monto={compra.montoCuota}
                 nota="por cuota"

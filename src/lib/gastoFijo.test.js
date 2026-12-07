@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { colorDeTarjeta, FORMULARIO_VACIO, gastoAFormulario, nombreCortoMedioPago, nombreMedioPago, prepararGastoFijo } from"./gastoFijo"
+import { contraste } from "./colores"
+import { colorDeTarjeta, FORMULARIO_VACIO, gastoAFormulario, nombreCortoMedioPago, nombreMedioPago, prepararGastoFijo } from "./gastoFijo"
 
 // Lo que llega del formulario: todo es texto, tal como lo escribió el usuario
 const formularioValido = {
@@ -160,21 +161,6 @@ describe("nombreCortoMedioPago", () => {
     expect(nombreCortoMedioPago("efectivo")).toBe("efectivo")
   })
 })
-
-// Contraste entre dos colores según WCAG (pautas de accesibilidad web): de 1 (iguales) a 21 (negro y blanco).
-// Para letra chica se pide 4.5 o más.
-function luminancia(hex) {
-  const [r, g, b] = [1, 3, 5].map((inicio) => {
-    const canal = parseInt(hex.slice(inicio, inicio + 2), 16) / 255
-    return canal <= 0.03928 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-function contraste(hex1, hex2) {
-  const [clara, oscura] = [luminancia(hex1), luminancia(hex2)].sort((a, b) => b - a)
-  return (clara + 0.05) / (oscura + 0.05)
-}
 
 describe("colorDeTarjeta", () => {
   it("da los colores de cada tarjeta, con su etiqueta", () => {

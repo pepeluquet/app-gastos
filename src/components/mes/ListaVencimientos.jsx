@@ -3,6 +3,7 @@ import { Fragment } from "react"
 import { AccionesGasto, AccionesResumen } from "@/components/mes/AccionesMes"
 import { EstadoChip } from "@/components/mes/EstadoChip"
 import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
+import { EtiquetaTarjeta } from "@/components/MedioDePago"
 import { colorDeTarjeta, nombreCortoMedioPago } from "@/lib/gastoFijo"
 import {
   agruparGastosDelResumen,
@@ -207,17 +208,6 @@ function DetalleResumen({ vencimiento }) {
 
 // La etiqueta de la tarjeta con su color de marca ("BBVA" azul, "MP" amarillo).
 // El color va siempre con el nombre escrito: se entiende igual si no se distingue bien el color.
-function EtiquetaTarjeta({ color }) {
-  return (
-    <span
-      className="mr-1.5 inline-block rounded px-1 text-[10px] leading-4 font-bold tracking-wide"
-      style={{ backgroundColor: color.fondo, color: color.texto }}
-    >
-      {color.etiqueta}
-    </span>
-  )
-}
-
 // La franja de color a la izquierda del resumen. Es una sombra hacia adentro (inset) y no un borde:
 // un borde correría el contenido 4 px y dejaría de estar alineado con los demás renglones.
 function estiloFranja(color) {
@@ -241,7 +231,7 @@ function FilaResumen({ uid, mesId, vencimiento, dolarDelMes }) {
             monto={formatearPesosYDolares(totales.total, totales.sinConvertir.total)}
             detalle={
               <>
-                {color && <EtiquetaTarjeta color={color} />}
+                {color && <span className="mr-1.5"><EtiquetaTarjeta color={color} /></span>}
                 <DetalleResumen vencimiento={vencimiento} />
               </>
             }

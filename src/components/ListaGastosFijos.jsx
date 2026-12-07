@@ -2,7 +2,9 @@ import { Link, useNavigate } from "react-router"
 import { useConfig } from "@/hooks/useConfig"
 import { useGastosFijos } from "@/hooks/useGastosFijos"
 import { dolaresAPesos, formatearDolares, formatearPesos } from "@/lib/dinero"
-import { calcularTotalFijos, nombreMedioPago, ordenarGastosFijos } from "@/lib/gastoFijo"
+import { MedioDePago } from "@/components/MedioDePago"
+import { PastillaCategoria } from "@/components/PastillaCategoria"
+import { calcularTotalFijos, ordenarGastosFijos } from "@/lib/gastoFijo"
 import { describirReparto } from "@/lib/repartoFormulario"
 import { cn } from "@/lib/utils"
 
@@ -70,7 +72,7 @@ function ListaCelular({ gastos, dolarTarjeta }) {
                 {!gasto.activo && <EtiquetaDesactivado />}
               </p>
               <p className="text-sm text-muted-foreground">
-                {gasto.categoria} · {nombreMedioPago(gasto.medioPago)} · vence el {gasto.diaVencimiento}
+                <PastillaCategoria categoria={gasto.categoria} /> · <MedioDePago id={gasto.medioPago} /> · vence el {gasto.diaVencimiento}
               </p>
               {textoReparto(gasto) && <p className="text-sm text-primary">{textoReparto(gasto)}</p>}
             </div>
@@ -118,8 +120,10 @@ function TablaComputadora({ gastos, dolarTarjeta }) {
               {!gasto.activo && <EtiquetaDesactivado />}
               {textoReparto(gasto) && <p className="text-xs font-normal text-primary">{textoReparto(gasto)}</p>}
             </td>
-            <td className="px-4 py-3">{gasto.categoria}</td>
-            <td className="whitespace-nowrap px-4 py-3">{nombreMedioPago(gasto.medioPago)}</td>
+            <td className="px-4 py-3">
+              <PastillaCategoria categoria={gasto.categoria} />
+            </td>
+            <td className="whitespace-nowrap px-4 py-3"><MedioDePago id={gasto.medioPago} /></td>
             <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{montoOriginal(gasto)}</td>
             <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-muted-foreground">
               {equivalenteEnPesos(gasto, dolarTarjeta) ?? (gasto.moneda === "USD" ? "—" : "")}

@@ -30,7 +30,13 @@ El dueño es Christian ("Pepe"). Está aprendiendo a programar: explicá cada ca
 - Colores de las tarjetas (decisión de Pepe, 2026-12-07): **Tarjeta BBVA azul `#001391`** y **Tarjeta Mercado Pago
   amarillo `#FFE600`**, en `MEDIOS_DE_PAGO` (`src/lib/gastoFijo.js`). Se usan de fondo (franja y etiqueta), nunca como
   color de letra: el amarillo sobre blanco no se lee. Las cuentas no llevan color.
-- Estados con color: Estimado (gris), Pendiente (ámbar), Pagado (verde).
+- Estados con color: Estimado (gris), Pendiente (ámbar), Pagado (verde). Los totales del mes usan lo mismo:
+  "Falta pagar" en ámbar suave y "Pagado" en verde suave.
+- Colores con significado (2026-12-07), en `src/lib/colores.js`: cada color dice algo, no es adorno.
+  - Categorías: pastilla con el color del gráfico anual, suave (`fondoDeCategoria`).
+  - Personas: **Ina frambuesa `#e11d48`**, **Mauri violeta `#7c3aed`** (franja y título suave en Resúmenes).
+    Cada casa lleva el color de quien la comparte: Sauco → Mauri, Duraznillo → Ina.
+  - Los fondos suaves se arman con `mezclarConBlanco` y tienen test de contraste (letra 4,5 o más).
 - Todo en español de Argentina.
 
 ## Formato de dinero
