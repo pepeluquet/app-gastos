@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { FORMULARIO_VACIO, gastoAFormulario, nombreMedioPago, prepararGastoFijo } from "./gastoFijo"
+import { FORMULARIO_VACIO, gastoAFormulario, nombreCortoMedioPago, nombreMedioPago, prepararGastoFijo } from"./gastoFijo"
 
 // Lo que llega del formulario: todo es texto, tal como lo escribió el usuario
 const formularioValido = {
@@ -145,5 +145,18 @@ describe("nombreMedioPago", () => {
     expect(nombreMedioPago("tarjeta-bbva")).toBe("Tarjeta BBVA")
     expect(nombreMedioPago("cuenta-bbva")).toBe("Cuenta BBVA")
     expect(nombreMedioPago("cuenta-mp")).toBe("Cuenta Mercado Pago")
+  })
+})
+
+describe("nombreCortoMedioPago", () => {
+  it("abrevia Mercado Pago como MP, para los renglones chicos", () => {
+    expect(nombreCortoMedioPago("tarjeta-bbva")).toBe("Tarjeta BBVA")
+    expect(nombreCortoMedioPago("tarjeta-mp")).toBe("Tarjeta MP")
+    expect(nombreCortoMedioPago("cuenta-mp")).toBe("Cuenta MP")
+    expect(nombreCortoMedioPago("cuenta-bbva")).toBe("Cuenta BBVA")
+  })
+
+  it("si el medio no existe, muestra el id tal cual", () => {
+    expect(nombreCortoMedioPago("efectivo")).toBe("efectivo")
   })
 })

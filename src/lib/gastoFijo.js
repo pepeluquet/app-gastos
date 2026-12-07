@@ -7,11 +7,12 @@ export const MONEDAS = ["ARS", "USD"]
 
 // En Firestore se guarda el id (no el nombre), así se puede cambiar el nombre
 // que se muestra sin tener que corregir todos los gastos ya guardados.
+// "corto" es para los renglones chicos de la lista del mes, donde el nombre completo no entra.
 export const MEDIOS_DE_PAGO = [
-  { id: "tarjeta-bbva", nombre: "Tarjeta BBVA", tipo: "tarjeta" },
-  { id: "tarjeta-mp", nombre: "Tarjeta Mercado Pago", tipo: "tarjeta" },
-  { id: "cuenta-mp", nombre: "Mercado Pago", tipo: "cuenta" },
-  { id: "cuenta-bbva", nombre: "BBVA", tipo: "cuenta" },
+  { id: "tarjeta-bbva", nombre: "Tarjeta BBVA", corto: "Tarjeta BBVA", tipo: "tarjeta" },
+  { id: "tarjeta-mp", nombre: "Tarjeta Mercado Pago", corto: "Tarjeta MP", tipo: "tarjeta" },
+  { id: "cuenta-mp", nombre: "Mercado Pago", corto: "Cuenta MP", tipo: "cuenta" },
+  { id: "cuenta-bbva", nombre: "BBVA", corto: "Cuenta BBVA", tipo: "cuenta" },
 ]
 
 const LARGO_MAXIMO_NOMBRE = 60
@@ -102,6 +103,10 @@ export function nombreMedioPago(id) {
   const medio = MEDIOS_DE_PAGO.find((m) => m.id === id)
   if (!medio) return id
   return medio.tipo === "cuenta" ? `Cuenta ${medio.nombre}` : medio.nombre
+}
+
+export function nombreCortoMedioPago(id) {
+  return MEDIOS_DE_PAGO.find((m) => m.id === id)?.corto ?? id
 }
 
 // Revisa que un gasto leído de Firestore tenga lo mínimo para mostrarlo y sumarlo.
