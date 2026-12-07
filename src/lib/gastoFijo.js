@@ -8,9 +8,24 @@ export const MONEDAS = ["ARS", "USD"]
 // En Firestore se guarda el id (no el nombre), así se puede cambiar el nombre
 // que se muestra sin tener que corregir todos los gastos ya guardados.
 // "corto" es para los renglones chicos de la lista del mes, donde el nombre completo no entra.
+// "color": solo las tarjetas, con el color de cada marca, para reconocerlas de un vistazo.
+// El amarillo de Mercado Pago no se lee como letra sobre blanco: los colores se usan de fondo
+// (etiqueta y franja), y "texto" es la letra que se lee bien encima de ese fondo.
 export const MEDIOS_DE_PAGO = [
-  { id: "tarjeta-bbva", nombre: "Tarjeta BBVA", corto: "Tarjeta BBVA", tipo: "tarjeta" },
-  { id: "tarjeta-mp", nombre: "Tarjeta Mercado Pago", corto: "Tarjeta MP", tipo: "tarjeta" },
+  {
+    id: "tarjeta-bbva",
+    nombre: "Tarjeta BBVA",
+    corto: "Tarjeta BBVA",
+    tipo: "tarjeta",
+    color: { fondo: "#001391", texto: "#FFFFFF", etiqueta: "BBVA" },
+  },
+  {
+    id: "tarjeta-mp",
+    nombre: "Tarjeta Mercado Pago",
+    corto: "Tarjeta MP",
+    tipo: "tarjeta",
+    color: { fondo: "#FFE600", texto: "#1C1B18", etiqueta: "MP" },
+  },
   { id: "cuenta-mp", nombre: "Mercado Pago", corto: "Cuenta MP", tipo: "cuenta" },
   { id: "cuenta-bbva", nombre: "BBVA", corto: "Cuenta BBVA", tipo: "cuenta" },
 ]
@@ -107,6 +122,11 @@ export function nombreMedioPago(id) {
 
 export function nombreCortoMedioPago(id) {
   return MEDIOS_DE_PAGO.find((m) => m.id === id)?.corto ?? id
+}
+
+// { fondo, texto, etiqueta } de una tarjeta; null para las cuentas (no llevan color)
+export function colorDeTarjeta(id) {
+  return MEDIOS_DE_PAGO.find((m) => m.id === id)?.color ?? null
 }
 
 // Revisa que un gasto leído de Firestore tenga lo mínimo para mostrarlo y sumarlo.

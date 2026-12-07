@@ -3,7 +3,7 @@ import { Fragment } from "react"
 import { AccionesGasto, AccionesResumen } from "@/components/mes/AccionesMes"
 import { EstadoChip } from "@/components/mes/EstadoChip"
 import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
-import { nombreCortoMedioPago } from "@/lib/gastoFijo"
+import { colorDeTarjeta, nombreCortoMedioPago } from "@/lib/gastoFijo"
 import {
   agruparGastosDelResumen,
   armarVencimientos,
@@ -205,21 +205,46 @@ function DetalleResumen({ vencimiento }) {
   )
 }
 
+// La etiqueta de la tarjeta con su color de marca ("BBVA" azul, "MP" amarillo).
+// El color va siempre con el nombre escrito: se entiende igual si no se distingue bien el color.
+function EtiquetaTarjeta({ color }) {
+  return (
+    <span
+      className="mr-1.5 inline-block rounded px-1 text-[10px] leading-4 font-bold tracking-wide"
+      style={{ backgroundColor: color.fondo, color: color.texto }}
+    >
+      {color.etiqueta}
+    </span>
+  )
+}
+
+// La franja de color a la izquierda del resumen. Es una sombra hacia adentro (inset) y no un borde:
+// un borde correría el contenido 4 px y dejaría de estar alineado con los demás renglones.
+function estiloFranja(color) {
+  return color ? { boxShadow: `inset 4px 0 0 ${color.fondo}` } : undefined
+}
+
 // Un resumen de tarjeta: un solo vencimiento que junta varios gastos.
 // Usa <details> del navegador: se despliega tocándolo, sin código extra.
 function FilaResumen({ uid, mesId, vencimiento, dolarDelMes }) {
   const totales = calcularTotalesMes(vencimiento.items, dolarDelMes)
+  const color = colorDeTarjeta(vencimiento.medioPago)
 
   return (
     <li>
       <details className="group/resumen">
-        <summary className={cn(RENGLON_DESPLEGABLE, "px-3 py-2")}>
+        <summary className={cn(RENGLON_DESPLEGABLE, "px-3 py-2")} style={estiloFranja(color)}>
           <Dia dia={vencimiento.dia} />
           <Renglon
             nombre={vencimiento.nombre}
             flechita={<Flechita girar="group-open/resumen:rotate-180" />}
             monto={formatearPesosYDolares(totales.total, totales.sinConvertir.total)}
-            detalle={<DetalleResumen vencimiento={vencimiento} />}
+            detalle={
+              <>
+                {color && <EtiquetaTarjeta color={color} />}
+                <DetalleResumen vencimiento={vencimiento} />
+              </>
+            }
             derechaAbajo={<EstadoChip estado={vencimiento.estado} chico />}
           />
         </summary>
