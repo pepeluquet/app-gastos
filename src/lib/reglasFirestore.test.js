@@ -73,6 +73,25 @@ describe("firestore.rules está bien armado", () => {
   it("las llaves que abren y cierran están parejas", () => {
     expect(reglas.split("{").length).toBe(reglas.split("}").length)
   })
+
+  // Una regla como match /{coleccion}/{documento=**} deja escribir cualquier colección sin validar.
+  // Sin ella, todo lo que no tiene su regla queda negado.
+  it("no tiene reglas con comodín que abran cualquier colección", () => {
+    expect(reglas).not.toMatch(/match \/\{\w+\}\/\{\w+=\*\*\}/)
+  })
+
+  // Como lo que no tiene regla queda negado, una colección nueva sin regla haría fallar la app.
+  it("cada colección que usa la app tiene su regla", () => {
+    const hooks = import.meta.glob("../hooks/*.js", { query: "?raw", import: "default", eager: true })
+    const codigo = Object.values(hooks).join("\n")
+    const colecciones = new Set(
+      [...codigo.matchAll(/(?:collection|doc)\([^)]*?"usuarios", uid, "(\w+)"/g)].map((encontrada) => encontrada[1])
+    )
+    expect(colecciones.size).toBeGreaterThan(0)
+    for (const coleccion of colecciones) {
+      expect(reglas, `falta la regla de "${coleccion}"`).toMatch(new RegExp(`match /${coleccion}/`))
+    }
+  })
 })
 
 describe("firestore.rules coincide con inversiones.js", () => {

@@ -276,13 +276,8 @@ service cloud.firestore {
         allow create, update: if esElDueno() && esMovimientoInaValido(request.resource.data);
       }
 
-      // Las demás colecciones todavía sin validar: se ajustan en su etapa.
-      // Ojo: si dos reglas coinciden con un documento, alcanza con que UNA lo permita.
-      // Por eso se excluyen las ya validadas: si no, esta regla saltearía sus validaciones.
-      match /{coleccion}/{documento=**} {
-        allow read, write: if esElDueno()
-          && !(coleccion in ['plantilla', 'config', 'meses', 'compras', 'cobrosFijos', 'inversiones', 'cuentaIna']);
-      }
+      // No hay regla general: una colección sin su propia regla queda negada.
+      // Para agregar una colección nueva, escribirle su regla con validación (un test lo avisa).
     }
   }
 }

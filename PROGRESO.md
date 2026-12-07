@@ -2,7 +2,11 @@
 
 Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al cerrar cada paso.
 
-## Dónde estamos (2026-12-06)
+## Dónde estamos (2026-12-07)
+
+- **Limpieza (rama `limpieza-reglas-y-progreso`, 2026-12-07):** se sacó de `firestore.rules` la regla general con
+  comodín (+ 2 tests) y se actualizó este archivo. **Falta:** publicar las reglas (`npm run publicar:reglas`, cuando
+  Pepe lo pida), probar que la app sigue leyendo y guardando, y unir a `main`.
 
 - **Etapa 1 (Base): terminada.** Unida a `main` y subida a GitHub.
 - **Etapa 2 (Gastos fijos): terminada.** Unida a `main` el 2026-12-05 y subida a GitHub.
@@ -128,9 +132,9 @@ Publicar (`firebase deploy`) solo cuando Pepe lo pida.
   (proyecto `app-gastos-pepe`). Scripts: `npm run publicar` (tests + build + hosting) y `npm run publicar:reglas`.
   Firebase ya tenía la sesión de Pepe iniciada. Prueba sin publicar (`--dry-run`) OK. Dirección: https://app-gastos-pepe.web.app
   Caché: todo `no-cache` salvo `assets/` (un año: sus nombres cambian en cada versión).
-- [ ] **E. Publicar e instalar:** publicada con `npm run publicar` el 2026-12-06 (Pepe lo pidió). Revisado: todas las
-  direcciones abren, sin errores, sin montos de la planilla adentro. Falta: instalar en el Android, probar el login
-  en la app instalada (si falla, pasar a `signInWithRedirect`) y el modo avión.
+- [x] **E. Publicar e instalar:** publicada con `npm run publicar` el 2026-12-06 (Pepe lo pidió). Revisado: todas las
+  direcciones abren, sin errores, sin montos de la planilla adentro. Instalada en el Android de Pepe con el login
+  funcionando (`signInWithPopup` alcanzó, no hizo falta `signInWithRedirect`).
 
 ### Etapa 8: pasos (plan aprobado el 2026-12-05)
 
@@ -384,7 +388,9 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 - **Dólar de tarjeta** guardado en centavos (ej. $ 1.525 → `152500`).
 - **Montos:** `textoACentavos` rechaza `1234.56` (punto como decimal es ambiguo); `1.234` = mil doscientos treinta y cuatro.
 - **`activo`** no lo pone `prepararGastoFijo`: se agrega al crear, así editar no reactiva un gasto desactivado.
-- **Reglas de Firestore:** solo el UID de Pepe. Las listas de categorías, monedas y medios están repetidas en `firestore.rules`; `src/lib/reglasFirestore.test.js` avisa si se desincronizan. Las reglas se publican **a mano** pegándolas en la consola (no hay Firebase CLI todavía).
+- **Reglas de Firestore:** solo el UID de Pepe. Las listas de categorías, monedas y medios están repetidas en `firestore.rules`; `src/lib/reglasFirestore.test.js` avisa si se desincronizan. Se publican con `npm run publicar:reglas` (Firebase CLI del proyecto), solo cuando Pepe lo pide.
+- **Sin regla general con comodín** (sacada el 2026-12-07): cada colección tiene su regla con validación y lo demás
+  queda negado. Una colección nueva necesita su regla; un test revisa que cada colección de `src/hooks/` la tenga.
 - **Fuente Inter** como paquete (`@fontsource-variable/inter`), para que funcione sin conexión en la PWA.
 - **`npx shadcn add` escribe mal el import de `cn`** (`from "cn"`) y agrega el paquete `cn` a package.json.
   Después de agregar un componente: corregir a `from "@/lib/utils"` y dejar package.json como estaba.
@@ -401,13 +407,15 @@ Diciembre 26 se arma en la app (está a medio pagar en la planilla). Los meses d
 2. `npm install`.
 3. Copiar `.env.example` como `.env.local` y completarlo con la config de la consola de Firebase
    (Configuración del proyecto → General → Tus apps → app web). `.env.local` no está en Git a propósito.
-4. `npm test` (tienen que pasar 225) y `npm run dev`.
+4. `npm test` (tienen que pasar 323) y `npm run dev`.
 5. Entrar con Google: la sesión es por navegador y por puerto, hay que volver a loguearse.
+6. Solo para publicar (`npm run publicar` / `npm run publicar:reglas`): `npx firebase login` una vez en esa compu.
+7. Usar la misma versión de Node en todas las compus: con un npm distinto, `npm install` reescribe `package-lock.json`
+   (ej. agrega o borra campos `libc`) sin que cambie nada de verdad.
 
 ## Pendientes anotados para más adelante
 
-- Actualizar Node a 24 LTS (Firebase pide >= 24.12; hoy funciona porque corre en el navegador).
-- Si el login falla en el celular o en la PWA, cambiar `signInWithPopup` por `signInWithRedirect`.
+- Actualizar Node a 24 LTS en la compu de la oficina (tiene 22.15; Firebase pide >= 24.12 y la de casa ya usa un npm más nuevo).
 - Tests automáticos de las reglas con el emulador de Firebase (requiere Java y Firebase CLI).
 - El aviso del linter en `src/components/ui/button.jsx` (only-export-components) es normal de shadcn: se deja.
 - Los errores `Cross-Origin-Opener-Policy` en la consola al loguearse vienen del popup de Google: inofensivos.
