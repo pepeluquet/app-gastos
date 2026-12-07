@@ -3,9 +3,12 @@ import {
   cambiosAlDeshacerPago,
   cambiosAlDeshacerPagoResumen,
   cambiosAlPagar,
+  cambiosAlCambiarMedio,
   cambiosAlPagarResumen,
+  mediosPosibles,
   prepararDiaResumen,
   prepararMontoReal,
+  textoInicialDelMonto,
 } from "./accionesMes"
 import { estadoDelItem } from "./mes"
 
@@ -83,5 +86,35 @@ describe("prepararDiaResumen", () => {
     for (const texto of ["0", "32", "", "8,5", "ocho"]) {
       expect(prepararDiaResumen(texto).error).toBeTruthy()
     }
+  })
+})
+
+describe("textoInicialDelMonto", () => {
+  it("arranca con el estimado si todavía no hay real", () => {
+    expect(textoInicialDelMonto(item())).toBe("38.800")
+  })
+
+  it("arranca con el real si ya está cargado", () => {
+    expect(textoInicialDelMonto(item({ montoReal: 4012345 }))).toBe("40.123,45")
+  })
+})
+
+describe("cambiar el medio de pago del mes", () => {
+  const gasto = item({ origen: "plantilla", medioPago: "cuenta-bbva" })
+
+  it("se puede pasar a cualquier medio", () => {
+    expect(mediosPosibles(gasto)).toHaveLength(4)
+    expect(cambiosAlCambiarMedio(gasto, "tarjeta-mp")).toEqual({ medioPago: "tarjeta-mp" })
+  })
+
+  it("no cambia nada si es el mismo o uno que no existe", () => {
+    expect(cambiosAlCambiarMedio(gasto, "cuenta-bbva")).toBe(null)
+    expect(cambiosAlCambiarMedio(gasto, "efectivo")).toBe(null)
+  })
+
+  it("las cuotas de una compra no se pueden cambiar", () => {
+    const cuota = item({ origen: "compra", medioPago: "tarjeta-bbva" })
+    expect(mediosPosibles(cuota)).toEqual([])
+    expect(cambiosAlCambiarMedio(cuota, "tarjeta-mp")).toBe(null)
   })
 })

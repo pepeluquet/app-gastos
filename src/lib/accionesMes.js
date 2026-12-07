@@ -1,4 +1,5 @@
-import { textoACentavos } from "@/lib/dinero"
+import { centavosATexto, textoACentavos } from "@/lib/dinero"
+import { MEDIOS_DE_PAGO } from "@/lib/gastoFijo"
 
 // Qué cambia en un gasto del mes con cada acción. Son funciones puras: reciben el gasto
 // (o lo que escribió el usuario) y devuelven los campos a guardar. Guardar lo hace useMes.js.
@@ -47,4 +48,26 @@ export function prepararDiaResumen(texto) {
   const dia = Number(limpio)
   if (dia < 1 || dia > 31) return { dia: null, error: "Escribí un día del 1 al 31." }
   return { dia, error: null }
+}
+
+// Con qué arranca escrito el campo "Monto real": el real si ya está, si no el estimado.
+// Antes arrancaba vacío con el estimado en gris (placeholder): parecía escrito, y al tocar
+// "Guardar monto" se guardaba vacío y el gasto quedaba en Estimado (pasó el 2026-12-07).
+export function textoInicialDelMonto(item) {
+  return centavosATexto(item.montoReal ?? item.montoEstimado)
+}
+
+// Los medios de pago a los que se puede pasar un gasto de este mes.
+// Las cuotas de una compra no: van siempre con la tarjeta de la compra.
+export function mediosPosibles(item) {
+  return item.origen === "compra" ? [] : MEDIOS_DE_PAGO
+}
+
+// Cambiar con qué se paga un gasto solo en este mes (ej. camuzzi con la Tarjeta MP en vez de la cuenta).
+// El gasto fijo no cambia: el mes siguiente vuelve al de siempre.
+// Devuelve null si no hay nada que cambiar o el medio no es válido para ese gasto.
+export function cambiosAlCambiarMedio(item, medioPago) {
+  if (medioPago === item.medioPago) return null
+  if (!mediosPosibles(item).some((medio) => medio.id === medioPago)) return null
+  return { medioPago }
 }
