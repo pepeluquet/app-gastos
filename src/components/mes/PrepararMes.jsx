@@ -11,6 +11,7 @@ import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/
 import { mesAnterior, nombreMes } from "@/lib/fechas"
 import { MedioDePago } from "@/components/MedioDePago"
 import { armarMes, calcularTotalesMes, proponerGastosDelMes } from "@/lib/mes"
+import { gastosConTarjetaDelMesAnterior } from "@/lib/pagoConTarjeta"
 import { describirReparto, nombrePersona } from "@/lib/repartoFormulario"
 import { MENSAJE_SIN_CONEXION } from "@/lib/conexion"
 
@@ -94,6 +95,8 @@ export function PrepararMes({ uid, mesId }) {
     (a, b) => a.compra.tarjeta.localeCompare(b.compra.tarjeta) || a.compra.descripcion.localeCompare(b.compra.descripcion, "es")
   )
   const terminan = cuotas.filter((cuota) => cuota.esLaUltima)
+  // Los gastos de cuenta que el mes anterior se pagaron con tarjeta: entran solos al resumen
+  const conTarjeta = gastosConTarjetaDelMesAnterior(anterior.items, mesId)
   const cobros = cobrosFijos.filter((cobro) => cobro.activo).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
 
   // Lo mismo que se va a guardar: así el total de acá y el del mes creado nunca dan distinto
@@ -210,6 +213,28 @@ export function PrepararMes({ uid, mesId }) {
                 monto={compra.montoCuota}
                 nota="por cuota"
               />
+            ))}
+          </ul>
+        </>
+      )}
+
+      {conTarjeta.length > 0 && (
+        <>
+          <h3 className="mt-4 mb-1 font-medium">Pagados con tarjeta en {nombreMesAnterior}</h3>
+          <p className="mb-2 text-sm text-muted-foreground">Entran solos al resumen de su tarjeta.</p>
+          <ul className="divide-y rounded-lg border bg-card">
+            {conTarjeta.map((gasto) => (
+              <li key={gasto.id} className="flex items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <p className="font-medium">{gasto.nombre}</p>
+                  <p className="text-sm text-muted-foreground">
+                    <MedioDePago id={gasto.medioPago} />
+                  </p>
+                </div>
+                <p className="shrink-0 font-medium whitespace-nowrap tabular-nums">
+                  {(gasto.moneda === "USD" ? formatearDolares : formatearPesos)(gasto.montoReal)}
+                </p>
+              </li>
             ))}
           </ul>
         </>

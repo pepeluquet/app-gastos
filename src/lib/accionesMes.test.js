@@ -102,9 +102,20 @@ describe("textoInicialDelMonto", () => {
 describe("cambiar el medio de pago del mes", () => {
   const gasto = item({ origen: "plantilla", medioPago: "cuenta-bbva" })
 
-  it("se puede pasar a cualquier medio", () => {
-    expect(mediosPosibles(gasto)).toHaveLength(4)
-    expect(cambiosAlCambiarMedio(gasto, "tarjeta-mp")).toEqual({ medioPago: "tarjeta-mp" })
+  it("un gasto de cuenta solo se pasa a otra cuenta (con tarjeta va al resumen siguiente)", () => {
+    expect(mediosPosibles(gasto).map((medio) => medio.id)).toEqual(["cuenta-mp", "cuenta-bbva"])
+    expect(cambiosAlCambiarMedio(gasto, "cuenta-mp")).toEqual({ medioPago: "cuenta-mp" })
+    expect(cambiosAlCambiarMedio(gasto, "tarjeta-mp")).toBe(null)
+  })
+
+  it("un gasto que ya está en un resumen se pasa a cualquier medio", () => {
+    const deTarjeta = { ...gasto, medioPago: "tarjeta-bbva" }
+    expect(mediosPosibles(deTarjeta)).toHaveLength(4)
+    expect(cambiosAlCambiarMedio(deTarjeta, "tarjeta-mp")).toEqual({ medioPago: "tarjeta-mp" })
+  })
+
+  it("un gasto ya pagado con tarjeta no cambia de medio", () => {
+    expect(mediosPosibles({ ...gasto, pagado: true, conTarjeta: "tarjeta-mp" })).toEqual([])
   })
 
   it("no cambia nada si es el mismo o uno que no existe", () => {

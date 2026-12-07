@@ -1,5 +1,5 @@
 import { CATEGORIAS } from "@/lib/gastoFijo"
-import { loPagoYo, montoDelItem, montoEnPesos } from "@/lib/mes"
+import { cuentaEnMisTotales, montoDelItem, montoEnPesos } from "@/lib/mes"
 
 // Cálculos del resumen anual: cuánto gasté por categoría, mes a mes.
 // "Gasto" es lo que salió de mi bolsillo: todo lo que pagué yo, con el monto completo
@@ -19,7 +19,7 @@ export function totalesDelMes(items, dolarDelMes) {
   let total = 0
   let sinConvertir = 0
   for (const item of items) {
-    if (!loPagoYo(item)) continue
+    if (!cuentaEnMisTotales(item)) continue
     const pesos = montoEnPesos(item, dolarDelMes)
     if (pesos === null) {
       sinConvertir += montoDelItem(item)

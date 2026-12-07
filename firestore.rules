@@ -191,6 +191,13 @@ service cloud.firestore {
         && item.vence == null;
     }
 
+    // Un gasto de cuenta pagado con tarjeta (src/lib/pagoConTarjeta.js): conTarjeta dice con cuál.
+    // Solo si está pagado y no es ya un gasto de tarjeta; el mes siguiente entra a ese resumen.
+    function tienePagoConTarjetaValido(item) {
+      return !('conTarjeta' in item)
+        || (esTarjeta(item.conTarjeta) && item.pagado == true && !esTarjeta(item.medioPago));
+    }
+
     // Un gasto del mes. El estado no se guarda: sale de montoReal (null = Estimado) y pagado.
     // Según de dónde viene (origen):
     //   plantilla → guarda de qué gasto fijo vino (gastoFijoId);
@@ -201,7 +208,8 @@ service cloud.firestore {
                           'montoReal', 'vence', 'medioPago', 'pagado'];
       return item.keys().hasAll(obligatorios)
         && item.keys().hasOnly(obligatorios.concat(['gastoFijoId', 'compraId', 'cuota', 'cuotas',
-                                                    'casa', 'pagaQuien', 'reparto']))
+                                                    'casa', 'pagaQuien', 'reparto', 'conTarjeta']))
+        && tienePagoConTarjetaValido(item)
         && tieneRepartoValido(item)
         && item.origen in ['plantilla', 'compra', 'manual']
         && (item.origen == 'plantilla') == ('gastoFijoId' in item)
