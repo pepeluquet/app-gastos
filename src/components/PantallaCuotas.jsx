@@ -8,6 +8,7 @@ import { proyeccionCuotas, totalDeLaProyeccion } from "@/lib/cuotas"
 import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
 import { mesActual, nombreMes } from "@/lib/fechas"
 import { MedioDePago } from "@/components/MedioDePago"
+import { PastillaCategoria } from "@/components/PastillaCategoria"
 import { describirReparto } from "@/lib/repartoFormulario"
 import { cn } from "@/lib/utils"
 
@@ -46,7 +47,7 @@ function FilaCompra({ compra, mesHoy }) {
             )}
           </p>
           <p className="text-sm text-muted-foreground">
-            <MedioDePago id={compra.tarjeta} /> · {compra.categoria}
+            <MedioDePago id={compra.tarjeta} /> <PastillaCategoria categoria={compra.categoria} />
             {compra.reparto && (
               <span className="text-primary">
                 {" · "}
