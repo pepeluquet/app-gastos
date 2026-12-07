@@ -1,16 +1,20 @@
 import { useState } from "react"
 import { Link } from "react-router"
+import { Selector } from "@/components/CamposFormulario"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { actualizarItem, actualizarVariosItems, guardarDiaResumen } from "@/hooks/useMes"
 import {
   cambiosAlDeshacerPago,
+  cambiosAlCambiarMedio,
   cambiosAlDeshacerPagoResumen,
   cambiosAlPagar,
   cambiosAlPagarResumen,
+  mediosPosibles,
   prepararDiaResumen,
   prepararMontoReal,
+  textoInicialDelMonto,
 } from "@/lib/accionesMes"
 import { centavosATexto, formatearDolares, formatearPesos } from "@/lib/dinero"
 import { esGastoSuelto } from "@/lib/gastoSuelto"
@@ -48,13 +52,16 @@ function MensajeError({ id, error }) {
 }
 
 // Acciones de un gasto: cargar el monto real y, si se paga suelto (cuenta), marcarlo pagado.
-// Los gastos de tarjeta se pagan con su resumen: ahí conPago es false.
+// Los gastos de tarjeta se pagan con su resumen: ahí conPago es false. Lo que paga Ina (deIna)
+// no se marca pagado ni cambia de medio: lo paga con su tarjeta. Solo se corrige el monto.
+// Los gastos de la plantilla pueden cambiar de medio de pago solo en este mes.
 // Los gastos sueltos (agregados a mano) además se pueden editar o borrar en su formulario.
-export function AccionesGasto(props) {
+export function AccionesGasto({ deIna = false, ...props }) {
   const { mesId, item } = props
   return (
     <>
-      <AccionesDelMonto {...props} />
+      <AccionesDelMonto {...props} conPago={deIna ? false : props.conPago} ignorarPagado={deIna} />
+      {!deIna && !esGastoSuelto(item) && mediosPosibles(item).length > 0 && <CambiarMedio {...props} />}
       {esGastoSuelto(item) && (
         <Link
           to={`/mes/${mesId}/gasto/${item.id}`}
@@ -67,13 +74,13 @@ export function AccionesGasto(props) {
   )
 }
 
-function AccionesDelMonto({ uid, mesId, item, conPago = true }) {
-  const [texto, setTexto] = useState(item.montoReal === null ? "" : centavosATexto(item.montoReal))
+function AccionesDelMonto({ uid, mesId, item, conPago = true, ignorarPagado = false }) {
+  const [texto, setTexto] = useState(() => textoInicialDelMonto(item))
   const { guardando, error, setError, guardar } = useGuardado()
   const idCampo = `monto-real-${item.id}`
   const formatear = item.moneda === "USD" ? formatearDolares : formatearPesos
 
-  if (item.pagado) {
+  if (item.pagado && !ignorarPagado) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-sm text-muted-foreground">Pagado: {formatear(item.montoReal ?? item.montoEstimado)}</p>
@@ -142,10 +149,37 @@ function AccionesDelMonto({ uid, mesId, item, conPago = true }) {
         )}
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Estimado: {formatear(item.montoEstimado)}. Vacío vuelve a Estimado.
+        Estimado: {formatear(item.montoEstimado)}. Si está bien, tocá Guardar. Borralo para volver a Estimado.
       </p>
       <MensajeError id={`${idCampo}-error`} error={error} />
     </form>
+  )
+}
+
+// Con qué se pagó este gasto este mes. Al elegir otro se guarda solo, y el gasto se muda
+// (ej. de un vencimiento suelto al resumen de la tarjeta).
+function CambiarMedio({ uid, mesId, item }) {
+  const { guardando, error, guardar } = useGuardado()
+  const idCampo = `medio-${item.id}`
+
+  function cambiar(evento) {
+    const cambios = cambiosAlCambiarMedio(item, evento.target.value)
+    if (cambios) guardar(() => actualizarItem(uid, mesId, item.id, cambios))
+  }
+
+  return (
+    <div className="mt-3">
+      <Label htmlFor={idCampo}>Medio de pago de este mes</Label>
+      <Selector id={idCampo} value={item.medioPago} onChange={cambiar} disabled={guardando} className="mt-2 w-56">
+        {mediosPosibles(item).map((medio) => (
+          <option key={medio.id} value={medio.id}>
+            {medio.corto}
+          </option>
+        ))}
+      </Selector>
+      <p className="mt-1 text-xs text-muted-foreground">El gasto fijo no cambia: el mes que viene vuelve al de siempre.</p>
+      <MensajeError error={error} />
+    </div>
   )
 }
 

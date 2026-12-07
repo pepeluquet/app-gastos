@@ -4,6 +4,16 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
+- **Medio de pago del mes y "Guardar monto" (rama `medio-de-pago-del-mes`, 2026-12-07; falta unir y publicar):**
+  - **Bug:** el campo "Monto real" arrancaba vacío con el estimado en gris (placeholder); al tocar "Guardar monto"
+    se guardaba vacío y el gasto seguía en Estimado. Ahora arranca escrito (`textoInicialDelMonto` en `accionesMes.js`).
+  - **Medio de pago de este mes:** selector en las acciones de cada gasto (no en cuotas ni gastos sueltos, que tienen su
+    formulario). Cambia solo el gasto del mes, no el fijo (`mediosPosibles`, `cambiosAlCambiarMedio` + tests).
+    Pedido de Pepe: camuzzi y UTN a veces se pagan con Tarjeta MP, Tarjeta BBVA o Cuenta MP.
+  - **Lo paga Ina:** sin estado ni "Marcar pagado" (lo paga con su tarjeta); solo se corrige el monto.
+  - **Datos de diciembre:** los dos camuzzi y la utn de la plantilla pasaron a Tarjeta MP con su monto real; se borraron
+    los renglones sueltos "pague camuzzi con tarjeta" ($ 160.597,55 = los dos camuzzi) y "UTN" (repetida).
+    El estimado de $ 227.009,66 del seguro Suran venía de noviembre ("sancor seguro autocred"); el real es $ 60.920,04.
 - **Limpieza (unida a `main` el 2026-12-07):** se sacó de `firestore.rules` la regla general con
   comodín (+ 2 tests) y se actualizó este archivo. Reglas **publicadas** el 2026-12-07 (Pepe lo pidió). Probado:
   Mes, Fijos, Cuotas, Resúmenes, Anual e Inversiones leen sin errores de permisos. Las reglas de escritura de

@@ -116,7 +116,9 @@ function claveAcciones(item) {
 
 // Un gasto que se paga desde una cuenta: es un vencimiento propio.
 // Tocándolo se despliegan sus acciones (monto real, marcar pagado).
-function FilaGasto({ uid, mesId, vencimiento, dolarDelMes }) {
+// deIna: lo paga Ina con su tarjeta. No lleva estado ni "Marcar pagado": solo el monto,
+// que es lo que cuenta para el saldo con ella.
+function FilaGasto({ uid, mesId, vencimiento, dolarDelMes, deIna = false }) {
   const { item } = vencimiento
   return (
     <li>
@@ -131,13 +133,19 @@ function FilaGasto({ uid, mesId, vencimiento, dolarDelMes }) {
             derechaAbajo={
               <>
                 <PesosDeLosDolares item={item} dolarDelMes={dolarDelMes} />
-                <EstadoChip estado={estadoDelItem(item)} chico />
+                {!deIna && <EstadoChip estado={estadoDelItem(item)} chico />}
               </>
             }
           />
         </summary>
         <div className="border-t bg-muted/30 px-4 py-3">
-          <AccionesGasto key={claveAcciones(item)} uid={uid} mesId={mesId} item={item} />
+          <AccionesGasto
+            key={claveAcciones(item)}
+            uid={uid}
+            mesId={mesId}
+            item={item}
+            deIna={deIna}
+          />
         </div>
       </details>
     </li>
@@ -327,7 +335,7 @@ export function ListaVencimientos({ uid, mesId, items, mes }) {
           </p>
           <ul className="divide-y rounded-lg border bg-card">
             {deIna.map((vencimiento) => (
-              <Fila key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
+              <FilaGasto key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} deIna />
             ))}
           </ul>
         </section>
