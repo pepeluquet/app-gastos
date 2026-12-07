@@ -20,6 +20,10 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
     de la tarjeta: Pepe elige cada mes cómo pagarlos). En diciembre, los claro y autocredito del Resumen MP (los de noviembre)
     pasaron a gastos sueltos "claro (de noviembre)" y "autocredito (de noviembre)"; se agregaron claro y autocredito de
     diciembre en Cuenta MP (Estimado) y la utn de diciembre pasó a Cuenta MP. La "UTN" del Resumen MP es la de noviembre.
+  - **Patentes** (2026-12-07): "patente Kicks" y "patente Suran" eran los valores de principio de año; hoy las patentes las paga
+    Ina con tarjeta en "patentes en cuotas (hasta enero)", 50 % Ina, última cuota en enero. Se borraron de diciembre y se
+    **desactivaron** en Gastos fijos. En enero llegan los valores nuevos: Pepe decide si las paga Ina, él, o una cada uno
+    (reactivarlas con el monto nuevo y el reparto que corresponda; Patente Kicks 50 % Ina, Suran solo Pepe).
 - **Medio de pago del mes y "Guardar monto" (unido a `main` y publicado el 2026-12-07):**
   - **Bug:** el campo "Monto real" arrancaba vacío con el estimado en gris (placeholder); al tocar "Guardar monto"
     se guardaba vacío y el gasto seguía en Estimado. Ahora arranca escrito (`textoInicialDelMonto` en `accionesMes.js`).
