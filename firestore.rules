@@ -156,9 +156,12 @@ service cloud.firestore {
         && movimiento.nota is string && movimiento.nota.size() <= 80;
     }
 
+    // dolarTarjeta: el dólar de tarjeta; valorHoraAldana: lo que se le paga a Aldana por hora
+    // (src/lib/horasAldana.js). Los dos en centavos, y cualquiera puede faltar todavía.
     function esConfigValida(config) {
-      return config.keys().hasOnly(['dolarTarjeta'])
-        && esCentavosPositivos(config.dolarTarjeta);
+      return config.keys().hasOnly(['dolarTarjeta', 'valorHoraAldana'])
+        && (!('dolarTarjeta' in config) || esCentavosPositivos(config.dolarTarjeta))
+        && (!('valorHoraAldana' in config) || esCentavosPositivos(config.valorHoraAldana));
     }
 
     // El mes guarda el dólar de tarjeta que usó (null si todavía no había) y el día en que
@@ -200,6 +203,15 @@ service cloud.firestore {
             && (!esTarjeta(item.medioPago) || item.medioPago == item.conTarjeta));
     }
 
+    // El pago de Aldana calculado por horas (src/lib/horasAldana.js): guarda las horas (24 o 24,5;
+    // un mes tiene como mucho 744) y el valor hora en centavos. Van los dos juntos o ninguno.
+    function tieneHorasValidas(item) {
+      return ('horas' in item) == ('valorHora' in item)
+        && (!('horas' in item)
+            || (item.horas is number && item.horas > 0 && item.horas <= 744
+                && esCentavosPositivos(item.valorHora)));
+    }
+
     // Un gasto del mes. El estado no se guarda: sale de montoReal (null = Estimado) y pagado.
     // Según de dónde viene (origen):
     //   plantilla → guarda de qué gasto fijo vino (gastoFijoId);
@@ -210,8 +222,10 @@ service cloud.firestore {
                           'montoReal', 'vence', 'medioPago', 'pagado'];
       return item.keys().hasAll(obligatorios)
         && item.keys().hasOnly(obligatorios.concat(['gastoFijoId', 'compraId', 'cuota', 'cuotas',
-                                                    'casa', 'pagaQuien', 'reparto', 'conTarjeta']))
+                                                    'casa', 'pagaQuien', 'reparto', 'conTarjeta',
+                                                    'horas', 'valorHora']))
         && tienePagoConTarjetaValido(item)
+        && tieneHorasValidas(item)
         && tieneRepartoValido(item)
         && item.origen in ['plantilla', 'compra', 'manual']
         && (item.origen == 'plantilla') == ('gastoFijoId' in item)

@@ -4,6 +4,7 @@ import { CATEGORIAS, MEDIOS_DE_PAGO, MONEDAS } from "./gastoFijo"
 import { CASAS, PERSONAS } from "./repartos"
 import { FONDOS } from "./inversiones"
 import { LARGO_MAXIMO_NOTA, TIPOS_DE_MOVIMIENTO } from "./cuentaIna"
+import { HORAS_MAXIMAS } from "./horasAldana"
 
 // firestore.rules repite las listas de gastoFijo.js (las reglas no pueden importar código).
 // Si alguien cambia una lista en un solo lugar, la app dejaría de poder guardar: este test lo avisa.
@@ -111,9 +112,22 @@ describe("firestore.rules coincide con cuentaIna.js", () => {
 
 describe("firestore.rules acepta los pagos con tarjeta (pagoConTarjeta.js)", () => {
   it("los gastos del mes pueden tener conTarjeta, revisado por tienePagoConTarjetaValido", () => {
-    expect(reglas).toContain("'conTarjeta']))")
+    expect(reglas).toContain("'conTarjeta',")
     expect(reglas).toContain("&& tienePagoConTarjetaValido(item)")
     expect(reglas).toContain("esTarjeta(item.conTarjeta) && item.pagado == true")
     expect(reglas).toContain("(!esTarjeta(item.medioPago) || item.medioPago == item.conTarjeta)")
+  })
+})
+
+describe("firestore.rules acepta las horas de Aldana (horasAldana.js)", () => {
+  it("los gastos del mes pueden guardar horas y valorHora, con el mismo máximo de horas", () => {
+    expect(reglas).toContain("'horas', 'valorHora']))")
+    expect(reglas).toContain("&& tieneHorasValidas(item)")
+    expect(reglas).toContain(`item.horas <= ${HORAS_MAXIMAS}`)
+  })
+
+  it("la configuración puede guardar el valor hora", () => {
+    expect(reglas).toContain("hasOnly(['dolarTarjeta', 'valorHoraAldana'])")
+    expect(reglas).toContain("esCentavosPositivos(config.valorHoraAldana)")
   })
 })
