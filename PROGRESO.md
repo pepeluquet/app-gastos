@@ -4,7 +4,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
-- **App de Ina, opción B: perfiles (rama `perfiles`, 2026-12-08; pasos 1 a 3 de 4, reglas sin publicar, sin unir ni publicar la app):**
+- **App de Ina, opción B: perfiles (2026-12-08; pasos 1 a 3 unidos a main y publicados, reglas incluidas; falta el paso 4: que Ina la pruebe con su cuenta):**
   - Plan: misma app, Ina entra con su Google y ve solo sus datos, en modo simple. Pasos: 1) perfiles y medios;
     2) modo simple (sin Resúmenes, Inversiones, casas/repartos, Mauri, "Lo paga Ina", Aldana); 3) reglas con el UID
     de Ina (ella entra una vez; el UID sale de Firebase → Authentication) y publicarlas con OK; 4) probar todo.
@@ -20,7 +20,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
     sin "Casa y reparto" en los tres formularios, sin cobros fijos en Gastos fijos, sin calculadora ni aviso de Aldana.
     Lo demás de Mauri/Ina/casas se oculta solo porque depende de datos que Ina no tiene. Probado forzando el perfil
     simple en local (sin guardar nada).
-  - Paso 3 hecho (falta publicar): UID de Ina `lL3QBxLPjZNcFvV0uuFZwLkpfsq2` sumado a `esUsuarioPermitido`.
+  - Paso 3 hecho y publicado: UID de Ina `lL3QBxLPjZNcFvV0uuFZwLkpfsq2` sumado a `esUsuarioPermitido`.
     Cada cuenta lee y escribe solo `usuarios/{su uid}` (esElDueno). Las reglas y la app van juntas: si se publican
     las reglas sin la app, Ina vería la app completa de Pepe (vacía).
   - "Sin azul" ya no rige para la app (solo para resúmenes y trabajos de la facultad).
