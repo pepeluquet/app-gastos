@@ -133,6 +133,20 @@ describe("gastosPorCasa", () => {
     ])
   })
 
+  it("en cada casa, primero Servicoop, después Camuzzi y al final los demás", () => {
+    const items = [
+      item({ nombre: "Agua", casa: "duraznillo" }),
+      item({ nombre: "camuzzi duraznillo", casa: "duraznillo" }),
+      item({ nombre: "servicoop duraznillo", casa: "duraznillo" }),
+    ]
+    const [, duraznillo] = gastosPorCasa(items, DOLAR)
+    expect(duraznillo.items.map(({ item: { nombre } }) => nombre)).toEqual([
+      "servicoop duraznillo",
+      "camuzzi duraznillo",
+      "Agua",
+    ])
+  })
+
   it("una casa sin gastos aparece igual, con total 0", () => {
     expect(gastosPorCasa([], DOLAR).map(({ total }) => total)).toEqual([0, 0])
   })
