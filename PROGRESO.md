@@ -4,7 +4,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
-- **Compras con tarjeta (rama `compras-con-tarjeta`, 2026-12-07; reglas publicadas, falta unir y publicar la app):**
+- **Compras con tarjeta (2026-12-07, unido a main y publicado):**
   - "Agregar gasto" con tarjeta pregunta **"¿En qué resumen entra?"**: el del mes que viene (por defecto; se guarda con
     `conTarjeta` = esa tarjeta y pagado) o el de este mes (como antes). Solo si lo pago yo.
   - Bloque **"Compras con tarjeta de este mes"** en la pantalla del mes, por tarjeta y con total: todo lo que tiene
