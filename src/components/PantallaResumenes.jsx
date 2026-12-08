@@ -10,7 +10,7 @@ import { colorDeCasa, colorDePersona } from "@/lib/colores"
 import { direccionDelMes, direccionDeResumenes } from "@/lib/direcciones"
 import { formatearPesos } from "@/lib/dinero"
 import { esMesValido, mesActual } from "@/lib/fechas"
-import { gastosPorCasa, resumenConPersona } from "@/lib/repartos"
+import { gastosPorCasa, ordenarFilasPorServicio, resumenConPersona } from "@/lib/repartos"
 import { cn } from "@/lib/utils"
 
 // Los tres resúmenes del mes: servicios por casa, a cobrarle a Mauri y compartidos con Ina.
@@ -149,10 +149,10 @@ function ACobrarleAMauri({ uid, mesId, mes, items }) {
             {resumen.cobros.map((cobro) => (
               <Renglon key={cobro.nombre} nombre={cobro.nombre} monto={cobro.monto} />
             ))}
-            {resumen.meDebe.map(({ item, monto }) => (
+            {ordenarFilasPorServicio(resumen.meDebe).map(({ item, monto }) => (
               <Renglon key={item.id} nombre={item.nombre} detalle={detalleDelItem(item)} monto={monto} />
             ))}
-            {resumen.leDebo.map(({ item, monto }) => (
+            {ordenarFilasPorServicio(resumen.leDebo).map(({ item, monto }) => (
               <Renglon
                 key={item.id}
                 nombre={item.nombre}

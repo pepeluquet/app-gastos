@@ -4,6 +4,8 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
+- **Servicios por casa ordenados (rama `orden-servicios-casa`, 2026-12-07; falta unir y publicar):** en cada casa
+  primero Servicoop, después Camuzzi y al final los demás por nombre (`ordenarServicios` en repartos.js, con test). Mismo orden en "A cobrarle a Mauri", después del alquiler (`ordenarFilasPorServicio`).
 - **Compras con tarjeta (2026-12-07, unido a main y publicado):**
   - "Agregar gasto" con tarjeta pregunta **"¿En qué resumen entra?"**: el del mes que viene (por defecto; se guarda con
     `conTarjeta` = esa tarjeta y pagado) o el de este mes (como antes). Solo si lo pago yo.
