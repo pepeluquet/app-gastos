@@ -88,10 +88,11 @@ function AccionesDelMonto({ uid, mesId, item, conPago = true, ignorarPagado = fa
     return (
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-sm text-muted-foreground">
-          Pagado con {nombreCortoMedioPago(item.conTarjeta)}: {formatear(item.montoReal ?? item.montoEstimado)}. Va al
-          resumen de {nombreMes(mesDelResumen(mesId))}.
+          {item.medioPago === item.conTarjeta ? "Comprado" : "Pagado"} con {nombreCortoMedioPago(item.conTarjeta)}:{" "}
+          {formatear(item.montoReal ?? item.montoEstimado)}. Va al resumen de {nombreMes(mesDelResumen(mesId))}.
         </p>
-        {conPago && (
+        {/* Una compra con tarjeta (no un gasto de cuenta) se cambia desde "Editar o borrar este gasto" */}
+        {conPago && item.medioPago !== item.conTarjeta && (
           <Button
             variant="outline"
             size="sm"

@@ -39,8 +39,35 @@ describe("prepararGastoSuelto", () => {
     expect(prepararGastoSuelto({ ...regalo, pagado: false }).item.pagado).toBe(false)
   })
 
-  it("con tarjeta no queda pagado: se paga con el resumen", () => {
-    expect(prepararGastoSuelto({ ...regalo, medioPago: "tarjeta-bbva" }).item.pagado).toBe(false)
+  it("con tarjeta, para el resumen de este mes, no queda pagado: se paga con el resumen", () => {
+    const { item } = prepararGastoSuelto({ ...regalo, medioPago: "tarjeta-bbva", resumen: "este" })
+    expect(item.pagado).toBe(false)
+    expect(item.conTarjeta).toBeUndefined()
+  })
+
+  it("con tarjeta, lo normal es el resumen del mes que viene: queda hecha con conTarjeta", () => {
+    const { item } = prepararGastoSuelto({ ...regalo, medioPago: "tarjeta-bbva" })
+    expect(item).toMatchObject({ medioPago: "tarjeta-bbva", conTarjeta: "tarjeta-bbva", pagado: true })
+  })
+
+  it("si lo paga otra persona, no entra en mis resúmenes", () => {
+    const { item } = prepararGastoSuelto({ ...regalo, medioPago: "tarjeta-bbva", pagaQuien: "mauri" })
+    expect(item.conTarjeta).toBeUndefined()
+  })
+
+  it("un gasto de cuenta pagado con tarjeta lo sigue estando al editarlo", () => {
+    const guardado = { origen: "manual", nombre: "gas", categoria: "Servicios", moneda: "ARS", montoEstimado: 100000,
+      montoReal: 100000, vence: 12, medioPago: "cuenta-bbva", pagado: true, pagaQuien: "yo", conTarjeta: "tarjeta-mp" }
+    const formulario = itemAFormulario(guardado)
+    expect(formulario.conTarjeta).toBe("tarjeta-mp")
+    expect(prepararGastoSuelto(formulario).item).toMatchObject({ conTarjeta: "tarjeta-mp", pagado: true, medioPago: "cuenta-bbva" })
+  })
+
+  it("al editar, una compra con tarjeta recuerda a qué resumen va", () => {
+    const base = { origen: "manual", nombre: "nafta", categoria: "Auto", moneda: "ARS", montoEstimado: 100000,
+      montoReal: 100000, vence: 7, medioPago: "tarjeta-bbva", pagaQuien: "yo" }
+    expect(itemAFormulario({ ...base, pagado: true, conTarjeta: "tarjeta-bbva" }).resumen).toBe("siguiente")
+    expect(itemAFormulario({ ...base, pagado: false }).resumen).toBe("este")
   })
 
   it("con datos mal cargados devuelve los errores", () => {

@@ -17,6 +17,8 @@ import {
   montoEnPesos,
   vencimientosDeIna,
 } from "@/lib/mes"
+import { mesSiguiente, nombreMes } from "@/lib/fechas"
+import { comprasConTarjetaDelMes } from "@/lib/pagoConTarjeta"
 import { describirReparto } from "@/lib/repartoFormulario"
 import { cn } from "@/lib/utils"
 
@@ -118,7 +120,8 @@ function claveAcciones(item) {
 // Tocándolo se despliegan sus acciones (monto real, marcar pagado).
 // deIna: lo paga Ina con su tarjeta. No lleva estado ni "Marcar pagado": solo el monto,
 // que es lo que cuenta para el saldo con ella.
-function FilaGasto({ uid, mesId, vencimiento, dolarDelMes, deIna = false }) {
+// compraConTarjeta: está en "Compras con tarjeta de este mes" (va al resumen siguiente): sin estado.
+function FilaGasto({ uid, mesId, vencimiento, dolarDelMes, deIna = false, compraConTarjeta = false }) {
   const { item } = vencimiento
   return (
     <li>
@@ -132,8 +135,8 @@ function FilaGasto({ uid, mesId, vencimiento, dolarDelMes, deIna = false }) {
             detalle={
               <JuntarConPuntos
                 partes={[
-                  // Pagado con tarjeta: se aclara, porque ya no sale de la cuenta (va al resumen siguiente)
-                  item.conTarjeta ? `Con ${nombreCortoMedioPago(item.conTarjeta)} → resumen siguiente` : nombreCortoMedioPago(item.medioPago),
+                  // En el bloque de compras con tarjeta, la tarjeta ya está en el título del grupo
+                  compraConTarjeta ? null : nombreCortoMedioPago(item.medioPago),
                   reparto(item),
                 ]}
               />
@@ -141,7 +144,7 @@ function FilaGasto({ uid, mesId, vencimiento, dolarDelMes, deIna = false }) {
             derechaAbajo={
               <>
                 <PesosDeLosDolares item={item} dolarDelMes={dolarDelMes} />
-                {!deIna && <EstadoChip estado={estadoDelItem(item)} chico />}
+                {!deIna && !compraConTarjeta && <EstadoChip estado={estadoDelItem(item)} chico />}
               </>
             }
           />
@@ -293,9 +296,18 @@ function Fila({ uid, mesId, vencimiento, dolarDelMes }) {
 // Todo lo que hay que pagar en el mes, por día. Camuzzi y Servicoop de cada casa van aparte,
 // en su propio bloque con el total, por lo importantes que son.
 // Lo que paga Ina también va aparte: no es un gasto mío, solo cuenta para el saldo con ella.
+// Lo cargado a una tarjeta este mes (conTarjeta) también va aparte: entra en el resumen del mes que viene.
 export function ListaVencimientos({ uid, mesId, items, mes }) {
-  const vencimientos = armarVencimientos(items.filter((item) => !loPagaIna(item)), mes.diasResumen)
+  const vencimientos = armarVencimientos(
+    items.filter((item) => !loPagaIna(item) && !item.conTarjeta),
+    mes.diasResumen
+  )
   const deIna = vencimientosDeIna(items)
+  const comprasConTarjeta = comprasConTarjetaDelMes(
+    items.filter((item) => !loPagaIna(item)),
+    mes.dolarTarjeta,
+    montoEnPesos
+  )
   const servicios = vencimientos.filter(esServicioDeCasa)
   const resto = vencimientos.filter((vencimiento) => !esServicioDeCasa(vencimiento))
   const dolarDelMes = mes.dolarTarjeta
@@ -327,6 +339,51 @@ export function ListaVencimientos({ uid, mesId, items, mes }) {
               <Fila key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
             ))}
           </ul>
+        </section>
+      )}
+
+      {comprasConTarjeta.length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-lg font-semibold">Compras con tarjeta de este mes</h2>
+          <p className="mb-2 text-sm text-muted-foreground">
+            Van al resumen de {nombreMes(mesSiguiente(mesId))}: no suman en este mes.
+          </p>
+          <div className="space-y-3">
+            {comprasConTarjeta.map((grupo) => {
+              const color = colorDeTarjeta(grupo.tarjeta)
+              const vencimientosDelGrupo = [...grupo.items]
+                .sort((a, b) => (a.vence ?? 99) - (b.vence ?? 99) || a.nombre.localeCompare(b.nombre, "es"))
+                .map((item) => ({ tipo: "gasto", id: item.id, nombre: item.nombre, dia: item.vence ?? null, item }))
+              return (
+                <div key={grupo.tarjeta} className="rounded-lg border bg-card" style={estiloFranja(color)}>
+                  <div className="flex items-center justify-between gap-3 px-3 py-2">
+                    <p className="flex items-center gap-2 font-medium">
+                      {color && <EtiquetaTarjeta color={color} />}
+                      {grupo.nombre}
+                    </p>
+                    <p className="text-sm whitespace-nowrap text-muted-foreground">
+                      Total{" "}
+                      <span className="font-medium text-foreground tabular-nums">
+                        {formatearPesosYDolares(grupo.total, grupo.dolares)}
+                      </span>
+                    </p>
+                  </div>
+                  <ul className="divide-y border-t">
+                    {vencimientosDelGrupo.map((vencimiento) => (
+                      <FilaGasto
+                        key={vencimiento.id}
+                        uid={uid}
+                        mesId={mesId}
+                        vencimiento={vencimiento}
+                        dolarDelMes={dolarDelMes}
+                        compraConTarjeta
+                      />
+                    ))}
+                  </ul>
+                </div>
+              )
+            })}
+          </div>
         </section>
       )}
 

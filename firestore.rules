@@ -191,11 +191,13 @@ service cloud.firestore {
         && item.vence == null;
     }
 
-    // Un gasto de cuenta pagado con tarjeta (src/lib/pagoConTarjeta.js): conTarjeta dice con cuál.
-    // Solo si está pagado y no es ya un gasto de tarjeta; el mes siguiente entra a ese resumen.
+    // Lo cargado a una tarjeta que entra al resumen del mes siguiente (src/lib/pagoConTarjeta.js):
+    // conTarjeta dice cuál. Es un gasto de cuenta pagado con tarjeta, o una compra con esa misma tarjeta.
+    // Siempre está pagado (ya está hecho); el mes siguiente entra a ese resumen.
     function tienePagoConTarjetaValido(item) {
       return !('conTarjeta' in item)
-        || (esTarjeta(item.conTarjeta) && item.pagado == true && !esTarjeta(item.medioPago));
+        || (esTarjeta(item.conTarjeta) && item.pagado == true
+            && (!esTarjeta(item.medioPago) || item.medioPago == item.conTarjeta));
     }
 
     // Un gasto del mes. El estado no se guarda: sale de montoReal (null = Estimado) y pagado.

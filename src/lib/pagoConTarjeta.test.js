@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   cambiosAlPagarConTarjeta,
+  comprasConTarjetaDelMes,
   gastoEnElResumenSiguiente,
   gastosConTarjetaDelMesAnterior,
   idEnElResumen,
@@ -91,5 +92,30 @@ describe("el gasto en el resumen del mes siguiente", () => {
     expect(resultado[0].id).toBe(idEnElResumen(pagado))
     expect(resultado[0].id).toBe("con-tarjeta-abc")
     expect(resultado[0].nombre).toBe("camuzzi sauco (de diciembre)")
+  })
+})
+
+describe("comprasConTarjetaDelMes", () => {
+  const enPesos = (item, dolar) => (item.moneda === "USD" ? (dolar ? Math.round((item.montoReal * dolar) / 100) : null) : item.montoReal)
+  const nafta = { id: "n", nombre: "nafta", moneda: "ARS", montoReal: 7000000, medioPago: "tarjeta-bbva", conTarjeta: "tarjeta-bbva" }
+  const gas = { id: "g", nombre: "camuzzi", moneda: "ARS", montoReal: 8000000, medioPago: "cuenta-bbva", conTarjeta: "tarjeta-mp" }
+  const libro = { id: "l", nombre: "libro", moneda: "USD", montoReal: 1000, medioPago: "tarjeta-mp", conTarjeta: "tarjeta-mp" }
+  const otro = { id: "o", nombre: "luz", moneda: "ARS", montoReal: 1, medioPago: "tarjeta-mp" }
+
+  it("las separa por tarjeta, en el orden de las tarjetas, con su total", () => {
+    const grupos = comprasConTarjetaDelMes([gas, otro, nafta, libro], 150000, enPesos)
+    expect(grupos.map((g) => [g.tarjeta, g.items.map((i) => i.id), g.total])).toEqual([
+      ["tarjeta-bbva", ["n"], 7000000],
+      ["tarjeta-mp", ["g", "l"], 8000000 + 1500000],
+    ])
+  })
+
+  it("sin dólar del mes, los dólares van aparte", () => {
+    const [mp] = comprasConTarjetaDelMes([libro], null, enPesos)
+    expect(mp).toMatchObject({ total: 0, dolares: 1000 })
+  })
+
+  it("sin compras con tarjeta, no hay grupos", () => {
+    expect(comprasConTarjetaDelMes([otro], 150000, enPesos)).toEqual([])
   })
 })

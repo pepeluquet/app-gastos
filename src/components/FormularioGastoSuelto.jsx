@@ -5,9 +5,9 @@ import { Campo, Selector } from "@/components/CamposFormulario"
 import { CamposReparto } from "@/components/CamposReparto"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { agregarItem, borrarItem, editarItem, useMes } from "@/hooks/useMes"
+import { borrarGastoSuelto, guardarGastoSuelto, useMes } from "@/hooks/useMes"
 import { direccionDelMes } from "@/lib/direcciones"
-import { esMesValido, nombreMes } from "@/lib/fechas"
+import { esMesValido, mesSiguiente, nombreMes } from "@/lib/fechas"
 import { CATEGORIAS, MEDIOS_DE_PAGO, nombreMedioPago } from "@/lib/gastoFijo"
 import { esGastoSuelto, FORMULARIO_SUELTO_VACIO, itemAFormulario, prepararGastoSuelto } from "@/lib/gastoSuelto"
 import { esTarjeta } from "@/lib/mes"
@@ -60,7 +60,7 @@ function Formulario({ uid, mesId, item }) {
       document.getElementById(Object.keys(resultado.errores)[0])?.focus()
       return
     }
-    ejecutar(() => (editando ? editarItem(uid, mesId, item.id, resultado.item) : agregarItem(uid, mesId, resultado.item)))
+    ejecutar(() => guardarGastoSuelto(uid, mesId, editando ? item.id : null, resultado.item))
   }
 
   const prefijoMonto = valores.moneda === "USD" ? "US$" : "$"
@@ -118,7 +118,26 @@ function Formulario({ uid, mesId, item }) {
 
         <div className="flex items-end">
           {esTarjeta(valores.medioPago) ? (
-            <p className="text-sm text-muted-foreground">Con tarjeta se suma al resumen y se paga con él.</p>
+            // Una compra de hoy con tarjeta se paga con el resumen del mes que viene
+            <fieldset>
+              <legend className="text-sm font-medium">¿En qué resumen entra?</legend>
+              {[
+                { id: "siguiente", texto: `El de ${nombreMes(mesSiguiente(mesId))} (lo comprado este mes)` },
+                { id: "este", texto: `El de ${nombreMes(mesId)} (ya vino en el resumen)` },
+              ].map((opcion) => (
+                <label key={opcion.id} className="mt-1 flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="resumen"
+                    value={opcion.id}
+                    checked={valores.resumen === opcion.id}
+                    onChange={() => setValores((anteriores) => ({ ...anteriores, resumen: opcion.id }))}
+                    className="size-4 accent-primary"
+                  />
+                  {opcion.texto}
+                </label>
+              ))}
+            </fieldset>
           ) : (
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -164,7 +183,7 @@ function Formulario({ uid, mesId, item }) {
                 type="button"
                 variant="destructive"
                 disabled={guardando}
-                onClick={() => ejecutar(() => borrarItem(uid, mesId, item.id))}
+                onClick={() => ejecutar(() => borrarGastoSuelto(uid, mesId, item))}
               >
                 Sí, borrar
               </Button>

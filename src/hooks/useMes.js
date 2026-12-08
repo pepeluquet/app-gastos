@@ -170,26 +170,53 @@ export function actualizarItem(uid, mesId, itemId, cambios) {
   return guardarSinTrabar(updateDoc(doc(referenciaItems(uid, mesId), itemId), cambios))
 }
 
-// Gastos sueltos (agregados a mano al mes, ver gastoSuelto.js): agregar, editar y borrar.
-// Al editar se borran casa, quién paga y reparto antes de poner los nuevos: si se sacaron
-// en el formulario, no tienen que quedar los de antes.
+// Agregar un gasto suelto sin formulario (ej. el aguinaldo sugerido). Desde el formulario se usa guardarGastoSuelto.
 export function agregarItem(uid, mesId, item) {
   return guardarSinTrabar(addDoc(referenciaItems(uid, mesId), item))
 }
 
-export function editarItem(uid, mesId, itemId, item) {
-  return guardarSinTrabar(
-    updateDoc(doc(referenciaItems(uid, mesId), itemId), {
-      casa: deleteField(),
-      pagaQuien: deleteField(),
-      reparto: deleteField(),
-      ...item,
-    })
-  )
-}
-
 export function borrarItem(uid, mesId, itemId) {
   return guardarSinTrabar(deleteDoc(doc(referenciaItems(uid, mesId), itemId)))
+}
+
+// Guardar un gasto suelto desde su formulario (itemId null = nuevo), en una transacción que además
+// acomoda su copia en el resumen del mes siguiente (ver pagoConTarjeta.js): si tiene conTarjeta y
+// ese mes ya existe, la crea o la actualiza; si ya no tiene conTarjeta, la saca.
+// Si la copia ya estaba marcada pagada allá (se pagó el resumen), eso se respeta.
+export function guardarGastoSuelto(uid, mesId, itemId, item) {
+  const referencia = itemId ? doc(referenciaItems(uid, mesId), itemId) : doc(referenciaItems(uid, mesId))
+  const mesSiguienteId = mesDelResumen(mesId)
+  const copia = doc(referenciaItems(uid, mesSiguienteId), idEnElResumen({ id: referencia.id }))
+  return runTransaction(db, async (transaccion) => {
+    const siguiente = await transaccion.get(referenciaMes(uid, mesSiguienteId))
+    const copiaGuardada = await transaccion.get(copia)
+    if (itemId) {
+      // Se borran los campos opcionales antes de poner los nuevos: si se sacaron, no quedan los de antes
+      transaccion.update(referencia, {
+        casa: deleteField(),
+        pagaQuien: deleteField(),
+        reparto: deleteField(),
+        conTarjeta: deleteField(),
+        ...item,
+      })
+    } else {
+      transaccion.set(referencia, item)
+    }
+    if (item.conTarjeta && siguiente.exists()) {
+      const gasto = gastoEnElResumenSiguiente({ id: referencia.id, ...item }, mesId)
+      transaccion.set(copia, { ...gasto, pagado: copiaGuardada.exists() ? copiaGuardada.data().pagado === true : false })
+    } else if (copiaGuardada.exists()) {
+      transaccion.delete(copia)
+    }
+  })
+}
+
+// Borrar un gasto suelto desde su formulario: también sale su copia del resumen del mes siguiente, si tenía
+export function borrarGastoSuelto(uid, mesId, item) {
+  const lote = writeBatch(db)
+  lote.delete(doc(referenciaItems(uid, mesId), item.id))
+  if (item.conTarjeta) lote.delete(doc(referenciaItems(uid, mesDelResumen(mesId)), idEnElResumen(item)))
+  return guardarSinTrabar(lote.commit())
 }
 
 // Cambia varios gastos juntos (pagar un resumen entero): o se guardan todos, o ninguno

@@ -4,6 +4,15 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
+- **Compras con tarjeta (rama `compras-con-tarjeta`, 2026-12-07; reglas publicadas, falta unir y publicar la app):**
+  - "Agregar gasto" con tarjeta pregunta **"¿En qué resumen entra?"**: el del mes que viene (por defecto; se guarda con
+    `conTarjeta` = esa tarjeta y pagado) o el de este mes (como antes). Solo si lo pago yo.
+  - Bloque **"Compras con tarjeta de este mes"** en la pantalla del mes, por tarjeta y con total: todo lo que tiene
+    `conTarjeta` (compras y gastos de cuenta pagados con "Pagué con…"). No suma en el mes (`comprasConTarjetaDelMes`).
+  - `guardarGastoSuelto` / `borrarGastoSuelto` (useMes.js, reemplazan a editarItem/borrarItem en el formulario)
+    acomodan la copia `con-tarjeta-{id}` del mes siguiente si existe; si la copia ya estaba pagada, se respeta.
+  - Regla: `conTarjeta` vale en un gasto de cuenta o en uno con esa misma tarjeta, siempre pagado.
+  - Probado en diciembre (compra de prueba: agregar, pasar a "este mes", borrar) y con meses 2030 de prueba (borrados).
 - **Pagar con tarjeta un gasto de cuenta (unido a `main` y publicado, app y reglas, el 2026-12-07):**
   - Cómo lo lleva Pepe: el resumen de una tarjeta trae compras del mes ANTERIOR, ya hechas. Ej.: "pague camuzzi con tarjeta"
     en el resumen MP de diciembre es el camuzzi de noviembre; el de diciembre es otro, todavía sin pagar.
