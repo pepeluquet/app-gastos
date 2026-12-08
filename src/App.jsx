@@ -6,6 +6,7 @@ import { Navegacion } from "@/components/Navegacion"
 import { PantallaLogin } from "@/components/PantallaLogin"
 import { PantallaMes } from "@/components/PantallaMes"
 import { useUsuario } from "@/hooks/useUsuario"
+import { perfilDe, tieneSeccion } from "@/lib/perfiles"
 
 // La pantalla del mes (la de inicio) viene en el archivo principal. Las demás se descargan
 // recién la primera vez que se abren: así la app arranca con menos JavaScript.
@@ -42,13 +43,18 @@ function App() {
   if (error) return <MensajeCentrado esError>{error}</MensajeCentrado>
   if (!usuario) return <PantallaLogin />
 
+  // Cada cuenta ve las secciones de su perfil (perfiles.js). Una que no tiene, aunque se escriba
+  // la dirección a mano, vuelve al mes.
+  const perfil = perfilDe(usuario.uid)
+  const soloSi = (seccion, pantalla) => (tieneSeccion(perfil, seccion) ? pantalla : <Navigate to="/" replace />)
+
   return (
     // min-h-svh + flex-1: la zona de abajo ocupa todo el alto, así el menú lateral llega hasta el final
     <div className="flex min-h-svh flex-col">
       <BarraSuperior usuario={usuario} />
       <AvisoSinConexion />
       <div className="mx-auto flex w-full max-w-5xl flex-1">
-        <Navegacion />
+        <Navegacion perfil={perfil} />
         {/* En el celular, pb-24 deja lugar para que la barra de abajo no tape el contenido */}
         <main className="min-w-0 flex-1 p-4 pb-24 md:pb-4">
           {/* Mientras se descarga una pantalla por primera vez */}
@@ -64,14 +70,14 @@ function App() {
               <Route path="/cuotas" element={<PantallaCuotas usuario={usuario} />} />
               <Route path="/cuotas/nueva" element={<FormularioCompra usuario={usuario} />} />
               <Route path="/cuotas/:id" element={<FormularioCompra usuario={usuario} />} />
-              <Route path="/resumenes" element={<PantallaResumenes usuario={usuario} />} />
-              <Route path="/resumenes/:mesId" element={<PantallaResumenes usuario={usuario} />} />
+              <Route path="/resumenes" element={soloSi("resumenes", <PantallaResumenes usuario={usuario} />)} />
+              <Route path="/resumenes/:mesId" element={soloSi("resumenes", <PantallaResumenes usuario={usuario} />)} />
               <Route path="/anual" element={<PantallaAnual usuario={usuario} />} />
               <Route path="/anual/:anio" element={<PantallaAnual usuario={usuario} />} />
-              <Route path="/inversiones" element={<PantallaInversiones usuario={usuario} />} />
-              <Route path="/inversiones/nueva" element={<FormularioInversion usuario={usuario} />} />
-              <Route path="/inversiones/:id" element={<FormularioInversion usuario={usuario} />} />
-              <Route path="/importar" element={<PantallaImportar usuario={usuario} />} />
+              <Route path="/inversiones" element={soloSi("inversiones", <PantallaInversiones usuario={usuario} />)} />
+              <Route path="/inversiones/nueva" element={soloSi("inversiones", <FormularioInversion usuario={usuario} />)} />
+              <Route path="/inversiones/:id" element={soloSi("inversiones", <FormularioInversion usuario={usuario} />)} />
+              <Route path="/importar" element={soloSi("importar", <PantallaImportar usuario={usuario} />)} />
               {/* Cualquier dirección que no existe vuelve al mes */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

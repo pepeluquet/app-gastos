@@ -1,5 +1,6 @@
 import { centavosATexto, textoACentavos } from "@/lib/dinero"
 import { MEDIOS_DE_PAGO } from "@/lib/gastoFijo"
+import { cuentasDelPerfil, mediosDelPerfil, PERFILES } from "@/lib/perfiles"
 
 // Qué cambia en un gasto del mes con cada acción. Son funciones puras: reciben el gasto
 // (o lo que escribió el usuario) y devuelven los campos a guardar. Guardar lo hace useMes.js.
@@ -63,17 +64,18 @@ export function textoInicialDelMonto(item) {
 //   (eso lo hacen los botones de pagoConTarjeta.js, no este cambio);
 // - un gasto que ya está en un resumen, cualquiera (ej. corregir la tarjeta, o que se pagó desde una cuenta);
 // - un gasto ya pagado con tarjeta, ninguno (primero hay que deshacer el pago).
-export function mediosPosibles(item) {
+// Siempre entre los medios del perfil de la cuenta (src/lib/perfiles.js).
+export function mediosPosibles(item, perfil = PERFILES.completo) {
   if (item.origen === "compra" || item.conTarjeta) return []
   const esDeTarjeta = MEDIOS_DE_PAGO.some((medio) => medio.id === item.medioPago && medio.tipo === "tarjeta")
-  return esDeTarjeta ? MEDIOS_DE_PAGO : MEDIOS_DE_PAGO.filter((medio) => medio.tipo === "cuenta")
+  return esDeTarjeta ? mediosDelPerfil(perfil) : cuentasDelPerfil(perfil)
 }
 
 // Cambiar con qué se paga un gasto solo en este mes (ej. camuzzi con la Tarjeta MP en vez de la cuenta).
 // El gasto fijo no cambia: el mes siguiente vuelve al de siempre.
 // Devuelve null si no hay nada que cambiar o el medio no es válido para ese gasto.
-export function cambiosAlCambiarMedio(item, medioPago) {
+export function cambiosAlCambiarMedio(item, medioPago, perfil = PERFILES.completo) {
   if (medioPago === item.medioPago) return null
-  if (!mediosPosibles(item).some((medio) => medio.id === medioPago)) return null
+  if (!mediosPosibles(item, perfil).some((medio) => medio.id === medioPago)) return null
   return { medioPago }
 }

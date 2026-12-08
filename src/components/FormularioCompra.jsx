@@ -5,8 +5,9 @@ import { Campo, Selector } from "@/components/CamposFormulario"
 import { CamposReparto } from "@/components/CamposReparto"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { perfilDe, tarjetasDelPerfil } from "@/lib/perfiles"
 import { cambiarActivoCompra, crearCompra, editarCompra, useCompras } from "@/hooks/useCompras"
-import { compraAFormulario, fechasDelFormulario, FORMULARIO_COMPRA_VACIO, prepararCompra, TARJETAS } from "@/lib/compra"
+import { compraAFormulario, fechasDelFormulario, FORMULARIO_COMPRA_VACIO, prepararCompra } from "@/lib/compra"
 import { mesActual, mesSiguiente, nombreMes } from "@/lib/fechas"
 import { CATEGORIAS } from "@/lib/gastoFijo"
 
@@ -94,7 +95,7 @@ function Formulario({ uid, compra }) {
             <option value="" disabled>
               Elegí una tarjeta
             </option>
-            {TARJETAS.map((tarjeta) => (
+            {tarjetasDelPerfil(perfilDe(uid)).map((tarjeta) => (
               <option key={tarjeta.id} value={tarjeta.id}>
                 {tarjeta.nombre}
               </option>
@@ -143,14 +144,17 @@ function Formulario({ uid, compra }) {
 
       <Resumen valores={valores} mesHoy={mesHoy} />
 
-      <CamposReparto
-        valores={valores}
-        propsDe={propsDe}
-        setValores={setValores}
-        errores={errores}
-        moneda={valores.moneda}
-        soloReparto
-      />
+      {/* El reparto: solo en el perfil completo (perfiles.js) */}
+      {perfilDe(uid).repartos && (
+        <CamposReparto
+          valores={valores}
+          propsDe={propsDe}
+          setValores={setValores}
+          errores={errores}
+          moneda={valores.moneda}
+          soloReparto
+        />
+      )}
 
       {errorGuardar && (
         <p role="alert" className="mt-4 text-sm text-destructive">

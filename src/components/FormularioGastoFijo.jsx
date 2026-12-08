@@ -5,6 +5,7 @@ import { Campo, Selector } from "@/components/CamposFormulario"
 import { CamposReparto } from "@/components/CamposReparto"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { mediosDelPerfil, perfilDe } from "@/lib/perfiles"
 import {
   cambiarActivoGastoFijo,
   crearGastoFijo,
@@ -14,7 +15,6 @@ import {
 import {
   CATEGORIAS,
   FORMULARIO_VACIO,
-  MEDIOS_DE_PAGO,
   gastoAFormulario,
   nombreMedioPago,
   prepararGastoFijo,
@@ -109,7 +109,7 @@ function Formulario({ uid, gasto }) {
             <option value="" disabled>
               Elegí un medio de pago
             </option>
-            {MEDIOS_DE_PAGO.map((medio) => (
+            {mediosDelPerfil(perfilDe(uid)).map((medio) => (
               <option key={medio.id} value={medio.id}>
                 {nombreMedioPago(medio.id)}
               </option>
@@ -136,13 +136,16 @@ function Formulario({ uid, gasto }) {
         </Campo>
       </div>
 
-      <CamposReparto
-        valores={valores}
-        propsDe={propsDe}
-        setValores={setValores}
-        errores={errores}
-        moneda={valores.moneda}
-      />
+      {/* Casa, quién paga y reparto: solo en el perfil completo (perfiles.js) */}
+      {perfilDe(uid).repartos && (
+        <CamposReparto
+          valores={valores}
+          propsDe={propsDe}
+          setValores={setValores}
+          errores={errores}
+          moneda={valores.moneda}
+        />
+      )}
 
       {errorGuardar && (
         <p role="alert" className="mt-4 text-sm text-destructive">

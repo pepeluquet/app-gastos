@@ -8,9 +8,10 @@ import { Input } from "@/components/ui/input"
 import { borrarGastoSuelto, guardarGastoSuelto, useMes } from "@/hooks/useMes"
 import { direccionDelMes } from "@/lib/direcciones"
 import { esMesValido, mesSiguiente, nombreMes } from "@/lib/fechas"
-import { CATEGORIAS, MEDIOS_DE_PAGO, nombreMedioPago } from "@/lib/gastoFijo"
+import { CATEGORIAS, nombreMedioPago } from "@/lib/gastoFijo"
 import { esGastoSuelto, FORMULARIO_SUELTO_VACIO, itemAFormulario, prepararGastoSuelto } from "@/lib/gastoSuelto"
 import { esTarjeta } from "@/lib/mes"
+import { mediosDelPerfil, perfilDe } from "@/lib/perfiles"
 
 const MENSAJE_ERROR_GUARDAR = "No se pudo guardar. Revisá tu conexión y probá de nuevo."
 
@@ -90,7 +91,7 @@ function Formulario({ uid, mesId, item }) {
             <option value="" disabled>
               Elegí un medio de pago
             </option>
-            {MEDIOS_DE_PAGO.map((medio) => (
+            {mediosDelPerfil(perfilDe(uid)).map((medio) => (
               <option key={medio.id} value={medio.id}>
                 {nombreMedioPago(medio.id)}
               </option>
@@ -152,7 +153,10 @@ function Formulario({ uid, mesId, item }) {
         </div>
       </div>
 
-      <CamposReparto valores={valores} propsDe={propsDe} setValores={setValores} errores={errores} moneda={valores.moneda} />
+      {/* Casa, quién paga y reparto: solo en el perfil completo (perfiles.js) */}
+      {perfilDe(uid).repartos && (
+        <CamposReparto valores={valores} propsDe={propsDe} setValores={setValores} errores={errores} moneda={valores.moneda} />
+      )}
 
       <p className="mt-4 text-sm text-muted-foreground">
         Un regalo a medias con Mauri: elegí "Se reparte con Mauri, 50 %". Si lo pagaste vos se suma a lo que le cobrás; si lo

@@ -45,8 +45,8 @@ function compra(cambios = {}) {
 }
 
 describe("TARJETAS", () => {
-  it("son solo los medios de pago de tipo tarjeta", () => {
-    expect(TARJETAS.map((t) => t.id)).toEqual(["tarjeta-bbva", "tarjeta-mp"])
+  it("son solo los medios de pago de tipo tarjeta (de todos los perfiles)", () => {
+    expect(TARJETAS.map((t) => t.id)).toEqual(["tarjeta-bbva", "tarjeta-mp", "tarjeta-365"])
   })
 })
 

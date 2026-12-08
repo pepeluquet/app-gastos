@@ -4,6 +4,7 @@ import { ListaGastosFijos } from "@/components/ListaGastosFijos"
 import { TarjetaCobros } from "@/components/TarjetaCobros"
 import { TarjetaDolar } from "@/components/TarjetaDolar"
 import { buttonVariants } from "@/components/ui/button"
+import { perfilDe } from "@/lib/perfiles"
 
 export function PantallaFijos({ usuario }) {
   return (
@@ -18,7 +19,8 @@ export function PantallaFijos({ usuario }) {
       </div>
       <TarjetaDolar uid={usuario.uid} />
       <ListaGastosFijos uid={usuario.uid} />
-      <TarjetaCobros uid={usuario.uid} />
+      {/* Los cobros fijos (el alquiler de Mauri) son solo del perfil completo */}
+      {perfilDe(usuario.uid).repartos && <TarjetaCobros uid={usuario.uid} />}
     </div>
   )
 }

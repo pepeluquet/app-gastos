@@ -10,6 +10,7 @@ import {
   prepararMontoReal,
   textoInicialDelMonto,
 } from "./accionesMes"
+import { PERFILES } from "./perfiles"
 import { estadoDelItem } from "./mes"
 
 function item(cambios = {}) {
@@ -121,6 +122,18 @@ describe("cambiar el medio de pago del mes", () => {
   it("no cambia nada si es el mismo o uno que no existe", () => {
     expect(cambiosAlCambiarMedio(gasto, "cuenta-bbva")).toBe(null)
     expect(cambiosAlCambiarMedio(gasto, "efectivo")).toBe(null)
+  })
+
+  it("en el perfil simple (Ina) ofrece solo sus medios", () => {
+    const cuenta = { origen: "plantilla", medioPago: "cuenta-provincia", pagado: false }
+    expect(mediosPosibles(cuenta, PERFILES.simple).map((medio) => medio.id)).toEqual(["cuenta-provincia", "cuenta-mp"])
+    expect(cambiosAlCambiarMedio(cuenta, "cuenta-bbva", PERFILES.simple)).toBe(null)
+    const deTarjeta = { origen: "manual", medioPago: "tarjeta-365", pagado: false }
+    expect(mediosPosibles(deTarjeta, PERFILES.simple).map((medio) => medio.id)).toEqual([
+      "tarjeta-365",
+      "cuenta-provincia",
+      "cuenta-mp",
+    ])
   })
 
   it("las cuotas de una compra no se pueden cambiar", () => {
