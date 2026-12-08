@@ -4,7 +4,7 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
-- **Horas de Aldana (rama `horas-aldana`, 2026-12-08; falta publicar reglas, probar guardar, unir y publicar):**
+- **Horas de Aldana (rama `horas-aldana`, 2026-12-08; reglas publicadas y guardado probado, falta unir y publicar la app; valor hora guardado: $ 13.500):**
   - En el pago "aldana" del mes (no en el aguinaldo), arriba del monto: **Calcular por horas** (`CalculadoraAldana.jsx`).
     Horas trabajadas × valor hora = monto; "Usar este monto" lo guarda como monto real con `horas` y `valorHora`.
   - El valor hora vive en `config/general.valorHoraAldana`: arranca de ahí y, si se usa uno nuevo, se actualiza.
