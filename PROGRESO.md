@@ -4,6 +4,10 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
+- **App de la familia, opción A (2026-12-08):** es un proyecto aparte, en `../app-gastos-familia`
+  (repo `pepeluquet/app-gastos-familia`, Firebase `app-gastos-familia-pepe`, puerto 5175). Su avance está en
+  el PROGRESO.md de esa carpeta. Paso 1 (base limpia) hecho; sigue el paso 2 (medios configurables).
+
 - **App de Ina, opción B: perfiles (2026-12-08; pasos 1 a 3 unidos a main y publicados, reglas incluidas; falta el paso 4: que Ina la pruebe con su cuenta):**
   - Plan: misma app, Ina entra con su Google y ve solo sus datos, en modo simple. Pasos: 1) perfiles y medios;
     2) modo simple (sin Resúmenes, Inversiones, casas/repartos, Mauri, "Lo paga Ina", Aldana); 3) reglas con el UID
