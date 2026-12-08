@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { useMes, useMesExiste } from "@/hooks/useMes"
 import { direccionDelMes } from "@/lib/direcciones"
 import { esMesValido, mesActual, mesSiguiente, nombreMes } from "@/lib/fechas"
+import { perfilDe } from "@/lib/perfiles"
 
 // Al pie de un mes ya armado: lleva a preparar el siguiente, solo si todavía no existe
 function BotonPrepararSiguiente({ uid, mesId }) {
@@ -72,7 +73,7 @@ export function PantallaMes({ usuario }) {
     contenido = (
       <>
         <TotalesMes items={items} dolarDelMes={mes.dolarTarjeta} />
-        <AvisoAguinaldo uid={usuario.uid} mesId={mesId} items={items} />
+        {perfilDe(usuario.uid).aldana && <AvisoAguinaldo uid={usuario.uid} mesId={mesId} items={items} />}
         <ListaVencimientos uid={usuario.uid} mesId={mesId} items={items} mes={mes} />
         <BotonAgregarGasto mesId={mesId} />
         <BotonPrepararSiguiente uid={usuario.uid} mesId={mesId} />

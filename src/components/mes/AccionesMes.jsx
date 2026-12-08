@@ -67,7 +67,9 @@ export function AccionesGasto({ deIna = false, ...props }) {
   const { mesId, item } = props
   return (
     <>
-      {!deIna && esPagoDeAldana(item) && item.moneda === "ARS" && <CalculadoraAldana {...props} />}
+      {!deIna && perfilDe(props.uid).aldana && esPagoDeAldana(item) && item.moneda === "ARS" && (
+        <CalculadoraAldana {...props} />
+      )}
       <AccionesDelMonto {...props} conPago={deIna ? false : props.conPago} ignorarPagado={deIna} />
       {!deIna && !esGastoSuelto(item) && mediosPosibles(item, perfilDe(props.uid)).length > 0 && <CambiarMedio {...props} />}
       {esGastoSuelto(item) && (

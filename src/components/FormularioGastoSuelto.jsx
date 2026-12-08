@@ -153,7 +153,10 @@ function Formulario({ uid, mesId, item }) {
         </div>
       </div>
 
-      <CamposReparto valores={valores} propsDe={propsDe} setValores={setValores} errores={errores} moneda={valores.moneda} />
+      {/* Casa, quién paga y reparto: solo en el perfil completo (perfiles.js) */}
+      {perfilDe(uid).repartos && (
+        <CamposReparto valores={valores} propsDe={propsDe} setValores={setValores} errores={errores} moneda={valores.moneda} />
+      )}
 
       <p className="mt-4 text-sm text-muted-foreground">
         Un regalo a medias con Mauri: elegí "Se reparte con Mauri, 50 %". Si lo pagaste vos se suma a lo que le cobrás; si lo

@@ -144,14 +144,17 @@ function Formulario({ uid, compra }) {
 
       <Resumen valores={valores} mesHoy={mesHoy} />
 
-      <CamposReparto
-        valores={valores}
-        propsDe={propsDe}
-        setValores={setValores}
-        errores={errores}
-        moneda={valores.moneda}
-        soloReparto
-      />
+      {/* El reparto: solo en el perfil completo (perfiles.js) */}
+      {perfilDe(uid).repartos && (
+        <CamposReparto
+          valores={valores}
+          propsDe={propsDe}
+          setValores={setValores}
+          errores={errores}
+          moneda={valores.moneda}
+          soloReparto
+        />
+      )}
 
       {errorGuardar && (
         <p role="alert" className="mt-4 text-sm text-destructive">

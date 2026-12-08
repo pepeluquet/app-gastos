@@ -136,13 +136,16 @@ function Formulario({ uid, gasto }) {
         </Campo>
       </div>
 
-      <CamposReparto
-        valores={valores}
-        propsDe={propsDe}
-        setValores={setValores}
-        errores={errores}
-        moneda={valores.moneda}
-      />
+      {/* Casa, quién paga y reparto: solo en el perfil completo (perfiles.js) */}
+      {perfilDe(uid).repartos && (
+        <CamposReparto
+          valores={valores}
+          propsDe={propsDe}
+          setValores={setValores}
+          errores={errores}
+          moneda={valores.moneda}
+        />
+      )}
 
       {errorGuardar && (
         <p role="alert" className="mt-4 text-sm text-destructive">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { MEDIOS_DE_PAGO } from "./gastoFijo"
-import { cuentasDelPerfil, mediosDelPerfil, PERFILES, perfilDe, tarjetasDelPerfil, UID_PEPE } from "./perfiles"
+import { cuentasDelPerfil, mediosDelPerfil, PERFILES, perfilDe, tarjetasDelPerfil, tieneSeccion, UID_PEPE } from "./perfiles"
 
 const ids = (medios) => medios.map((medio) => medio.id)
 
@@ -8,6 +8,28 @@ describe("perfilDe", () => {
   it("Pepe tiene el perfil completo; cualquier otra cuenta, el simple", () => {
     expect(perfilDe(UID_PEPE)).toBe(PERFILES.completo)
     expect(perfilDe("uid-de-ina")).toBe(PERFILES.simple)
+  })
+})
+
+describe("secciones y opciones de cada perfil", () => {
+  it("Pepe ve todo: Resúmenes, Inversiones, repartos y Aldana", () => {
+    for (const seccion of ["mes", "fijos", "cuotas", "resumenes", "anual", "inversiones", "importar"]) {
+      expect(tieneSeccion(PERFILES.completo, seccion)).toBe(true)
+    }
+    expect(PERFILES.completo.repartos).toBe(true)
+    expect(PERFILES.completo.aldana).toBe(true)
+  })
+
+  it("Ina: Mes, Gastos fijos, Cuotas y Anual; sin repartos ni Aldana", () => {
+    const secciones = ["mes", "fijos", "cuotas", "resumenes", "anual", "inversiones", "importar"]
+    expect(secciones.filter((seccion) => tieneSeccion(PERFILES.simple, seccion))).toEqual([
+      "mes",
+      "fijos",
+      "cuotas",
+      "anual",
+    ])
+    expect(PERFILES.simple.repartos).toBe(false)
+    expect(PERFILES.simple.aldana).toBe(false)
   })
 })
 
