@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link } from "react-router"
 import { Selector } from "@/components/CamposFormulario"
+import { CalculadoraAldana } from "@/components/mes/CalculadoraAldana"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -16,6 +17,7 @@ import {
   prepararMontoReal,
   textoInicialDelMonto,
 } from "@/lib/accionesMes"
+import { esPagoDeAldana } from "@/lib/aguinaldo"
 import { centavosATexto, formatearDolares, formatearPesos } from "@/lib/dinero"
 import { nombreMes } from "@/lib/fechas"
 import { nombreCortoMedioPago } from "@/lib/gastoFijo"
@@ -59,10 +61,12 @@ function MensajeError({ id, error }) {
 // no se marca pagado ni cambia de medio: lo paga con su tarjeta. Solo se corrige el monto.
 // Los gastos de la plantilla pueden cambiar de medio de pago solo en este mes.
 // Los gastos sueltos (agregados a mano) además se pueden editar o borrar en su formulario.
+// El pago de Aldana además trae arriba la calculadora de horas (CalculadoraAldana.jsx).
 export function AccionesGasto({ deIna = false, ...props }) {
   const { mesId, item } = props
   return (
     <>
+      {!deIna && esPagoDeAldana(item) && item.moneda === "ARS" && <CalculadoraAldana {...props} />}
       <AccionesDelMonto {...props} conPago={deIna ? false : props.conPago} ignorarPagado={deIna} />
       {!deIna && !esGastoSuelto(item) && mediosPosibles(item).length > 0 && <CambiarMedio {...props} />}
       {esGastoSuelto(item) && (

@@ -41,5 +41,11 @@ export function useConfig(uid) {
     [uid]
   )
 
-  return { config, cargando, error, guardarDolarTarjeta }
+  // El valor de la hora de Aldana: se actualiza al usar la calculadora con un valor nuevo
+  const guardarValorHoraAldana = useCallback(
+    (centavos) => guardarSinTrabar(setDoc(referenciaConfig(uid), { valorHoraAldana: centavos }, { merge: true })),
+    [uid]
+  )
+
+  return { config, cargando, error, guardarDolarTarjeta, guardarValorHoraAldana }
 }

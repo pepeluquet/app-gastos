@@ -4,6 +4,12 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
+- **Horas de Aldana (rama `horas-aldana`, 2026-12-08; falta publicar reglas, probar guardar, unir y publicar):**
+  - En el pago "aldana" del mes (no en el aguinaldo), arriba del monto: **Calcular por horas** (`CalculadoraAldana.jsx`).
+    Horas trabajadas × valor hora = monto; "Usar este monto" lo guarda como monto real con `horas` y `valorHora`.
+  - El valor hora vive en `config/general.valorHoraAldana`: arranca de ahí y, si se usa uno nuevo, se actualiza.
+  - Cálculo en `src/lib/horasAldana.js` (centésimos de hora, enteros; máximo 744 h), tests en horasAldana.test.js.
+  - Reglas: `tieneHorasValidas` en los gastos del mes y `valorHoraAldana` en la config (dolarTarjeta pasa a opcional).
 - **Servicios por casa ordenados (2026-12-07, unido a main y publicado):** en cada casa
   primero Servicoop, después Camuzzi y al final los demás por nombre (`ordenarServicios` en repartos.js, con test). Mismo orden en "A cobrarle a Mauri", después del alquiler (`ordenarFilasPorServicio`).
 - **Compras con tarjeta (2026-12-07, unido a main y publicado):**
