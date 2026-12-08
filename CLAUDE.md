@@ -26,8 +26,8 @@ El dueño es Christian ("Pepe"). Está aprendiendo a programar: explicá cada ca
 
 - Prototipo aprobado: lienzo "App de gastos - prototipo" (pantallas de celular, computadora y resúmenes).
 - Pensado primero para celular, y en pantalla ancha se acomoda con menú lateral y tablas.
-- Color principal verde `#1E5E3A`, fondo `#F6F5F1`, tipografía Inter. Sin azul, salvo el color de la Tarjeta BBVA.
-- Colores de las tarjetas (decisión de Pepe, 2026-12-07): **Tarjeta BBVA azul `#001391`** y **Tarjeta Mercado Pago
+- Color principal verde `#1E5E3A`, fondo `#F6F5F1`, tipografía Inter. Se puede usar azul (el "sin azul" de Pepe es solo para resúmenes y trabajos de la facultad).
+- Colores de las tarjetas (decisión de Pepe, 2026-12-07): **Tarjeta BBVA azul `#001391`**, **Tarjeta 365 azul `#004B8D`** (la de Ina, 2026-12-08) y **Tarjeta Mercado Pago
   amarillo `#FFE600`**, en `MEDIOS_DE_PAGO` (`src/lib/gastoFijo.js`). Se usan de fondo (franja y etiqueta), nunca como
   color de letra: el amarillo sobre blanco no se lee. Las cuentas no llevan color.
 - Estados con color: Estimado (gris), Pendiente (ámbar), Pagado (verde). Los totales del mes usan lo mismo:

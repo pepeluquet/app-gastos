@@ -8,6 +8,8 @@ export const MONEDAS = ["ARS", "USD"]
 // En Firestore se guarda el id (no el nombre), así se puede cambiar el nombre
 // que se muestra sin tener que corregir todos los gastos ya guardados.
 // "corto" es para los renglones chicos de la lista del mes, donde el nombre completo no entra.
+// "largo" (opcional) es el nombre en los formularios; si no está, se arma solo (ver nombreMedioPago).
+// Esta es la lista de TODOS los medios; cada cuenta ve solo los de su perfil (src/lib/perfiles.js).
 // "color": solo las tarjetas, con el color de cada marca, para reconocerlas de un vistazo.
 // El amarillo de Mercado Pago no se lee como letra sobre blanco: los colores se usan de fondo
 // (etiqueta y franja), y "texto" es la letra que se lee bien encima de ese fondo.
@@ -26,8 +28,22 @@ export const MEDIOS_DE_PAGO = [
     tipo: "tarjeta",
     color: { fondo: "#FFE600", texto: "#1C1B18", etiqueta: "MP" },
   },
+  {
+    id: "tarjeta-365",
+    nombre: "Tarjeta 365",
+    corto: "Tarjeta 365",
+    tipo: "tarjeta",
+    color: { fondo: "#004B8D", texto: "#FFFFFF", etiqueta: "365" },
+  },
   { id: "cuenta-mp", nombre: "Mercado Pago", corto: "Cuenta MP", tipo: "cuenta" },
   { id: "cuenta-bbva", nombre: "BBVA", corto: "Cuenta BBVA", tipo: "cuenta" },
+  {
+    id: "cuenta-provincia",
+    nombre: "Banco Provincia",
+    corto: "Débito Provincia",
+    largo: "Débito Banco Provincia",
+    tipo: "cuenta",
+  },
 ]
 
 const LARGO_MAXIMO_NOMBRE = 60
@@ -117,6 +133,7 @@ export function gastoAFormulario(gasto) {
 export function nombreMedioPago(id) {
   const medio = MEDIOS_DE_PAGO.find((m) => m.id === id)
   if (!medio) return id
+  if (medio.largo) return medio.largo
   return medio.tipo === "cuenta" ? `Cuenta ${medio.nombre}` : medio.nombre
 }
 

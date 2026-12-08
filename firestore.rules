@@ -24,12 +24,13 @@ service cloud.firestore {
     }
 
     function esMedioPago(valor) {
-      return valor in ['tarjeta-bbva', 'tarjeta-mp', 'cuenta-mp', 'cuenta-bbva'];
+      return valor in ['tarjeta-bbva', 'tarjeta-mp', 'tarjeta-365', 'cuenta-mp', 'cuenta-bbva',
+                        'cuenta-provincia'];
     }
 
     // Las tarjetas son los medios de pago de tipo "tarjeta"
     function esTarjeta(valor) {
-      return valor in ['tarjeta-bbva', 'tarjeta-mp'];
+      return valor in ['tarjeta-bbva', 'tarjeta-mp', 'tarjeta-365'];
     }
 
     function esNombre(valor) {
@@ -178,9 +179,10 @@ service cloud.firestore {
         && mes.keys().hasAll(campos)
         && (mes.dolarTarjeta == null || esCentavosPositivos(mes.dolarTarjeta))
         && mes.diasResumen is map
-        && mes.diasResumen.keys().hasOnly(['tarjeta-bbva', 'tarjeta-mp'])
+        && mes.diasResumen.keys().hasOnly(['tarjeta-bbva', 'tarjeta-mp', 'tarjeta-365'])
         && (!('tarjeta-bbva' in mes.diasResumen) || esDia(mes.diasResumen['tarjeta-bbva']))
         && (!('tarjeta-mp' in mes.diasResumen) || esDia(mes.diasResumen['tarjeta-mp']))
+        && (!('tarjeta-365' in mes.diasResumen) || esDia(mes.diasResumen['tarjeta-365']))
         && mes.creadoEl is timestamp;
     }
 

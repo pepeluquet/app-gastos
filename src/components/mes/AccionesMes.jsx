@@ -21,6 +21,7 @@ import { esPagoDeAldana } from "@/lib/aguinaldo"
 import { centavosATexto, formatearDolares, formatearPesos } from "@/lib/dinero"
 import { nombreMes } from "@/lib/fechas"
 import { nombreCortoMedioPago } from "@/lib/gastoFijo"
+import { perfilDe } from "@/lib/perfiles"
 import { esGastoSuelto } from "@/lib/gastoSuelto"
 import { cambiosAlPagarConTarjeta, mesDelResumen, puedePagarseConTarjeta, tarjetasParaPagar } from "@/lib/pagoConTarjeta"
 
@@ -68,7 +69,7 @@ export function AccionesGasto({ deIna = false, ...props }) {
     <>
       {!deIna && esPagoDeAldana(item) && item.moneda === "ARS" && <CalculadoraAldana {...props} />}
       <AccionesDelMonto {...props} conPago={deIna ? false : props.conPago} ignorarPagado={deIna} />
-      {!deIna && !esGastoSuelto(item) && mediosPosibles(item).length > 0 && <CambiarMedio {...props} />}
+      {!deIna && !esGastoSuelto(item) && mediosPosibles(item, perfilDe(props.uid)).length > 0 && <CambiarMedio {...props} />}
       {esGastoSuelto(item) && (
         <Link
           to={`/mes/${mesId}/gasto/${item.id}`}
@@ -194,7 +195,7 @@ function AccionesDelMonto({ uid, mesId, item, conPago = true, ignorarPagado = fa
         <div className="mt-3">
           <p className="text-sm">¿Lo pagaste con tarjeta? Pasa al resumen de {nombreMes(mesDelResumen(mesId))}:</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {tarjetasParaPagar().map((tarjeta) => (
+            {tarjetasParaPagar(perfilDe(uid)).map((tarjeta) => (
               <Button
                 key={tarjeta.id}
                 type="button"
@@ -221,7 +222,7 @@ function CambiarMedio({ uid, mesId, item }) {
   const idCampo = `medio-${item.id}`
 
   function cambiar(evento) {
-    const cambios = cambiosAlCambiarMedio(item, evento.target.value)
+    const cambios = cambiosAlCambiarMedio(item, evento.target.value, perfilDe(uid))
     if (cambios) guardar(() => actualizarItem(uid, mesId, item.id, cambios))
   }
 
@@ -229,7 +230,7 @@ function CambiarMedio({ uid, mesId, item }) {
     <div className="mt-3">
       <Label htmlFor={idCampo}>Medio de pago de este mes</Label>
       <Selector id={idCampo} value={item.medioPago} onChange={cambiar} disabled={guardando} className="mt-2 w-56">
-        {mediosPosibles(item).map((medio) => (
+        {mediosPosibles(item, perfilDe(uid)).map((medio) => (
           <option key={medio.id} value={medio.id}>
             {medio.corto}
           </option>

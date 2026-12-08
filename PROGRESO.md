@@ -4,6 +4,18 @@ Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al c
 
 ## Dónde estamos (2026-12-07)
 
+- **App de Ina, opción B: perfiles (rama `perfiles`, 2026-12-08; paso 1 de 4, sin unir ni publicar):**
+  - Plan: misma app, Ina entra con su Google y ve solo sus datos, en modo simple. Pasos: 1) perfiles y medios;
+    2) modo simple (sin Resúmenes, Inversiones, casas/repartos, Mauri, "Lo paga Ina", Aldana); 3) reglas con el UID
+    de Ina (ella entra una vez; el UID sale de Firebase → Authentication) y publicarlas con OK; 4) probar todo.
+    Después: opción A, una app aparte simple para los padres y el hermano de Pepe.
+  - Ina: Mes, Gastos fijos, Cuotas y Anual; dólares se dejan como están.
+  - Paso 1 hecho: `src/lib/perfiles.js` (`perfilDe(uid)`: Pepe → completo, cualquier otra cuenta → simple;
+    `mediosDelPerfil`, `tarjetasDelPerfil`, `cuentasDelPerfil`, con tests). Medios nuevos en `MEDIOS_DE_PAGO`:
+    **Tarjeta 365** (`tarjeta-365`, azul `#004B8D`, etiqueta "365") y **Débito Banco Provincia** (`cuenta-provincia`,
+    campo `largo` para el nombre del formulario). Los formularios, "Pagué con…", el cambio de medio y las cuotas
+    ofrecen solo los medios del perfil. Reglas ya aceptan los medios nuevos (sin publicar todavía).
+  - "Sin azul" ya no rige para la app (solo para resúmenes y trabajos de la facultad).
 - **Horas de Aldana (2026-12-08, unido a main y publicado; valor hora guardado: $ 13.500):**
   - En el pago "aldana" del mes (no en el aguinaldo), arriba del monto: **Calcular por horas** (`CalculadoraAldana.jsx`).
     Horas trabajadas × valor hora = monto; "Usar este monto" lo guarda como monto real con `horas` y `valorHora`.

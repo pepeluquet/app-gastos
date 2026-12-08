@@ -1,5 +1,6 @@
 import { MEDIOS_DE_PAGO } from "@/lib/gastoFijo"
 import { mesAnterior, mesSiguiente, nombreMes } from "@/lib/fechas"
+import { PERFILES, tarjetasDelPerfil } from "@/lib/perfiles"
 
 // Pagar con tarjeta un gasto del mes que se suele pagar desde una cuenta (ej. camuzzi).
 //
@@ -15,8 +16,9 @@ import { mesAnterior, mesSiguiente, nombreMes } from "@/lib/fechas"
 const TARJETAS = MEDIOS_DE_PAGO.filter((medio) => medio.tipo === "tarjeta")
 const LARGO_MAXIMO_NOMBRE = 60
 
-export function tarjetasParaPagar() {
-  return TARJETAS
+// Las tarjetas con las que se puede pagar: las del perfil de la cuenta
+export function tarjetasParaPagar(perfil = PERFILES.completo) {
+  return tarjetasDelPerfil(perfil)
 }
 
 function esTarjeta(medioPago) {
