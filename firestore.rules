@@ -4,12 +4,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Es una app personal: solo la cuenta de Pepe puede usarla. Así nadie más
-    // puede crear datos propios y gastar la cuota gratuita del plan Spark.
+    // Solo pueden usarla las cuentas de esta lista: Pepe e Ina (2026-12-08). Así nadie más
+    // puede crear datos propios y gastar la cuota gratuita del plan Spark. Cada cuenta lee y
+    // escribe solo sus datos (esElDueno, más abajo); qué ve cada una lo decide src/lib/perfiles.js.
     // Para sumar a otra persona, agregar su UID (Authentication → Usuarios) a esta lista.
     function esUsuarioPermitido() {
       return request.auth != null
-        && request.auth.uid in ['BSDHP1XaiKhltsXw5ogKiPbfHLN2'];
+        && request.auth.uid in ['BSDHP1XaiKhltsXw5ogKiPbfHLN2',   // Pepe
+                                'lL3QBxLPjZNcFvV0uuFZwLkpfsq2'];  // Ina
     }
 
     // ---- Piezas que usan los gastos fijos y los gastos del mes ----

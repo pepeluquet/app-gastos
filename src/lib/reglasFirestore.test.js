@@ -5,6 +5,7 @@ import { CASAS, PERSONAS } from "./repartos"
 import { FONDOS } from "./inversiones"
 import { LARGO_MAXIMO_NOTA, TIPOS_DE_MOVIMIENTO } from "./cuentaIna"
 import { HORAS_MAXIMAS } from "./horasAldana"
+import { UID_PEPE } from "./perfiles"
 
 // firestore.rules repite las listas de gastoFijo.js (las reglas no pueden importar código).
 // Si alguien cambia una lista en un solo lugar, la app dejaría de poder guardar: este test lo avisa.
@@ -129,5 +130,13 @@ describe("firestore.rules acepta las horas de Aldana (horasAldana.js)", () => {
   it("la configuración puede guardar el valor hora", () => {
     expect(reglas).toContain("hasOnly(['dolarTarjeta', 'valorHoraAldana'])")
     expect(reglas).toContain("esCentavosPositivos(config.valorHoraAldana)")
+  })
+})
+
+describe("firestore.rules: quién puede entrar (perfiles.js)", () => {
+  it("la cuenta de Pepe (perfil completo) e Ina están permitidas, y cada una ve solo lo suyo", () => {
+    expect(reglas).toContain(`'${UID_PEPE}'`)
+    expect(reglas).toContain("'lL3QBxLPjZNcFvV0uuFZwLkpfsq2'")
+    expect(reglas).toContain("return esUsuarioPermitido() && request.auth.uid == uid;")
   })
 })
