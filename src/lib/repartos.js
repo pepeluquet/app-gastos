@@ -83,8 +83,8 @@ export function resumenConPersona({ items, persona, dolarDelMes, cobros = [] }) 
   }
 }
 
-// Dentro de cada casa, siempre el mismo orden: primero Servicoop, después Camuzzi
-// y al final los demás por nombre. Así las tarjetas de las dos casas se leen igual.
+// Siempre el mismo orden: primero Servicoop, después Camuzzi y al final los demás por nombre.
+// Así las tarjetas de las dos casas (y la de Mauri) se leen igual.
 const ORDEN_DE_SERVICIOS = ["servicoop", "camuzzi"]
 
 function lugarDelServicio(nombre) {
@@ -93,10 +93,17 @@ function lugarDelServicio(nombre) {
   return lugar === -1 ? ORDEN_DE_SERVICIOS.length : lugar
 }
 
+function compararServicios(a, b) {
+  return lugarDelServicio(a.nombre) - lugarDelServicio(b.nombre) || a.nombre.localeCompare(b.nombre, "es")
+}
+
 function ordenarServicios(items) {
-  return [...items].sort(
-    (a, b) => lugarDelServicio(a.nombre) - lugarDelServicio(b.nombre) || a.nombre.localeCompare(b.nombre, "es")
-  )
+  return [...items].sort(compararServicios)
+}
+
+// Lo mismo para filas { item, monto } (ej. lo que le toca a Mauri)
+export function ordenarFilasPorServicio(filas) {
+  return [...filas].sort((a, b) => compararServicios(a.item, b.item))
 }
 
 // Los gastos de cada casa con su total en pesos, en el orden de CASAS (Sauco, Duraznillo).

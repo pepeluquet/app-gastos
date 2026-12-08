@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { deudaDelItem, gastosPorCasa, parteDeLaPersona, repartoSugerido, resumenConPersona } from "./repartos"
+import { deudaDelItem, gastosPorCasa, ordenarFilasPorServicio, parteDeLaPersona, repartoSugerido, resumenConPersona } from "./repartos"
 
 const DOLAR = 152500 // $ 1.525
 
@@ -145,6 +145,17 @@ describe("gastosPorCasa", () => {
       "camuzzi duraznillo",
       "Agua",
     ])
+  })
+
+  it("ordenarFilasPorServicio: lo mismo con filas { item, monto }, sin cambiar la lista original", () => {
+    const filas = ["Netflix", "camuzzi sauco", "prime", "servicoop sauco"].map((nombre) => ({ item: { nombre }, monto: 1 }))
+    expect(ordenarFilasPorServicio(filas).map(({ item }) => item.nombre)).toEqual([
+      "servicoop sauco",
+      "camuzzi sauco",
+      "Netflix",
+      "prime",
+    ])
+    expect(filas[0].item.nombre).toBe("Netflix")
   })
 
   it("una casa sin gastos aparece igual, con total 0", () => {
