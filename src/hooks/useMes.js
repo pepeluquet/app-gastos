@@ -5,6 +5,7 @@ import { db } from "@/lib/firebase"
 import { mesAnterior } from "@/lib/fechas"
 import { armarMes, esItemMostrable } from "@/lib/mes"
 import { guardarSinTrabar } from "@/lib/conexion"
+import { resumenParaGuardar } from "@/lib/resumenGeneral"
 
 function referenciaMes(uid, mesId) {
   return doc(db, "usuarios", uid, "meses", mesId)
@@ -250,6 +251,11 @@ export function useMesExiste(uid, mesId) {
   )
 
   return datos.mesId === mesId ? datos.existe : null
+}
+
+// El resumen general del mes (sueldo, ANSES, otros, Ina): se guarda entero cada vez que cambia algo
+export function guardarResumenGeneral(uid, mesId, resumen) {
+  return guardarSinTrabar(updateDoc(referenciaMes(uid, mesId), { resumenGeneral: resumenParaGuardar(resumen) }))
 }
 
 // "Marcar como cobrado" en el resumen de Mauri (o deshacerlo)

@@ -82,3 +82,14 @@ export function leerResumenGeneral(guardado) {
     incluirIna: typeof guardado.incluirIna === "boolean" ? guardado.incluirIna : true,
   }
 }
+
+// Arma lo que se guarda en Firestore con solo los campos que aceptan las reglas: si la pantalla
+// le agregara algo propio (ej. si un renglón se está editando), las reglas rechazarían todo el guardado.
+export function resumenParaGuardar(resumen) {
+  return {
+    sueldo: resumen.sueldo,
+    anses: resumen.anses,
+    incluirIna: resumen.incluirIna,
+    otros: resumen.otros.map(({ id, detalle, tipo, monto }) => ({ id, detalle, tipo, monto })),
+  }
+}

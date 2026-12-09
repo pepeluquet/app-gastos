@@ -167,15 +167,35 @@ service cloud.firestore {
         && (!('valorHoraAldana' in config) || esCentavosPositivos(config.valorHoraAldana));
     }
 
+    // Monto escrito a mano que puede faltar todavía (null): sueldo o ANSES
+    function esCentavosOVacio(valor) {
+      return valor == null || (valor is int && valor >= 0);
+    }
+
+    // El cuadro "Resumen general": sueldo, ANSES, si Ina entra en la cuenta y la lista de otros
+    // cobros y pagos. Mauri, Ina y los gastos no se guardan (salen de la app).
+    // La lista no se puede recorrer: se revisa que sea corta y la app descarta al leer lo mal armado.
+    function esResumenGeneralValido(resumen) {
+      return resumen is map
+        && resumen.keys().hasOnly(['sueldo', 'anses', 'incluirIna', 'otros'])
+        && resumen.keys().hasAll(['sueldo', 'anses', 'incluirIna', 'otros'])
+        && esCentavosOVacio(resumen.sueldo)
+        && esCentavosOVacio(resumen.anses)
+        && resumen.incluirIna is bool
+        && resumen.otros is list && resumen.otros.size() <= 20;
+    }
+
     // El mes guarda el dólar de tarjeta que usó (null si todavía no había) y el día en que
     // vence cada resumen de tarjeta (puede faltar si todavía no se cargó).
     // Las tarjetas son los medios de tipo "tarjeta" de src/lib/gastoFijo.js.
     // Opcionales: cobros (copia de los cobros fijos de ese mes, ej. el alquiler) y cobradoMauri.
     // Las reglas no pueden recorrer una lista, así que de cobros solo se revisa que sea una lista
     // corta; la app descarta al leer los que estén mal armados.
+    // resumenGeneral (opcional): lo que se escribe a mano en el cuadro de Resúmenes (src/lib/resumenGeneral.js).
     function esMesValido(mes) {
       let campos = ['dolarTarjeta', 'diasResumen', 'creadoEl'];
-      return mes.keys().hasOnly(campos.concat(['cobros', 'cobradoMauri']))
+      return mes.keys().hasOnly(campos.concat(['cobros', 'cobradoMauri', 'resumenGeneral']))
+        && (!('resumenGeneral' in mes) || esResumenGeneralValido(mes.resumenGeneral))
         && (!('cobros' in mes) || (mes.cobros is list && mes.cobros.size() <= 10))
         && (!('cobradoMauri' in mes) || mes.cobradoMauri is bool)
         && mes.keys().hasAll(campos)

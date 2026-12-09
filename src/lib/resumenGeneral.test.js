@@ -5,6 +5,7 @@ import {
   prepararIngreso,
   prepararOtro,
   RESUMEN_GENERAL_VACIO,
+  resumenParaGuardar,
 } from "./resumenGeneral"
 
 // Los números del cuadro de la planilla, noviembre 2026 (en centavos)
@@ -117,6 +118,24 @@ describe("leerResumenGeneral", () => {
       anses: null,
       incluirIna: true,
       otros: [{ id: "a", detalle: "bien", tipo: "cobro", monto: 100 }],
+    })
+  })
+})
+
+describe("resumenParaGuardar", () => {
+  it("se queda solo con los campos que aceptan las reglas (lo demás haría fallar el guardado)", () => {
+    const enPantalla = {
+      sueldo: 200000000,
+      anses: null,
+      incluirIna: false,
+      otros: [{ id: "a", detalle: "premio", tipo: "cobro", monto: 100, editando: true }],
+      calculado: 123,
+    }
+    expect(resumenParaGuardar(enPantalla)).toEqual({
+      sueldo: 200000000,
+      anses: null,
+      incluirIna: false,
+      otros: [{ id: "a", detalle: "premio", tipo: "cobro", monto: 100 }],
     })
   })
 })
