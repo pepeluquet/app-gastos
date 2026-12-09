@@ -91,6 +91,8 @@ Reglas actuales:
 | Autocrédito | 100 % Pepe |
 
 ### Resúmenes
+0. **Resumen general** (arriba): sueldo + ANSES + Mauri + otros cobros − otros pagos ± saldo acumulado con Ina
+   (se puede sacar de la cuenta) − total del mes = cuánto sobra o falta. Era el cuadro de la planilla.
 1. **Servicios por casa:** Servicoop y Camuzzi de Sauco y de Duraznillo, con totales.
 2. **A cobrarle a Mauri:** alquiler ($500.000) + todo lo de Sauco + su parte de Netflix y Prime. Botón "Marcar como cobrado".
 3. **Compartidos con Ina:** dos columnas, "Pagué yo, le toca a Ina" y "Pagó Ina, me toca a mí", y el **saldo del mes** (quién le debe a quién y cuánto).
@@ -115,7 +117,9 @@ usuarios/{uid}
                       (los cargos fijos con tarjeta van en la plantilla, no acá)
   cobrosFijos/{id}  → ej. alquiler de Mauri
   meses/{YYYY-MM}   → dolarTarjeta usado, diasResumen (día de vencimiento de cada
-                      resumen de tarjeta), creadoEl, cobradoMauri
+                      resumen de tarjeta), creadoEl, cobradoMauri,
+                      resumenGeneral? { sueldo, anses, incluirIna, otros: [{ id, detalle,
+                      tipo: cobro | pago, monto }] }
     items/{id}      → origen (plantilla | compra | manual), gastoFijoId?, compraId?,
                       cuota? y cuotas? (ej. 9 de 12, solo las de compra), nombre,
                       categoria, moneda, montoEstimado, montoReal (null = Estimado),
