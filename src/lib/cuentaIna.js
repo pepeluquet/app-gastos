@@ -65,6 +65,17 @@ export function armarCuenta({ meses, movimientos }) {
   return cuenta
 }
 
+// La cuenta del mes que se mira: { vieneDeAntes, saldoDelMes, pagos, acumulado, ... }.
+// mesesAnteriores sale de la base (meses cerrados); saldoDelMes lo calcula la pantalla en vivo.
+// Sin movimientos, la cuenta arranca este mes en cero. null si el mes es de antes del inicio.
+// La usan "Cuenta con Ina" y el resumen general (que toma el acumulado).
+export function cuentaDelMes({ movimientos, mesesAnteriores, mesId, saldoDelMes }) {
+  const inicio = mesDeInicio(movimientos)
+  if (inicio !== null && mesId < inicio) return null
+  const cuenta = armarCuenta({ meses: [...mesesAnteriores, { mesId, saldo: saldoDelMes }], movimientos })
+  return cuenta.at(-1) ?? { mesId, vieneDeAntes: 0, saldoDelMes, pagos: [], totalPagos: 0, acumulado: saldoDelMes }
+}
+
 // "Le debés a Ina" / "Ina te debe" / "Están a mano", según el signo del saldo
 export function textoDelSaldo(saldo) {
   if (saldo > 0) return "Ina te debe"

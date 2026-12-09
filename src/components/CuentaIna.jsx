@@ -2,9 +2,9 @@ import { useState } from "react"
 import { Campo, Selector } from "@/components/CamposFormulario"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { borrarMovimientoIna, registrarPagoIna, useCuentaIna } from "@/hooks/useCuentaIna"
+import { borrarMovimientoIna, registrarPagoIna } from "@/hooks/useCuentaIna"
 import {
-  armarCuenta,
+  cuentaDelMes,
   FORMULARIO_PAGO_VACIO,
   LARGO_MAXIMO_NOTA,
   mesDeInicio,
@@ -12,16 +12,10 @@ import {
   quienPagoTexto,
   textoDelSaldo,
 } from "@/lib/cuentaIna"
-import { formatearPesos } from "@/lib/dinero"
+import { formatearPesos, formatearPesosConSigno } from "@/lib/dinero"
 import { mesAnterior, nombreMes } from "@/lib/fechas"
 
 const MENSAJE_ERROR_GUARDAR = "No se pudo guardar. Revisá tu conexión y probá de nuevo."
-
-// Con signo, para que se vea hacia qué lado mueve: "+ $ 80.000,00" o "− $ 1.713,58"
-function conSigno(centavos) {
-  if (centavos === 0) return formatearPesos(0)
-  return `${centavos > 0 ? "+" : "−"} ${formatearPesos(Math.abs(centavos))}`
-}
 
 function Renglon({ nombre, detalle, monto, children }) {
   return (
@@ -32,7 +26,7 @@ function Renglon({ nombre, detalle, monto, children }) {
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {children}
-        <p className="whitespace-nowrap tabular-nums">{conSigno(monto)}</p>
+        <p className="whitespace-nowrap tabular-nums">{formatearPesosConSigno(monto)}</p>
       </div>
     </li>
   )
@@ -150,8 +144,10 @@ function FormularioPago({ uid, mesId, alTerminar }) {
 
 // La cuenta corriente con Ina: lo que venía de antes + el saldo de este mes + los pagos
 // entre ustedes. Se arrastra mes a mes hasta que se ponen a mano.
-export function CuentaIna({ uid, mesId, saldoDelMes }) {
-  const { movimientos, mesesAnteriores, cargando, error } = useCuentaIna(uid, mesId)
+// datosCuenta es lo que devuelve useCuentaIna: lo lee la pantalla una sola vez, porque el
+// resumen general también usa el saldo acumulado.
+export function CuentaIna({ uid, mesId, saldoDelMes, datosCuenta }) {
+  const { movimientos, mesesAnteriores, cargando, error } = datosCuenta
   const [registrando, setRegistrando] = useState(false)
 
   if (error) {
@@ -164,7 +160,8 @@ export function CuentaIna({ uid, mesId, saldoDelMes }) {
   if (cargando) return <p className="mt-4 text-sm text-muted-foreground">Cargando la cuenta con Ina…</p>
 
   const inicio = mesDeInicio(movimientos)
-  if (inicio !== null && mesId < inicio) {
+  const esteMes = cuentaDelMes({ movimientos, mesesAnteriores, mesId, saldoDelMes })
+  if (!esteMes) {
     return (
       <p className="mt-4 rounded-lg border bg-card p-4 text-sm text-muted-foreground">
         La cuenta con Ina arranca en {nombreMes(inicio)}.
@@ -172,9 +169,6 @@ export function CuentaIna({ uid, mesId, saldoDelMes }) {
     )
   }
 
-  // Sin movimientos todavía, la cuenta arranca este mes en cero
-  const cuenta = armarCuenta({ meses: [...mesesAnteriores, { mesId, saldo: saldoDelMes }], movimientos })
-  const esteMes = cuenta.at(-1) ?? { vieneDeAntes: 0, saldoDelMes, pagos: [], acumulado: saldoDelMes }
   const inicial = mesId === inicio ? movimientos.find((m) => m.tipo === "inicial" && m.mes === mesId) : null
   const { acumulado } = esteMes
 

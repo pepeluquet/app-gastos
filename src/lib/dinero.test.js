@@ -4,9 +4,21 @@ import {
   dolaresAPesos,
   formatearDolares,
   formatearPesos,
+  formatearPesosConSigno,
   formatearPesosYDolares,
   textoACentavos,
 } from "./dinero"
+
+describe("formatearPesosConSigno", () => {
+  it("muestra hacia qué lado mueve: + suma, − resta (con el signo menos de verdad)", () => {
+    expect(formatearPesosConSigno(8000000)).toBe("+ $ 80.000,00")
+    expect(formatearPesosConSigno(-171358)).toBe("− $ 1.713,58")
+  })
+
+  it("el cero va sin signo", () => {
+    expect(formatearPesosConSigno(0)).toBe("$ 0,00")
+  })
+})
 
 describe("textoACentavos", () => {
   it("entiende el formato argentino: punto de miles y coma decimal", () => {

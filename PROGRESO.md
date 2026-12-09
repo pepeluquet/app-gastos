@@ -2,7 +2,20 @@
 
 Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al cerrar cada paso.
 
-## Dónde estamos (2026-12-07)
+## Dónde estamos (2026-12-09)
+
+- **Resumen general (2026-12-09, unido a `main` y publicado, app y reglas):** pedido de Pepe, el cuadro de la planilla.
+  - Arriba en Resúmenes: Sueldo y ANSES (casillas, se guardan al salir) + Mauri ("Total a cobrar") + otros cobros y
+    pagos con detalle (ej. "regalo papá") ± Ina (**saldo acumulado**, con casilla para sacarla) − "Total del mes" =
+    **Te sobran / Te faltan** (verde / rojo).
+  - Se guarda en `meses/{mes}.resumenGeneral = { sueldo, anses, incluirIna, otros: [{ id, detalle, tipo, monto }] }`
+    (hasta 20 otros). Mauri, Ina y gastos salen de la app. Cálculo en `src/lib/resumenGeneral.js` (+ tests con el
+    cuadro de noviembre de la planilla: $ 1.018.253,82). Pantalla en `ResumenGeneral.jsx`.
+  - `cuentaDelMes` (cuentaIna.js) la usan el cuadro y "Cuenta con Ina"; `ResumenesDelMes` lee la cuenta una vez.
+  - Probado en noviembre (cargar, recargar, otro, Ina, rojo) y dejado vacío. **Ojo:** en noviembre los números de la
+    app no coinciden con la planilla (gastos $ 2.484.991,87 vs $ 1.611.698,01; Mauri $ 728.877,50 vs $ 733.523,37;
+    Ina acumulado vs −$ 289.325,54). Revisar con diciembre real si el resultado es razonable.
+  - Ideas: proponer el ANSES del mes anterior.
 
 - **App de la familia, opción A (2026-12-08):** es un proyecto aparte, en `../app-gastos-familia`
   (repo `pepeluquet/app-gastos-familia`, Firebase `app-gastos-familia-pepe`, puerto 5175). Su avance está en

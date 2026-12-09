@@ -5,6 +5,7 @@ import { CASAS, PERSONAS } from "./repartos"
 import { FONDOS } from "./inversiones"
 import { LARGO_MAXIMO_NOTA, TIPOS_DE_MOVIMIENTO } from "./cuentaIna"
 import { HORAS_MAXIMAS } from "./horasAldana"
+import { MAXIMO_DE_OTROS } from "./resumenGeneral"
 import { UID_PEPE } from "./perfiles"
 
 // firestore.rules repite las listas de gastoFijo.js (las reglas no pueden importar código).
@@ -138,5 +139,18 @@ describe("firestore.rules: quién puede entrar (perfiles.js)", () => {
     expect(reglas).toContain(`'${UID_PEPE}'`)
     expect(reglas).toContain("'lL3QBxLPjZNcFvV0uuFZwLkpfsq2'")
     expect(reglas).toContain("return esUsuarioPermitido() && request.auth.uid == uid;")
+  })
+})
+
+describe("firestore.rules coincide con resumenGeneral.js", () => {
+  it("acepta el resumen general en el mes", () => {
+    expect(reglas).toContain("'resumenGeneral'")
+    expect(reglas).toContain("esResumenGeneralValido(mes.resumenGeneral)")
+  })
+
+  it("la lista de otros tiene el mismo máximo", () => {
+    const encontrada = /resumen\.otros\.size\(\) <= (\d+)/.exec(reglas)
+    expect(encontrada).not.toBeNull()
+    expect(Number(encontrada[1])).toBe(MAXIMO_DE_OTROS)
   })
 })

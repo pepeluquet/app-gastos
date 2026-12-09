@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   armarCuenta,
+  cuentaDelMes,
   esMovimientoMostrable,
   mesDeInicio,
   prepararPago,
@@ -24,6 +25,27 @@ describe("esMovimientoMostrable", () => {
     expect(esMovimientoMostrable({ ...pagoSeptiembre, monto: 0 })).toBe(false)
     expect(esMovimientoMostrable({ ...pagoSeptiembre, monto: 1.5 })).toBe(false)
     expect(esMovimientoMostrable({ ...pagoSeptiembre, nota: undefined })).toBe(false)
+  })
+})
+
+describe("cuentaDelMes", () => {
+  it("da el mes que se mira, con lo que viene de antes y el acumulado", () => {
+    const esteMes = cuentaDelMes({
+      movimientos: [inicial],
+      mesesAnteriores: [{ mesId: "2026-05", saldo: -879854 }],
+      mesId: "2026-06",
+      saldoDelMes: 289935,
+    })
+    expect(esteMes).toMatchObject({ mesId: "2026-06", vieneDeAntes: -1051212, acumulado: -761277 })
+  })
+
+  it("sin movimientos, la cuenta arranca este mes con el saldo del mes", () => {
+    const esteMes = cuentaDelMes({ movimientos: [], mesesAnteriores: [], mesId: "2026-06", saldoDelMes: 5000 })
+    expect(esteMes).toMatchObject({ vieneDeAntes: 0, saldoDelMes: 5000, pagos: [], acumulado: 5000 })
+  })
+
+  it("antes de que arranque la cuenta no hay nada (null)", () => {
+    expect(cuentaDelMes({ movimientos: [inicial], mesesAnteriores: [], mesId: "2026-04", saldoDelMes: 1 })).toBeNull()
   })
 })
 

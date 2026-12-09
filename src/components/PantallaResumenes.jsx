@@ -3,7 +3,9 @@ import { useState } from "react"
 import { Link, Navigate, useParams } from "react-router"
 import { CuentaIna } from "@/components/CuentaIna"
 import { EncabezadoMes } from "@/components/EncabezadoMes"
+import { ResumenGeneral } from "@/components/ResumenGeneral"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { useCuentaIna } from "@/hooks/useCuentaIna"
 import { guardarCobradoMauri, useMes } from "@/hooks/useMes"
 import { cobrosDelMes } from "@/lib/cobroFijo"
 import { colorDeCasa, colorDePersona } from "@/lib/colores"
@@ -214,7 +216,7 @@ function ColumnaIna({ titulo, filas }) {
 }
 
 // Las dos columnas del mes y, abajo, la cuenta con Ina que se arrastra de mes a mes
-function CompartidosConIna({ uid, mesId, mes, items }) {
+function CompartidosConIna({ uid, mesId, mes, items, datosCuenta }) {
   const resumen = resumenConPersona({ items, persona: "ina", dolarDelMes: mes.dolarTarjeta })
 
   return (
@@ -224,8 +226,28 @@ function CompartidosConIna({ uid, mesId, mes, items }) {
         <ColumnaIna titulo="Pagó Ina, me toca a mí" filas={resumen.leDebo} />
       </div>
       <AvisoSinDolar items={resumen.sinDolar} />
-      <CuentaIna key={mesId} uid={uid} mesId={mesId} saldoDelMes={resumen.saldo} />
+      <CuentaIna key={mesId} uid={uid} mesId={mesId} saldoDelMes={resumen.saldo} datosCuenta={datosCuenta} />
     </Seccion>
+  )
+}
+
+// Los resúmenes de un mes ya armado. La cuenta con Ina se lee una sola vez acá, porque la usan
+// el resumen general (saldo acumulado) y "Cuenta con Ina".
+function ResumenesDelMes({ uid, mesId, mes, items }) {
+  const datosCuenta = useCuentaIna(uid, mesId)
+  const hayEstimados = items.some((item) => item.montoReal == null && (item.casa || item.reparto))
+  return (
+    <>
+      {hayEstimados && (
+        <p className="mt-4 text-sm text-muted-foreground">
+          Los gastos que dicen "Estimado" todavía no tienen el monto real: los totales pueden cambiar.
+        </p>
+      )}
+      <ResumenGeneral key={mesId} uid={uid} mesId={mesId} mes={mes} items={items} datosCuenta={datosCuenta} />
+      <ServiciosPorCasa items={items} dolarDelMes={mes.dolarTarjeta} />
+      <ACobrarleAMauri uid={uid} mesId={mesId} mes={mes} items={items} />
+      <CompartidosConIna uid={uid} mesId={mesId} mes={mes} items={items} datosCuenta={datosCuenta} />
+    </>
   )
 }
 
@@ -257,19 +279,7 @@ export function PantallaResumenes({ usuario }) {
       </section>
     )
   } else {
-    const hayEstimados = items.some((item) => item.montoReal == null && (item.casa || item.reparto))
-    contenido = (
-      <>
-        {hayEstimados && (
-          <p className="mt-4 text-sm text-muted-foreground">
-            Los gastos que dicen "Estimado" todavía no tienen el monto real: los totales pueden cambiar.
-          </p>
-        )}
-        <ServiciosPorCasa items={items} dolarDelMes={mes.dolarTarjeta} />
-        <ACobrarleAMauri uid={usuario.uid} mesId={mesId} mes={mes} items={items} />
-        <CompartidosConIna uid={usuario.uid} mesId={mesId} mes={mes} items={items} />
-      </>
-    )
+    contenido = <ResumenesDelMes uid={usuario.uid} mesId={mesId} mes={mes} items={items} />
   }
 
   return (
