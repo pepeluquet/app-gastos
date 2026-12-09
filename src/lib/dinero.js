@@ -53,6 +53,12 @@ export function formatearPesos(centavos) {
   return formatearCentavos(centavos, "$")
 }
 
+// Con signo, para que se vea hacia qué lado mueve: "+ $ 80.000,00" o "− $ 1.713,58"
+export function formatearPesosConSigno(centavos) {
+  if (centavos === 0) return formatearPesos(0)
+  return `${centavos > 0 ? "+" : "−"} ${formatearPesos(Math.abs(centavos))}`
+}
+
 export function formatearDolares(centavos) {
   return formatearCentavos(centavos, "US$")
 }

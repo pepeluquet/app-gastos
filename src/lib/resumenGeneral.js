@@ -20,6 +20,17 @@ export const MAXIMO_DE_OTROS = 20
 // Un mes nuevo arranca con Ina activada, como en la planilla
 export const RESUMEN_GENERAL_VACIO = { sueldo: null, anses: null, otros: [], incluirIna: true }
 
+// Devuelven un resumen nuevo (no cambian el que reciben), listo para guardar.
+// agregarOtro no pasa de MAXIMO_DE_OTROS: las reglas rechazarían la lista entera.
+export function agregarOtro(resumen, otro, id) {
+  if (resumen.otros.length >= MAXIMO_DE_OTROS) return resumen
+  return { ...resumen, otros: [...resumen.otros, { id, ...otro }] }
+}
+
+export function quitarOtro(resumen, id) {
+  return { ...resumen, otros: resumen.otros.filter((otro) => otro.id !== id) }
+}
+
 // Los cobros suman y los pagos restan
 function totalDeOtros(otros) {
   return otros.reduce((total, otro) => total + (otro.tipo === "cobro" ? otro.monto : -otro.monto), 0)

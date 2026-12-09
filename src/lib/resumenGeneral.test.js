@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest"
 import {
+  agregarOtro,
   calcularSobrante,
   leerResumenGeneral,
   prepararIngreso,
   prepararOtro,
+  quitarOtro,
   RESUMEN_GENERAL_VACIO,
   resumenParaGuardar,
 } from "./resumenGeneral"
@@ -137,5 +139,26 @@ describe("resumenParaGuardar", () => {
       incluirIna: false,
       otros: [{ id: "a", detalle: "premio", tipo: "cobro", monto: 100 }],
     })
+  })
+})
+
+describe("agregarOtro y quitarOtro", () => {
+  const premio = { detalle: "premio", tipo: "cobro", monto: 100 }
+
+  it("agrega al final con su id, sin tocar el resumen original", () => {
+    const nuevo = agregarOtro(RESUMEN_GENERAL_VACIO, premio, "x1")
+    expect(nuevo.otros).toEqual([{ id: "x1", ...premio }])
+    expect(RESUMEN_GENERAL_VACIO.otros).toEqual([])
+  })
+
+  it("no pasa del máximo que aceptan las reglas", () => {
+    let resumen = RESUMEN_GENERAL_VACIO
+    for (let i = 0; i < 25; i++) resumen = agregarOtro(resumen, premio, `id${i}`)
+    expect(resumen.otros).toHaveLength(20)
+  })
+
+  it("quita por id", () => {
+    const resumen = agregarOtro(agregarOtro(RESUMEN_GENERAL_VACIO, premio, "a"), premio, "b")
+    expect(quitarOtro(resumen, "a").otros.map((otro) => otro.id)).toEqual(["b"])
   })
 })
