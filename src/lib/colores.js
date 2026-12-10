@@ -45,6 +45,18 @@ export function colorDePersona(persona) {
   return { fuerte, suave: mezclarConBlanco(fuerte, 0.1) }
 }
 
+// Estados de un gasto, acordados en el diseño: Estimado gris, Pendiente ámbar, Pagado verde.
+// Los usan el cartel del estado y el cuadradito del día en la lista del mes.
+const CLASES_DE_ESTADO = {
+  estimado: "bg-muted text-muted-foreground",
+  pendiente: "bg-amber-100 text-amber-800",
+  pagado: "bg-primary/10 text-primary",
+}
+
+export function clasesDeEstado(estado) {
+  return CLASES_DE_ESTADO[estado] ?? CLASES_DE_ESTADO.estimado
+}
+
 // Cada casa lleva el color de la persona con quien se comparte (Sauco → Mauri, Duraznillo → Ina),
 // así en Resúmenes se ve de un vistazo qué va con quién
 export function colorDeCasa(casa) {

@@ -2,7 +2,15 @@
 
 Estado del trabajo para retomar en otra computadora o sesión. Se actualiza al cerrar cada paso.
 
-## Dónde estamos (2026-12-09)
+## Dónde estamos (2026-12-10)
+
+- **Vencimientos: por pagar arriba, pagados plegados (2026-12-10, rama `lista-por-pagar`):** pedido de Pepe, ver
+  enseguida cómo viene el mes. En "Vencimientos" y "Servicios de las casas", lo que falta pagar queda a la vista
+  (por día) y lo pagado va en "✓ Pagados (N)", plegado; si no falta nada, "No queda nada por pagar".
+  - Un resumen de tarjeta pasa a pagados recién con todos sus gastos pagados (`separarPorPagar` en `lib/mes.js`, con tests).
+  - El cuadradito del día toma el color del estado (ámbar, gris, verde con tilde). Los colores de los estados
+    están en `lib/colores.js` (`clasesDeEstado`), compartidos con el cartel.
+  - Probado con diciembre y noviembre, en celular y pantalla ancha. Idea pendiente: marcar en rojo lo vencido.
 
 - **Resumen general (2026-12-09, unido a `main` y publicado, app y reglas):** pedido de Pepe, el cuadro de la planilla.
   - Arriba en Resúmenes: Sueldo y ANSES (casillas, se guardan al salir) + Mauri ("Total a cobrar") + otros cobros y

@@ -1,15 +1,13 @@
+import { clasesDeEstado } from "@/lib/colores"
 import { cn } from "@/lib/utils"
 
-// Colores acordados en el diseño: Estimado gris, Pendiente ámbar, Pagado verde
-const ESTADOS = {
-  estimado: { texto: "Estimado", clases: "bg-muted text-muted-foreground" },
-  pendiente: { texto: "Pendiente", clases: "bg-amber-100 text-amber-800" },
-  pagado: { texto: "Pagado", clases: "bg-primary/10 text-primary" },
-}
+// Los colores de cada estado están en lib/colores.js, compartidos con el cuadradito del día
+const TEXTOS = { estimado: "Estimado", pendiente: "Pendiente", pagado: "Pagado" }
 
 // chico: para los renglones compactos de la lista del mes (entra en una línea de letra chica)
 export function EstadoChip({ estado, chico = false, className }) {
-  const { texto, clases } = ESTADOS[estado]
+  const texto = TEXTOS[estado]
+  const clases = clasesDeEstado(estado)
   return (
     <span
       className={cn(

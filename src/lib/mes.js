@@ -139,7 +139,7 @@ export function armarVencimientos(items, diasResumen = {}) {
       if (!gastosPorTarjeta.has(item.medioPago)) gastosPorTarjeta.set(item.medioPago, [])
       gastosPorTarjeta.get(item.medioPago).push(item)
     } else {
-      vencimientos.push({ tipo: "gasto", id: item.id, nombre: item.nombre, dia: item.vence, item })
+      vencimientos.push({ tipo: "gasto", id: item.id, nombre: item.nombre, dia: item.vence, item, estado: estadoDelItem(item) })
     }
   }
 
@@ -156,6 +156,15 @@ export function armarVencimientos(items, diasResumen = {}) {
   }
 
   return vencimientos.sort(compararVencimientos)
+}
+
+// Para ver de un vistazo qué falta: arriba lo que hay que pagar, abajo lo ya pagado.
+// filter mantiene el orden que traía la lista, así cada parte sigue ordenada por día.
+export function separarPorPagar(vencimientos) {
+  return {
+    porPagar: vencimientos.filter((vencimiento) => vencimiento.estado !== "pagado"),
+    pagados: vencimientos.filter((vencimiento) => vencimiento.estado === "pagado"),
+  }
 }
 
 // ---- Para ordenar la pantalla del mes ----
