@@ -13,6 +13,7 @@ import {
   montoDelItem,
   montoEnPesos,
   proponerGastosDelMes,
+  separarPorPagar,
   vencimientosDeIna,
 } from "./mes"
 
@@ -194,6 +195,44 @@ describe("armarVencimientos", () => {
     it("es Estimado si a alguno le falta el monto real", () => {
       expect(estadoDelResumen({ montoReal: 100 }, {})).toBe("estimado")
     })
+  })
+
+  it("un gasto de cuenta también lleva su estado", () => {
+    const conPagos = [item({ id: "luz", vence: 3, pagado: true }), item({ id: "gas", vence: 4, montoReal: 100 })]
+    const [luz, gas] = armarVencimientos(conPagos, DIAS_RESUMEN)
+    expect(luz.estado).toBe("pagado")
+    expect(gas.estado).toBe("pendiente")
+  })
+})
+
+describe("separarPorPagar", () => {
+  const DIAS_RESUMEN = { "tarjeta-mp": 12 }
+
+  const items = [
+    item({ id: "luz", nombre: "Luz", vence: 3, pagado: true }),
+    item({ id: "gas", nombre: "Gas", vence: 5 }),
+    item({ id: "internet", nombre: "Internet", vence: 10, montoReal: 100 }),
+    item({ id: "agua", nombre: "Agua", vence: 20, pagado: true }),
+    // El resumen tiene un gasto pagado y otro no: todavía hay que pagarlo
+    item({ id: "netflix", nombre: "Netflix", medioPago: "tarjeta-mp", pagado: true }),
+    item({ id: "spotify", nombre: "Spotify", medioPago: "tarjeta-mp" }),
+  ]
+
+  it("separa lo que falta pagar de lo ya pagado, cada parte en orden de día", () => {
+    const { porPagar, pagados } = separarPorPagar(armarVencimientos(items, DIAS_RESUMEN))
+    expect(porPagar.map((v) => v.id)).toEqual(["gas", "internet", "resumen-tarjeta-mp"])
+    expect(pagados.map((v) => v.id)).toEqual(["luz", "agua"])
+  })
+
+  it("un resumen pasa a pagados recién cuando están pagados todos sus gastos", () => {
+    const todoPagado = items.map((i) => ({ ...i, pagado: true }))
+    const { porPagar, pagados } = separarPorPagar(armarVencimientos(todoPagado, DIAS_RESUMEN))
+    expect(porPagar).toEqual([])
+    expect(pagados.map((v) => v.id)).toContain("resumen-tarjeta-mp")
+  })
+
+  it("sin vencimientos devuelve las dos listas vacías", () => {
+    expect(separarPorPagar([])).toEqual({ porPagar: [], pagados: [] })
   })
 })
 

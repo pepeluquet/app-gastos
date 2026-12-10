@@ -1,7 +1,8 @@
-import { ChevronDown } from "lucide-react"
+import { Check, ChevronDown } from "lucide-react"
 import { Fragment } from "react"
 import { AccionesGasto, AccionesResumen } from "@/components/mes/AccionesMes"
 import { EstadoChip } from "@/components/mes/EstadoChip"
+import { clasesDeEstado } from "@/lib/colores"
 import { formatearDolares, formatearPesos, formatearPesosYDolares } from "@/lib/dinero"
 import { EtiquetaTarjeta } from "@/components/MedioDePago"
 import { colorDeTarjeta, nombreCortoMedioPago } from "@/lib/gastoFijo"
@@ -15,6 +16,7 @@ import {
   loPagaIna,
   montoDelItem,
   montoEnPesos,
+  separarPorPagar,
   vencimientosDeIna,
 } from "@/lib/mes"
 import { mesSiguiente, nombreMes } from "@/lib/fechas"
@@ -29,19 +31,28 @@ const RENGLON_DESPLEGABLE = "flex cursor-pointer list-none items-center gap-3 ho
 // px-3 (12 px) + el cuadradito del día (32 px) + gap-3 (12 px) = 56 px = pl-14
 const SANGRIA = "pl-14"
 
-// El día en un cuadradito a la izquierda; "?" si al resumen todavía le falta el día
-function Dia({ dia }) {
+// El día en un cuadradito a la izquierda, del color de su estado (como el cartel):
+// así se ve cómo venís sin leer. Lo pagado lleva una tilde en vez del día, que ya no importa.
+// "?" si al resumen todavía le falta el día. Sin estado (lo de Ina, compras con tarjeta): gris.
+function Dia({ dia, estado }) {
+  const pagado = estado === "pagado"
   return (
     <div
       className={cn(
         "flex size-8 shrink-0 items-center justify-center rounded-md text-sm font-semibold tabular-nums",
-        dia === null ? "bg-amber-100 text-amber-800" : "bg-muted"
+        estado ? clasesDeEstado(estado) : "bg-muted",
+        dia === null && !pagado && "bg-amber-100 text-amber-800"
       )}
-      aria-label={dia === null ? "Sin día de vencimiento" : `Vence el ${dia}`}
+      aria-label={textoDelDia(dia, pagado)}
     >
-      {dia ?? "?"}
+      {pagado ? <Check className="size-4" aria-hidden="true" /> : (dia ?? "?")}
     </div>
   )
+}
+
+function textoDelDia(dia, pagado) {
+  if (pagado) return dia === null ? "Pagado" : `Pagado, vencía el ${dia}`
+  return dia === null ? "Sin día de vencimiento" : `Vence el ${dia}`
 }
 
 // La flechita que gira al desplegar. Cada <details> tiene su grupo (group / group/resumen),
@@ -127,7 +138,7 @@ function FilaGasto({ uid, mesId, vencimiento, dolarDelMes, deIna = false, compra
     <li>
       <details className="group">
         <summary className={cn(RENGLON_DESPLEGABLE, "px-3 py-2")}>
-          <Dia dia={vencimiento.dia} />
+          <Dia dia={vencimiento.dia} estado={vencimiento.estado} />
           <Renglon
             nombre={item.nombre}
             flechita={<Flechita />}
@@ -243,7 +254,7 @@ function FilaResumen({ uid, mesId, vencimiento, dolarDelMes }) {
     <li>
       <details className="group/resumen">
         <summary className={cn(RENGLON_DESPLEGABLE, "px-3 py-2")} style={estiloFranja(color)}>
-          <Dia dia={vencimiento.dia} />
+          <Dia dia={vencimiento.dia} estado={vencimiento.estado} />
           <Renglon
             nombre={vencimiento.nombre}
             flechita={<Flechita girar="group-open/resumen:rotate-180" />}
@@ -293,6 +304,37 @@ function Fila({ uid, mesId, vencimiento, dolarDelMes }) {
   )
 }
 
+// Lo que falta pagar arriba, a la vista; lo pagado abajo, plegado en "Pagados (5)".
+// Así la lista se achica a medida que pagás y lo que importa no se mezcla con lo ya resuelto.
+function ListaPorPagar({ uid, mesId, vencimientos, dolarDelMes }) {
+  if (vencimientos.length === 0) return null
+  const { porPagar, pagados } = separarPorPagar(vencimientos)
+  const filas = (lista) =>
+    lista.map((vencimiento) => (
+      <Fila key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
+    ))
+
+  return (
+    <div className="space-y-2">
+      {porPagar.length > 0 ? (
+        <ul className="divide-y rounded-lg border bg-card">{filas(porPagar)}</ul>
+      ) : (
+        <p className="rounded-lg border bg-accent px-3 py-2 text-sm font-medium text-primary">No queda nada por pagar.</p>
+      )}
+      {pagados.length > 0 && (
+        <details className="group/pagados rounded-lg border bg-card">
+          <summary className={cn(RENGLON_DESPLEGABLE, "px-3 py-2 text-sm font-medium text-muted-foreground")}>
+            <Check className="size-4 text-primary" aria-hidden="true" />
+            <span className="flex-1">Pagados ({pagados.length})</span>
+            <Flechita girar="group-open/pagados:rotate-180" />
+          </summary>
+          <ul className="divide-y border-t">{filas(pagados)}</ul>
+        </details>
+      )}
+    </div>
+  )
+}
+
 // Todo lo que hay que pagar en el mes, por día. Camuzzi y Servicoop de cada casa van aparte,
 // en su propio bloque con el total, por lo importantes que son.
 // Lo que paga Ina también va aparte: no es un gasto mío, solo cuenta para el saldo con ella.
@@ -319,11 +361,7 @@ export function ListaVencimientos({ uid, mesId, items, mes }) {
       <section className="mt-6">
         <h2 className="mb-2 text-lg font-semibold">Vencimientos</h2>
         <p className="mb-2 text-sm text-muted-foreground">Tocá un gasto o un resumen para cargar el monto real o pagarlo.</p>
-        <ul className="divide-y rounded-lg border bg-card">
-          {resto.map((vencimiento) => (
-            <Fila key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
-          ))}
-        </ul>
+        <ListaPorPagar uid={uid} mesId={mesId} vencimientos={resto} dolarDelMes={dolarDelMes} />
       </section>
 
       {servicios.length > 0 && (
@@ -334,11 +372,7 @@ export function ListaVencimientos({ uid, mesId, items, mes }) {
               Total <span className="font-medium text-foreground tabular-nums">{formatearPesos(totalServicios)}</span>
             </p>
           </div>
-          <ul className="divide-y rounded-lg border bg-card">
-            {servicios.map((vencimiento) => (
-              <Fila key={vencimiento.id} uid={uid} mesId={mesId} vencimiento={vencimiento} dolarDelMes={dolarDelMes} />
-            ))}
-          </ul>
+          <ListaPorPagar uid={uid} mesId={mesId} vencimientos={servicios} dolarDelMes={dolarDelMes} />
         </section>
       )}
 
